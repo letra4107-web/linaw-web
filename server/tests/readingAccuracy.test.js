@@ -15,6 +15,8 @@ test('normalization allows case, vowel stress and punctuation without collapsing
  assert.equal(compareReading('Mag-ingat, bata!','mag ingat bata').accuracy,100);
  assert.equal(compareReading('ñoño','nono').correct,false);
  for(const [target,heard]of [['A','ah'],['E','eh'],['I','ee'],['O','oh'],['U','oo']])assert.equal(compareReading(target,heard).accuracy,100);
+ for(const heard of ['m','mm','mmm'])assert.equal(compareReading('M',heard).correct,true);
+ for(const heard of ['ma','n',''])assert.equal(compareReading('M',heard).correct,false);
 });
 test('100 percent requires an exact accepted comparison even on long passages',()=>{
  const target=Array(400).fill('bata').join(' '),heard=Array(399).fill('bata').join(' ');assert.equal(compareReading(target,heard).accuracy,99);assert.equal(compareReading(target,target).accuracy,100);

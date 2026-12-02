@@ -1,0 +1,3 @@
+applause.mp3: "Applause ii" by thore, released by the author into the public domain.
+Source: https://commons.wikimedia.org/wiki/File:Applause_ii.ogg
+MP3 transcode supplied by Wikimedia Commons. Playback is limited to 2.5 seconds.

@@ -38,6 +38,11 @@ test('unsupported recognition and constructor/start failures release the caller 
     assert.equal(h.errors.length, 1); assert.equal(h.results.length, 0); assert.equal(h.timers.size, 0);
   }
 });
+test('a sustained M transcript is accepted only for M, not for other letters or syllables',()=>{
+ const h=harness();assert.equal(h.assessSpeech('M','Mmm.').outcome,'correct');
+ assert.notEqual(h.assessSpeech('M','ma').outcome,'correct');
+ assert.notEqual(h.assessSpeech('N','Mmm.').outcome,'correct');
+});
 test('a silent end event clears listening without grading a missing answer', () => {
   const h = harness(); h.start(); h.instances[0].end();
   assert.equal(h.errors.length, 1); assert.match(h.errors[0], /Walang narinig/);

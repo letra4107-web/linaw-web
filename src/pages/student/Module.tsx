@@ -8,6 +8,7 @@ import {recordVerifiedAnswer} from '../../lib/progressEvents';
 import { api } from '../../lib/api';
 import { stopTtsPlayback } from '../../lib/ttsPlayer';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce, recognitionOptionsForText, type RecognitionHandle } from '../../lib/speech';
+import { canRecordPhonetic, listenPhonetic } from '../../lib/phoneticRecognition';
 import { readingFeedbackMessage } from '../../lib/feedbackMessages';
 import { TTSButton } from '../../components/a11y/TTSButton';
 import { SlowTTSButton } from '../../components/a11y/SlowTTSButton';
@@ -20,6 +21,7 @@ import { ModuleLessonHeader } from '../../components/student/ModuleLessonHeader'
 import { ModuleReadingCards } from '../../components/student/ModuleReadingCards';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import assessmentIllustration from '../../assets/illustrations/owl-world/owl-teacher.png';
+import { ReadingScene } from '../../components/student/ReadingScene';
 import { WordMeaning } from '../../components/student/WordMeaning';
 import { trackEvent } from '../../lib/analytics';
 import type { ModuleReadingItem as ModuleItem } from '../../lib/modulePresentation';
@@ -41,6 +43,7 @@ export default function Module() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [listeningFor, setListeningFor] = useState<string | null>(null);
+  const [phoneticPhase, setPhoneticPhase] = useState<'idle'|'preparing'|'recording'|'processing'>('idle');
   const [lastResult, setLastResult] = useState<
     { attemptId: string; contentId: string; transcript: string; accuracy: number; correct: boolean; message: string; rewardMessage: string } | null
   >(null);
@@ -54,6 +57,7 @@ export default function Module() {
   useEffect(() => {
     activeModuleId.current = moduleId;
     setListeningFor(null);
+    setPhoneticPhase('idle');
     setLastResult(null);
     setError(null);
     setPendingRetry(null);
@@ -104,9 +108,10 @@ export default function Module() {
   });
 
   const practice = (item: ModuleItem) => {
-    if (listeningFor === item.content_id) { stopRecognition.current?.(); return; }
+    if (listeningFor === item.content_id) { if(phoneticPhase!=='preparing'&&phoneticPhase!=='processing')stopRecognition.current?.(); return; }
     if (!moduleId || recognitionBusy.current || listeningFor || submitAttempt.isPending || pendingRetry) return;
-    if (!isSpeechRecognitionSupported()) {
+    const usePhoneticRecorder=item.content_type==='phonetic'&&canRecordPhonetic();
+    if (!usePhoneticRecorder&&!isSpeechRecognitionSupported()) {
       setError('Hindi suportado ng browser mo ang speech recognition. Subukan sa Chrome.');
       return;
     }
@@ -115,30 +120,32 @@ export default function Module() {
     setLastResult(null);
     recognitionBusy.current = true;
     setListeningFor(item.content_id);
+    setPhoneticPhase(usePhoneticRecorder?'preparing':'idle');
     trackEvent('reading_attempt_started', { surface: 'lesson' });
-    stopRecognition.current = listenOnce(
-      'fil-PH',
-      ({ transcript, confidence }) => {
+    const onResult = ({ transcript, confidence }: {transcript:string;confidence:number}) => {
         if (activeModuleId.current !== moduleId) return;
         stopRecognition.current = null;
         recognitionBusy.current = false;
         setListeningFor(null);
+        setPhoneticPhase('idle');
         const assessment = assessSpeech(item.content_text, transcript, confidence);
         if (assessment.outcome === 'retry') {
           setError(assessment.message);
           return;
         }
         submitAttempt.mutate({ item, transcript, moduleId });
-      },
-      (message) => {
+      };
+    const onError = (message:string) => {
         if (activeModuleId.current !== moduleId) return;
         stopRecognition.current = null;
         recognitionBusy.current = false;
         setListeningFor(null);
+        setPhoneticPhase('idle');
         setError(message);
-      },
-      recognitionOptionsForText(item.content_text),
-    );
+      };
+    stopRecognition.current=usePhoneticRecorder
+      ? listenPhonetic(onResult,onError,()=>setPhoneticPhase('recording'),()=>setPhoneticPhase('processing'))
+      : listenOnce('fil-PH',onResult,onError,recognitionOptionsForText(item.content_text));
   };
 
   const allCompleted = (data?.items ?? []).length > 0 && (data?.items ?? []).every((i) => i.completed);
@@ -163,7 +170,7 @@ export default function Module() {
 
       {pendingRetry && <button className="rounded-xl bg-purple-100 p-3" disabled={submitAttempt.isPending} onClick={()=>submitAttempt.mutate(pendingRetry)}>I-save muli ang parehong sagot</button>}
       {error && <p role="alert" className="rounded-xl bg-[var(--color-danger-soft)] px-4 py-3 text-[var(--color-danger)]">{error}</p>}
-      {listeningFor && <p role="status" aria-live="polite" className="rounded-xl bg-[var(--color-primary-soft)] px-4 py-3">Nakikinig sa iyong pagbasa. Pindutin ang “Tapusin ang pagbasa” kapag tapos ka na.</p>}
+      {listeningFor && <p role="status" aria-live="polite" className="rounded-xl bg-[var(--color-primary-soft)] px-4 py-3">{phoneticPhase==='preparing'?'Inihahanda ang mikropono...':phoneticPhase==='processing'?'Sinusuri ang iyong bigkas...':'Nakikinig na. Bigkasin ang tunog; kusang matatapos ang recording.'}</p>}
       {data.items.length === 0 && <p className="module-empty-notice" role="status">Wala pang babasahin sa modyul na ito. Bumalik sa listahan ng mga modyul.</p>}
 
       {data.module.instructional_content_type === 'paragraph' && <ChallengeWordsPractice moduleId={data.module.id} />}
@@ -199,6 +206,7 @@ export default function Module() {
                   )}
                 </div>
 
+                <ReadingScene text={item.content_text} />
                 {isLocked ? (
                   <p className="text-center text-[var(--color-text-muted)]">
                     <IconLabel icon="🔒" label="Tapusin muna ang nakaraang pahina" />
@@ -233,6 +241,7 @@ export default function Module() {
                         rewardMessage={lastResult.rewardMessage}
                         hint={!lastResult.correct ? 'Ulitin natin, pakinggan mo ang tamang bigkas! 🔊' : undefined}
                         word={item.content_text}
+                        onRetry={() => practice(item)}
                       />
                     )}
                   </>
@@ -255,6 +264,7 @@ export default function Module() {
           rewardMessage={lastResult.rewardMessage}
           hint={!lastResult.correct ? 'Ulitin natin, pakinggan mo ang tamang bigkas! 🔊' : undefined}
           word={data.items.find((item) => item.content_id === lastResult.contentId)?.content_text}
+          onRetry={() => { const item = data.items.find(entry => entry.content_id === lastResult.contentId); if (item) practice(item); }}
         />
       )}
 

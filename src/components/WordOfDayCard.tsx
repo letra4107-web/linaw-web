@@ -11,7 +11,8 @@ import { readingFeedbackMessage } from '../lib/feedbackMessages';
 import { PronunciationFeedback } from './PronunciationFeedback';
 import { BadgeUnlockToast } from './BadgeUnlockToast';
 import { BookOpen, Flame, Mic, Volume2 } from 'lucide-react';
-import { getTtsPlaybackRate, getTtsRate } from '../lib/ttsSettings';
+import { getTtsPlaybackRate } from '../lib/ttsSettings';
+import { resolveTtsAudio, ttsGenerationRate } from '../lib/ttsPlayer';
 import { WordMeaning } from './student/WordMeaning';
 
 interface WordOfDayCardProps {
@@ -44,7 +45,6 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
   const [newlyUnlockedBadges, setNewlyUnlockedBadges] = useState<string[]>([]);
   const [speechStatus, setSpeechStatus] = useState<'idle' | 'loading' | 'speaking'>('idle');
   const speechAudioRef = useRef<HTMLAudioElement | null>(null);
-  const speechUrlRef = useRef<string | null>(null);
   const playbackRequestRef = useRef(0);
   const stopRecognitionRef = useRef<() => void>(() => {});
   const wordBoardRef = useRef<HTMLDivElement>(null);
@@ -57,7 +57,6 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
     return () => {
       playbackRequestRef.current += 1;
       speechAudioRef.current?.pause();
-      if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
       stopRecognitionRef.current();
     };
   }, []);
@@ -103,8 +102,6 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
     playbackRequestRef.current += 1;
     speechAudioRef.current?.pause();
     speechAudioRef.current = null;
-    if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
-    speechUrlRef.current = null;
     setSpeechStatus('idle');
   };
 
@@ -122,22 +119,16 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
     setError(null);
     const playbackRequest = ++playbackRequestRef.current;
     try {
-      const rate = getTtsRate();
-      const res = await api<{ audioContent: string }>('/tts', { method: 'POST', auth: true, body: { text: wordOfDay.word, rate } });
+      const rate = 1;
+      const url = await resolveTtsAudio(wordOfDay.word, rate, { mode: 'auto' });
       if (playbackRequest !== playbackRequestRef.current) return;
-      const bytes = atob(res.audioContent);
-      const buffer = new Uint8Array(bytes.length);
-      for (let i = 0; i < bytes.length; i += 1) buffer[i] = bytes.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([buffer], { type: 'audio/mpeg' }));
-      speechUrlRef.current = url;
+      if (!url) throw new Error('Hindi ma-load ang audio.');
       const audio = new Audio(url);
-      audio.playbackRate = getTtsPlaybackRate(rate);
+      audio.playbackRate = getTtsPlaybackRate(rate, ttsGenerationRate(url));
       speechAudioRef.current = audio;
       audio.onended = () => {
         setSpeechStatus('idle');
         speechAudioRef.current = null;
-        URL.revokeObjectURL(url);
-        speechUrlRef.current = null;
         setSteps(previous => ({ id: wordOfDay.id, listened: true, read: previous.id === wordOfDay.id && previous.read }));
       };
       audio.onerror = () => { stopSpeech(); setError('Hindi ma-play ang audio ngayon. Subukan muli.'); };
@@ -247,7 +238,7 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
       {pendingAttempt && !saving && <button type="button" className="home-purple-button" onClick={() => void submitAttempt(pendingAttempt)}>I-save muli ang sagot</button>}
       {isDone ? <PronunciationFeedback attemptId={`${wordOfDay.id}:${attemptsUsed}`} correct={Boolean(wordOfDay.correct)} accuracy={wordOfDay.accuracy} transcript={lastHeard||undefined} message={wordOfDay.correct ? `${feedbackMessage || fallbackDoneMessage} +${wordOfDay.xp_awarded} XP` : feedbackMessage || fallbackDoneMessage} speakText={feedbackMessage || fallbackDoneMessage} hint="Natapos mo na ito. Bumalik bukas para sa susunod na salita." word={wordOfDay.word} autoPlay={justAnswered} /> :
         <div className="home-word-help"><p id="word-of-day-microphone-help" aria-live="polite">{!isSpeechRecognitionSupported() ? 'Hindi suportado ng browser na ito ang pagkilala ng boses. Maaari ka pa ring makinig at magbasa.' : listening ? 'Magsalita nang malinaw.' : saving ? 'Sine-save ang iyong sagot…' : read ? 'Pindutin ang Bigkasin kapag handa ka na.' : 'Makinig muna, saka basahin ang mga pantig.'}</p><span role="img" aria-label={`${attemptsUsed} sa ${MAX_ATTEMPTS} pagsubok ang nagamit`}>{Array.from({ length: MAX_ATTEMPTS }, (_, index) => <i key={index} data-used={index < attemptsUsed} />)}</span></div>}
-      {lastHeard && wasWrongAttempt && !isDone && <PronunciationFeedback attemptId={`${wordOfDay.id}:${attemptsUsed}`} correct={false} accuracy={wordOfDay.accuracy} transcript={lastHeard} message={feedbackMessage} hint="Ulitin natin. Pakinggan ang tamang bigkas!" word={wordOfDay.word} />}
+      {lastHeard && wasWrongAttempt && !isDone && <PronunciationFeedback attemptId={`${wordOfDay.id}:${attemptsUsed}`} correct={false} accuracy={wordOfDay.accuracy} transcript={lastHeard} message={feedbackMessage} hint="Ulitin natin. Pakinggan ang tamang bigkas!" word={wordOfDay.word} onRetry={handleTry} />}
       {lastHeard && !wasWrongAttempt && !isDone && <p>Narinig: “{lastHeard}”</p>}
     </div>
     <details className="home-word-meaning"><summary>Kahulugan at halimbawa <span aria-hidden="true">＋</span></summary><WordMeaning word={wordOfDay.word} compactControls emptyMessage="Wala pang kahulugan para sa salitang ito. Maaari mo pa rin itong pakinggan at basahin." /></details>

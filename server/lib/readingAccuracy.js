@@ -24,9 +24,12 @@ function compareReading(expectedText, transcript) {
   const shortUnit=String(expectedText||'').trim().split(/\s+/).length===1;
   const vowels={a:['a','ah'],e:['e','eh'],i:['i','ee'],o:['o','oh'],u:['u','oo']};
   const vowelMatch=shortUnit&&vowels[expected]?.includes(heard);
+  // Scribe can render the sustained /m/ sound as "mm" or "mmm". This
+  // applies only to the M exercise and never maps another sound to M.
+  const sustainedM=shortUnit&&expected==='m'&&/^m{2,}$/u.test(heard);
   const left=shortUnit?Array.from(expected.replace(/ /g,'')):expectedWords;
   const right=shortUnit?Array.from(heard.replace(/ /g,'')):heardWords;
-  const result=align(left,right),complete=Boolean(left.length&&right.length&&(vowelMatch||result.distance===0));
+  const result=align(left,right),complete=Boolean(left.length&&right.length&&(vowelMatch||sustainedM||result.distance===0));
   const accuracy=complete?100:Math.max(0,Math.min(99,Math.round(100*(1-result.distance/Math.max(left.length,right.length,1)))));
   const wordIssues=complete?[]:align(expectedWords,heardWords).issues;
   return {accuracy,correct:complete,basis:shortUnit?'letters':'words',expectedUnitCount:left.length,heardUnitCount:right.length,

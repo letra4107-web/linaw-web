@@ -37,7 +37,8 @@
 .practice-reference-listen .practice-reference-progress > span:first-child { background: #e9e5fb; color: #6757bb; }
 .practice-reference-listen .practice-reference-count { margin-left: auto; }
 .practice-listen-navigation { display: inline-flex; gap: .75rem; }
-.practice-listen-navigation button { display: grid; width: 3.25rem; height: 3.25rem; place-items: center; border: 0; border-radius: 50%; background: #ece9fa; color: #554596; font-size: 1.7rem; line-height: 1; box-shadow: 0 3px 8px rgba(80,66,142,.08); }
+.practice-listen-navigation button { display: inline-flex; width: auto; min-height: 2.75rem; align-items: center; justify-content: center; gap: .4rem; padding: .45rem .8rem; border: 0; border-radius: 999px; background: #ece9fa; color: #554596; font-size: 1.25rem; line-height: 1; box-shadow: 0 3px 8px rgba(80,66,142,.08); }
+.practice-listen-navigation button span { font-size: .8rem; }
 .practice-listen-navigation button:last-child { background: linear-gradient(135deg, #7766c5, #5c49a7); color: #fff; }
 .practice-reference-listen .practice-reference-word { min-height: 17.5rem !important; border-color: #eadab4 !important; background: radial-gradient(circle at 16% 70%, rgba(188,174,239,.34) 0 3.5rem, transparent 3.55rem), radial-gradient(circle at 22% 42%, rgba(230,221,255,.85) 0 4.5rem, transparent 4.6rem), linear-gradient(135deg, #fffdf7, #fff6df) !important; }
 .practice-reference-listen .practice-reference-word::before { content: '♫  ♪'; position: absolute; z-index: 1; left: 13%; top: 1.35rem; color: #9b7bd9; font-size: 2rem; font-weight: 800; letter-spacing: .4rem; transform: rotate(-8deg); }
@@ -98,7 +99,7 @@
   .practice-reference-progress > span { padding: .3rem .6rem !important; }
   .practice-reference-count i { width: 5rem; height: .4rem; }
   .practice-listen-navigation { gap: .45rem; }
-  .practice-listen-navigation button { width: 2.1rem; height: 2.1rem; font-size: 1.2rem; }
+  .practice-listen-navigation button { width: auto; min-height: 2.5rem; font-size: 1.1rem; }
   .practice-reference-listen .practice-reference-word { min-height: 8.8rem !important; padding: .25rem .5rem !important; }
   .practice-reference-listen .practice-reference-word > div { min-height: 0 !important; height: auto !important; padding-top: 1.8rem !important; }
   .practice-reference-listen .practice-reference-word::before { top: .55rem; font-size: 1.1rem; }

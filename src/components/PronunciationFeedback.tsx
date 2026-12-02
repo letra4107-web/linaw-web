@@ -7,6 +7,8 @@ import { readingFeedbackBand } from '../lib/feedbackMessages';
 import { TTSButton } from './a11y/TTSButton';
 import { SlowTTSButton } from './a11y/SlowTTSButton';
 import { ConfettiOverlay } from './ConfettiOverlay';
+import applauseUrl from '../assets/applause.mp3';
+import cheeringUrl from '../assets/kids-cheering.mp3';
 import './pronunciation-feedback.css';
 
 interface PronunciationFeedbackProps {
@@ -17,11 +19,14 @@ interface PronunciationFeedbackProps {
 }
 export function PronunciationFeedback({ correct, message, accuracy, transcript, rewardMessage, speakText, detail, hint, word, className = '', autoPlay = true, attemptId, onNext, onRetry }: PronunciationFeedbackProps) {
   const [audioError, setAudioError] = useState('');
+  const [effectError, setEffectError] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [closingSoon, setClosingSoon] = useState(false);
   const [dismissedToken, setDismissedToken] = useState<string | null>(null);
   const playback = useRef<AbortController | null>(null);
+  const effects = useRef<HTMLAudioElement[]>([]);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const effectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const score = typeof accuracy === 'number' && Number.isFinite(accuracy) && accuracy >= 0 && accuracy <= 100 ? Math.round(accuracy) : null;
   const attemptToken = `${attemptId ?? ''}|${message}|${detail ?? ''}|${transcript ?? ''}|${score ?? ''}`;
   const praise = speakText ?? message;
@@ -31,7 +36,13 @@ export function PronunciationFeedback({ correct, message, accuracy, transcript, 
     dismissTimer.current = null;
   }, []);
   const dismiss = () => {
-    cancelDismiss(); playback.current?.abort(); setSpeaking(false); setClosingSoon(false); setDismissedToken(attemptToken);
+    cancelDismiss(); playback.current?.abort(); effects.current.forEach(sound => sound.pause()); setSpeaking(false); setClosingSoon(false); setDismissedToken(attemptToken);
+  };
+  const replayEffect = () => {
+    const sound = effects.current[0];
+    if (!sound) return;
+    sound.currentTime = 0;
+    void sound.play().then(() => setEffectError(false)).catch(() => setEffectError(true));
   };
   const speakFeedback = useCallback(() => {
     cancelDismiss(); playback.current?.abort();
@@ -39,17 +50,26 @@ export function PronunciationFeedback({ correct, message, accuracy, transcript, 
     setAudioError(''); setSpeaking(true); setClosingSoon(false);
     // The percentage stays visible; only the encouraging message/model is spoken.
     const sequence = !correct && word
-      ? [{ text: praise, rate: 0.85 }, { text: 'Ulitin natin. Pakinggan mabuti.', rate: 0.8 }, { text: word, rate: 0.4 }]
+      ? [{ text: praise, rate: 1 }, { text: 'Ulitin natin. Pakinggan mabuti.', rate: 1 }, { text: word, rate: 0.75 }]
       : [{ text: praise, rate: 1 }];
-    void playTtsSequence(sequence, 'fil-PH', { signal: controller.signal, reportErrors: true }).then(completed => {
+    void playTtsSequence(sequence, 'fil-PH', { signal: controller.signal, reportErrors: true, onStart: () => {
+      if (controller.signal.aborted || playback.current !== controller) return;
+      const sound = effects.current[0];
+      if (sound) {
+        sound.currentTime = 0;
+        if (effectTimer.current) clearTimeout(effectTimer.current);
+        void sound.play().catch(() => setEffectError(true));
+        effectTimer.current = setTimeout(() => sound.pause(), correct ? 5500 : 6000);
+      }
+    } }).then(completed => {
       if (controller.signal.aborted || playback.current !== controller) return;
       setSpeaking(false);
-      if (completed) {
+      if (completed && correct) {
         setClosingSoon(true);
         dismissTimer.current = setTimeout(() => {
           if (!controller.signal.aborted && playback.current === controller) setDismissedToken(attemptToken);
           dismissTimer.current = null;
-        }, 3000);
+        }, 6000);
       }
     }).catch(() => {
       if (controller.signal.aborted || playback.current !== controller) return;
@@ -58,9 +78,18 @@ export function PronunciationFeedback({ correct, message, accuracy, transcript, 
     });
   }, [attemptToken, cancelDismiss, correct, praise, word]);
   useEffect(() => {
-    if (autoPlay && !dismissed && getReadingAssistantSettings().feedbackAutoPlay) speakFeedback();
+    if (autoPlay && !dismissed && getReadingAssistantSettings().feedbackAutoPlay) {
+      let active = true;
+      const sound = new Audio(correct ? cheeringUrl : applauseUrl);
+      sound.volume = 0.85;
+      effects.current = [sound];
+      setEffectError(false);
+      sound.onerror = () => { if (active) setEffectError(true); };
+      speakFeedback();
+      return () => { active = false; if (effectTimer.current) clearTimeout(effectTimer.current); effects.current.forEach(item => item.pause()); cancelDismiss(); playback.current?.abort(); };
+    }
     return () => { cancelDismiss(); playback.current?.abort(); };
-  }, [attemptToken, autoPlay, cancelDismiss, dismissed, speakFeedback]);
+  }, [attemptToken, autoPlay, cancelDismiss, correct, dismissed, speakFeedback]);
   const details = <div className="reading-feedback-result">
     {score !== null && <div className="reading-feedback-score" aria-label={`Kabuuang kawastuhan: ${score}%`}>
       <strong>{score}<span>%</span></strong><span>Kabuuang kawastuhan</span><small>{readingFeedbackBand(score)}</small>
@@ -77,7 +106,7 @@ export function PronunciationFeedback({ correct, message, accuracy, transcript, 
   </div>;
   if (dismissed || typeof document === 'undefined') return null;
   return createPortal(<>
-    <ConfettiOverlay trigger={attemptToken} />
+    {correct && <ConfettiOverlay trigger={attemptToken} />}
     <div className="reading-feedback-layer">
       <section className="reading-feedback-toast" aria-label="Resulta ng iyong pagbasa" data-correct={correct}>
         <div className="reading-feedback-toast-main">
@@ -88,7 +117,8 @@ export function PronunciationFeedback({ correct, message, accuracy, transcript, 
         {details}
         {hint && <p className="reading-feedback-toast-hint">{hint}</p>}{rewardMessage && <p className="reading-feedback-reward">{rewardMessage}</p>}
         {audioError && <p role="alert" className="reading-feedback-toast-error">{audioError}</p>}
-        <div className="reading-feedback-footer"><p className="reading-feedback-playback" aria-live="polite">{speaking ? 'Binabasa ng system ang mensahe.' : closingSoon ? 'Magsasara makalipas ang 3 segundo.' : 'Pakinggan muli o isara ang mensahe.'}</p>
+        {effectError && <p role="alert" className="reading-feedback-toast-error">Hindi tumugtog ang sound effect. <button type="button" onClick={replayEffect}>Pakinggan ang sound effect</button></p>}
+        <div className="reading-feedback-footer"><p className="reading-feedback-playback" aria-live="polite">{speaking ? 'Binabasa ng system ang mensahe.' : closingSoon ? 'Magsasara makalipas ang 6 na segundo.' : !correct ? 'Pakinggan ang gabay, subukang muli, o isara ang mensahe.' : 'Pakinggan muli o isara ang mensahe.'}</p>
           <div className="reading-feedback-toast-actions">
             <button type="button" className="reading-feedback-toast-listen" aria-label="Pakinggan ang positibong mensahe" onClick={speakFeedback}><Volume2 size={20} aria-hidden="true" />{speaking ? 'Pakinggan Muli' : 'Pakinggan'}</button>
             {!correct && onRetry && <button type="button" className="reading-feedback-toast-retry" onClick={onRetry}><RotateCcw size={19} aria-hidden="true" />Ulitin</button>}

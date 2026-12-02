@@ -50,7 +50,7 @@ export default function Settings() {
     mutationFn: async () => {
       const trimmed = newEmail.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-        throw new Error("Ilagay ang wastong email address.");
+        throw new Error("Hindi wastong email.");
       }
       const { error: err } = await supabase.auth.updateUser({ email: trimmed });
       if (err) throw err;

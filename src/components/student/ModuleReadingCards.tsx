@@ -3,6 +3,7 @@ import { TTSButton } from '../a11y/TTSButton';
 import { SlowTTSButton } from '../a11y/SlowTTSButton';
 import { WordMeaning } from './WordMeaning';
 import { ModuleLessonArtwork } from './ModuleLessonArtwork';
+import { ReadingScene } from './ReadingScene';
 import { moduleItemLocked, type ModuleReadingItem } from '../../lib/modulePresentation';
 
 export function ModuleReadingCards({ items, compact, busy, listeningFor, savingFor, onPractice }: {
@@ -22,7 +23,7 @@ export function ModuleReadingCards({ items, compact, busy, listeningFor, savingF
         <div className="module-reading-card-head"><span className="module-item-number" aria-label={`Aralin ${index+1}`}>{item.completed&&!locked?<Check size={21} aria-hidden="true" />:index+1}</span><h2>{item.content_text}</h2>
           {!locked&&<div className="module-card-audio" title={`Pakinggan: ${item.content_text}`}><TTSButton text={item.content_text} rate={item.content_type==='phonetic'?1:undefined} className="module-card-listen" ariaLabel={`Pakinggan ang ${item.content_text}`} /></div>}
         </div>
-        {compact ? <ModuleLessonArtwork text={item.content_text} type={item.content_type} /> : <div className="module-phrase-art" aria-hidden="true"><Volume2 size={42} /></div>}
+        {compact ? <ModuleLessonArtwork text={item.content_text} type={item.content_type} /> : <ReadingScene text={item.content_text} />}
         {locked ? <><span className="module-item-padlock" aria-hidden="true"><LockKeyhole size={24} /></span><p className="module-item-next"><LockKeyhole size={14} aria-hidden="true" />Susunod na {item.content_type==='phonetic'?'tunog':'salita'}</p><p className="sr-only">Tapusin muna ang nakaraang aralin.</p></> : <>
           <p className="module-card-instruction"><Volume2 size={15} aria-hidden="true" />Basahin nang malakas</p>
           <button type="button" className="module-practice-button" onClick={()=>onPractice(item)} disabled={busy && listeningFor!==item.content_id} aria-label={`${listeningFor===item.content_id?'Tapusin ang pagbasa':item.completed?'Ulitin':'Bigkasin'}: ${item.content_text}`}><Mic size={19} aria-hidden="true" /><span>{listeningFor===item.content_id?'Tapusin ang pagbasa':savingFor===item.content_id?'Sine-save…':item.completed?'Ulitin':'Bigkasin'}</span><ArrowRight size={19} aria-hidden="true" /></button>

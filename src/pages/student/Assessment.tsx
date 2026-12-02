@@ -6,6 +6,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, Loade
 import { recordVerifiedAnswer } from '../../lib/progressEvents';
 import { api } from '../../lib/api';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce, recognitionOptionsForText, type RecognitionHandle } from '../../lib/speech';
+import { canRecordPhonetic, listenPhonetic } from '../../lib/phoneticRecognition';
 import { playTtsSequence } from '../../lib/ttsPlayer';
 import { BadgeUnlockToast } from '../../components/BadgeUnlockToast';
 import { WordMeaning } from '../../components/student/WordMeaning';
@@ -72,6 +73,7 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [pendingAnswerId, setPendingAnswerId] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
+  const [phoneticPhase, setPhoneticPhase] = useState<'idle'|'preparing'|'recording'|'processing'>('idle');
   const [reading, setReading] = useState(false);
   const [slowReading, setSlowReading] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
@@ -183,7 +185,7 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
     try {
       // Only the stored target is spoken. Options are kept text-only, and no
       // hidden target or answer key is rendered next to an MC question.
-      await playTtsSequence([{ text: item.content_text, rate: item.content_type === 'phonetic' ? 1 : slow ? 0.5 : undefined }], 'fil-PH', { signal: controller.signal, reportErrors: true });
+      await playTtsSequence([{ text: item.content_text, rate: item.content_type === 'phonetic' ? 1 : slow ? 0.75 : undefined }], 'fil-PH', { signal: controller.signal, reportErrors: true });
     } catch (err) {
       if (live.current && !controller.signal.aborted) setError(err instanceof Error ? tagalogError(err) : 'Hindi ma-play ang tunog. Subukan muli.');
     } finally {
@@ -205,31 +207,40 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
   const practiceSpeech = () => {
     if (listening) { stopRecognition.current?.(); return; }
     if (!started || !item || isAnswered || interactionLocked.current || busy) return;
-    if (!isSpeechRecognitionSupported()) { setError('Hindi suportado ng browser mo ang speech recognition. Subukan sa Chrome.'); return; }
+    const usePhoneticRecorder=item.content_type==='phonetic'&&canRecordPhonetic();
+    if (!usePhoneticRecorder&&!isSpeechRecognitionSupported()) { setError('Hindi suportado ng browser mo ang speech recognition. Subukan sa Chrome.'); return; }
     interactionLocked.current = true;
     setError(null);
     setListening(true);
+    setPhoneticPhase(usePhoneticRecorder?'preparing':'idle');
     try {
       let consumed = false;
-      stopRecognition.current = listenOnce('fil-PH', ({ transcript, confidence }) => {
+      const onResult = ({ transcript, confidence }: {transcript:string;confidence:number}) => {
         if (!live.current || consumed) return;
         consumed = true;
         stopRecognition.current = null;
         setListening(false);
+        setPhoneticPhase('idle');
         const assessment = assessSpeech(item.content_text, transcript, confidence);
         if (assessment.outcome === 'retry') { interactionLocked.current = false; setError(assessment.message); return; }
         recordAnswer.mutate({ item, transcript, attemptId: started.attempt_id, selection: null });
-      }, (message) => {
+      };
+      const onError = (message:string) => {
         if (!live.current || consumed) return;
         consumed = true;
         stopRecognition.current = null;
         interactionLocked.current = false;
         setListening(false);
+        setPhoneticPhase('idle');
         setError(message);
-      }, recognitionOptionsForText(item.content_text));
+      };
+      stopRecognition.current = usePhoneticRecorder
+        ? listenPhonetic(onResult,onError,()=>setPhoneticPhase('recording'),()=>setPhoneticPhase('processing'))
+        : listenOnce('fil-PH',onResult,onError,recognitionOptionsForText(item.content_text));
     } catch {
       interactionLocked.current = false;
       setListening(false);
+      setPhoneticPhase('idle');
       setError('Hindi nagsimula ang microphone. Subukan muli.');
     }
   };
@@ -296,12 +307,12 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
           })}
         </div> : <div className="assessment-speaking-card">
           <p className={`assessment-reading-target ${item.content_text.length > 45 ? 'is-long' : ''}`}>{item.content_text}</p>
-          <div><button type="button" className="assessment-primary" disabled={isAnswered || (busy && !listening)} onClick={practiceSpeech}>{listening ? <Mic aria-hidden="true" size={22} /> : isAnswered ? <CircleCheck aria-hidden="true" size={22} /> : <Mic aria-hidden="true" size={22} />}{isAnswered ? 'Nasagot na' : listening ? 'Tapusin ang pagbasa' : 'Bigkasin'}</button>
+          <div><button type="button" className="assessment-primary" disabled={isAnswered || (busy && !listening) || phoneticPhase==='preparing' || phoneticPhase==='processing'} onClick={practiceSpeech}>{listening ? <Mic aria-hidden="true" size={22} /> : isAnswered ? <CircleCheck aria-hidden="true" size={22} /> : <Mic aria-hidden="true" size={22} />}{isAnswered ? 'Nasagot na' : phoneticPhase==='preparing' ? 'Inihahanda ang mikropono...' : phoneticPhase==='processing' ? 'Sinusuri...' : listening ? 'Tapusin ang pagbasa' : 'Bigkasin'}</button>
             {item.content_type !== 'phonetic' && <button type="button" className="assessment-secondary" disabled={busy} onClick={() => void readPrompt(true)}><Volume2 aria-hidden="true" size={19} />{reading && slowReading ? 'Pinatutugtog...' : 'Dahan-dahang Basahin'}</button>}</div>
           {isAnswered && item.content_type === 'word' && <WordMeaning word={item.content_text} />}
         </div>}
 
-        <div className="assessment-answer-status" role="status" aria-live="polite">{pendingAnswerId === item.assessment_item_id ? <><LoaderCircle className="assessment-spinner" aria-hidden="true" size={17} />Sine-save ang sagot...</> : isAnswered ? <><CircleCheck aria-hidden="true" size={18} />Naitala ang sagot mo.</> : listening ? 'Nakikinig sa iyong pagbasa...' : null}</div>
+        <div className="assessment-answer-status" role="status" aria-live="polite">{pendingAnswerId === item.assessment_item_id ? <><LoaderCircle className="assessment-spinner" aria-hidden="true" size={17} />Sine-save ang sagot...</> : isAnswered ? <><CircleCheck aria-hidden="true" size={18} />Naitala ang sagot mo.</> : phoneticPhase==='preparing' ? 'Inihahanda ang mikropono...' : phoneticPhase==='processing' ? 'Sinusuri ang iyong bigkas...' : listening ? 'Nakikinig na. Bigkasin ang tunog.' : null}</div>
         {error && <div className="assessment-error" role="alert"><AlertCircle aria-hidden="true" size={20} /><p>{error}</p>{pendingRetry && <button type="button" disabled={recordAnswer.isPending} onClick={() => recordAnswer.mutate(pendingRetry)}><RotateCcw aria-hidden="true" size={17} />I-save muli ang parehong sagot</button>}</div>}
         <nav className="assessment-question-nav" aria-label="Mga tanong sa pagsusulit">
           <button type="button" className="assessment-secondary" disabled={questionIndex === 0 || busy} onClick={() => { if (interactionLocked.current) return; setError(null); setQuestionIndex(questionIndex - 1); }}><ArrowLeft aria-hidden="true" size={24} />Nakaraan</button>

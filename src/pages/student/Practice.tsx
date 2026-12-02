@@ -8,8 +8,9 @@ import {recordVerifiedAnswer} from '../../lib/progressEvents';
 import { api } from '../../lib/api';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce, type RecognitionHandle } from '../../lib/speech';
 import { syllabifyWord } from '../../lib/syllabify';
+import { getSyllableParts } from '../../lib/practiceSyllables';
+import { getReadingAssistantSettings } from '../../lib/readingAssistantSettings';
 import { readingFeedbackMessage } from '../../lib/feedbackMessages';
-import { SlowTTSButton } from '../../components/a11y/SlowTTSButton';
 import { SyllableKaraokeText } from '../../components/SyllableKaraokeText';
 import { PronunciationFeedback } from '../../components/PronunciationFeedback';
 import { IconLabel } from '../../components/a11y/IconLabel';
@@ -18,8 +19,8 @@ import { ReadingTarget } from '../../components/student/ReadingTarget';
 import { WordMeaning } from '../../components/student/WordMeaning';
 import { cardStyle } from '../../lib/cardStyle';
 import { trackEvent } from '../../lib/analytics';
-import { getTtsPlaybackRate, getTtsRate, isIsolatedFilipinoVowel } from '../../lib/ttsSettings';
-import { stopTtsPlayback, resolveTtsAudio, ttsGenerationRate } from '../../lib/ttsPlayer';
+import { getTtsPlaybackRate } from '../../lib/ttsSettings';
+import { stopTtsPlayback, resolveTtsAudio, resolveSyllableAudio, ttsGenerationRate } from '../../lib/ttsPlayer';
 import listenIllustration from '../../assets/illustrations/owl-world/owl-listening.png';
 import './practice-reference.css';
 
@@ -28,6 +29,7 @@ type Mode = 'say' | 'listen';
 interface WordRow {
   id: string;
   word: string;
+  syllableHyphenation?: string | null;
 }
 
 const MODE_THEME: Record<Mode, { brand: string }> = {
@@ -63,6 +65,7 @@ export default function Practice() {
 
   const [current, setCurrent] = useState<WordRow | null>(null);
   const [wordHistory, setWordHistory] = useState<WordRow[]>([]);
+  const [correctWords, setCorrectWords] = useState<Set<string>>(() => new Set());
   const [listening, setListening] = useState(false);
   const [savingAttempt, setSavingAttempt] = useState(false);
   const [lastResult, setLastResult] = useState<{ attemptId: string; transcript: string; accuracy: number; correct: boolean; message: string; rewardMessage: string } | null>(
@@ -91,13 +94,13 @@ export default function Practice() {
       }
       const { data, error: err } = await supabase
         .from('reading_content')
-        .select('id, content_text')
+        .select('id, content_text, syllable_hyphenation')
         .eq('content_type', 'word')
         .eq('is_active', true)
         .eq('level', level)
         .limit(200);
       if (err) throw err;
-      return (data || []).map((row) => ({ id: row.id, word: row.content_text })) as WordRow[];
+      return (data || []).map((row) => ({ id: row.id, word: row.content_text, syllableHyphenation: row.syllable_hyphenation })) as WordRow[];
     },
     enabled: Boolean(path?.effective_level),
   });
@@ -125,22 +128,14 @@ export default function Practice() {
     setActiveSyllable(null);
   };
 
-  // The word remains one continuous Filipino TTS request (never one request per
-  // syllable).  We only use the audio progress to guide the child's eyes.
-  const startKaraoke = (audio: HTMLAudioElement, syllables: string[]) => {
+  // ElevenLabs timestamps are in source-audio time, even during slow playback.
+  const startKaraoke = (audio: HTMLAudioElement, timepoints: number[]) => {
     stopKaraoke();
-    if (syllables.length === 0) return;
-
-    const totalCharacters = syllables.reduce((total, syllable) => total + syllable.length, 0);
+    if (timepoints.length === 0) return;
     const updateHighlight = () => {
-      const progress = audio.duration > 0 ? audio.currentTime / audio.duration : 0;
-      const targetCharacter = Math.max(0, Math.min(totalCharacters - 1, progress * totalCharacters));
-      let coveredCharacters = 0;
-      const nextIndex = syllables.findIndex((syllable) => {
-        coveredCharacters += syllable.length;
-        return targetCharacter < coveredCharacters;
-      });
-      setActiveSyllable(nextIndex === -1 ? syllables.length - 1 : nextIndex);
+      let nextIndex = -1;
+      for (let i = 0; i < timepoints.length && audio.currentTime >= timepoints[i]; i += 1) nextIndex = i;
+      setActiveSyllable(nextIndex < 0 ? null : nextIndex);
 
       if (!audio.paused && !audio.ended) karaokeFrameRef.current = requestAnimationFrame(updateHighlight);
     };
@@ -158,7 +153,7 @@ export default function Practice() {
   };
 
   const nextWord = () => {
-    if (!words) return;
+    if (!words || savingAttempt || pendingRetry) return;
     stopRecognitionRef.current?.cancel();
     stopRecognitionRef.current = null;
     setListening(false);
@@ -173,7 +168,7 @@ export default function Practice() {
 
   const previousWord = () => {
     const previous = wordHistory.at(-1);
-    if (!previous || savingAttempt) return;
+    if (!previous || savingAttempt || pendingRetry) return;
     stopRecognitionRef.current?.cancel();
     stopRecognitionRef.current = null;
     setListening(false);
@@ -196,11 +191,7 @@ export default function Practice() {
     setStreak(0);
   };
 
-  // Plays the whole word in one continuous TTS call -- same endpoint used everywhere else in
-  // the app. The old syllable-by-syllable karaoke feature synthesized each syllable via a
-  // separate marked-SSML call, which sometimes came out mispronounced (reading like English
-  // instead of Tagalog); reading the full word at once avoids that.
-  const playWord = async () => {
+  const playWord = async (readingMode: 'normal' | 'slow' = 'normal') => {
     if (!current || savingAttempt) return;
     if (speechStatus === 'speaking') {
       stopSpeech();
@@ -211,31 +202,48 @@ export default function Practice() {
     stopTtsPlayback();
     const playbackRequest = ++playbackRequestRef.current;
     try {
-      const rate = isIsolatedFilipinoVowel(current.word) ? 1 : getTtsRate();
-      const url = await resolveTtsAudio(current.word, rate, { mode: 'auto' });
+      const rate = readingMode === 'slow' ? getReadingAssistantSettings().slowReadingRate : 1;
+      const syllables = getSyllableParts(current.word, current.syllableHyphenation);
+      const [timed, wholeWordUrl] = await Promise.all([
+        readingMode === 'normal' ? resolveSyllableAudio(current.word, syllables, rate) : Promise.resolve(null),
+        resolveTtsAudio(current.word, rate, { mode: 'auto' }),
+      ]);
       if (playbackRequest !== playbackRequestRef.current) return;
-      if (!url) throw new Error('Hindi ma-load ang audio.');
-      const audio = new Audio(url);
-      audio.playbackRate = getTtsPlaybackRate(rate, ttsGenerationRate(url));
-      const syllables = syllabifyWord(current.word);
-      speechAudioRef.current = audio;
-      audio.onended = () => {
-        stopKaraoke();
-        setSpeechStatus('idle');
-        speechAudioRef.current = null;
+      if (readingMode === 'normal' && !timed) throw new Error('Hindi ma-play ang bawat pantig ngayon. Subukan muli.');
+      if (!wholeWordUrl) throw new Error('Hindi ma-load ang audio.');
+      const playClip = async (url: string, timepoints?: number[]) => {
+        if (playbackRequest !== playbackRequestRef.current) return;
+        const audio = new Audio(url);
+        audio.playbackRate = getTtsPlaybackRate(rate, ttsGenerationRate(url));
+        speechAudioRef.current = audio;
+        audio.onended = () => {
+          if (playbackRequest !== playbackRequestRef.current) return;
+          stopKaraoke();
+          if (timepoints) {
+            void playClip(wholeWordUrl).catch(() => {
+              if (playbackRequest !== playbackRequestRef.current) return;
+              stopSpeech(); setError('Hindi ma-play ang buong salita. Subukan muli.');
+            });
+          } else {
+            setSpeechStatus('idle');
+            speechAudioRef.current = null;
+          }
+        };
+        audio.onerror = () => {
+          if (playbackRequest !== playbackRequestRef.current) return;
+          stopSpeech();
+          setError('Hindi ma-play ang audio ngayon. Subukan muli.');
+        };
+        setSpeechStatus('speaking');
+        await audio.play();
+        if (timepoints && playbackRequest === playbackRequestRef.current && speechAudioRef.current === audio && !audio.ended) startKaraoke(audio, timepoints);
       };
-      audio.onerror = () => {
-        stopSpeech();
-        setError('Hindi ma-play ang audio ngayon. Subukan muli.');
-      };
-      setSpeechStatus('speaking');
-      await audio.play();
-      startKaraoke(audio, syllables);
-    } catch {
+      await playClip(timed?.url ?? wholeWordUrl, timed?.timepoints);
+    } catch (caught) {
       if (playbackRequest !== playbackRequestRef.current) return;
       trackEvent('speech_request_failed', { surface: 'practice' });
       stopSpeech();
-      setError('Hindi ma-play ang audio ngayon.');
+      setError(caught instanceof Error ? caught.message : 'Hindi ma-play ang audio ngayon.');
     }
   };
 
@@ -247,6 +255,7 @@ export default function Practice() {
     try{const saved=await recordVerifiedAnswer({...input,source:'practice'});const result=saved.result;
       setPendingRetry(null);setError(null);
       setLastResult({attemptId:crypto.randomUUID(),transcript:input.transcript,accuracy:result.accuracy,correct:result.correct,message:readingFeedbackMessage(result.accuracy),rewardMessage:practiceRewardMessage(saved)});
+      if (result.correct) setCorrectWords(previous => new Set(previous).add(input.contentId));
       if(!saved.replayed)setStreak(s=>result.correct?s+1:0);
       trackEvent('reading_attempt_completed',{surface:'practice',mode,correct:result.correct});
     }catch(caught){const err=caught as Error&{pendingTranscript?:string};setPendingRetry({...input,transcript:err.pendingTranscript||input.transcript});setError(tagalogError(err)||'Hindi pa nakumpirma ang pag-save. I-save muli ang parehong sagot.');}
@@ -345,15 +354,15 @@ export default function Practice() {
             <div className="practice-reference-progress flex w-full flex-wrap items-center justify-between gap-3 text-xs font-bold tracking-[.08em] sm:text-sm">
               <span className="rounded-full px-4 py-2">{mode === 'listen' ? '🎧 Listen Mode' : '📖 Salitang babasahin'}</span>
               {mode === 'say' && <span className="rounded-full px-4 py-2">● Antas: {path?.effective_level === 'Advanced' ? 'Mahirap' : path?.effective_level === 'Intermediate' ? 'Katamtaman' : 'Madali'}</span>}
-              <span className="practice-reference-count">1 / 200 <i><b /></i></span>
-              {mode === 'listen' && <span className="practice-listen-navigation"><button type="button" onClick={previousWord} disabled={!wordHistory.length || savingAttempt} aria-label="Nakaraang salita">←</button><button type="button" onClick={nextWord} disabled={savingAttempt} aria-label="Susunod na salita">→</button></span>}
+              <span className="practice-reference-count" aria-label={`${correctWords.size} sa ${words?.length ?? 0} salitang nabigkas nang tama`}>{correctWords.size} / {words?.length ?? 0} <i><b style={{ width: `${words?.length ? Math.min(100, correctWords.size / words.length * 100) : 0}%` }} /></i></span>
+              <span className="practice-listen-navigation"><button type="button" onClick={previousWord} disabled={!wordHistory.length || savingAttempt || Boolean(pendingRetry)} aria-label="Nakaraang salita">← <span>Nakaraan</span></button><button type="button" onClick={nextWord} disabled={savingAttempt || Boolean(pendingRetry)} aria-label="Susunod na salita"><span>Susunod</span> →</button></span>
             </div>
             <ReadingTarget compact label={mode === 'say' ? 'Salitang babasahin' : 'Pakinggan at sundan'} tone={theme.brand} className="practice-reference-word w-full">
               <div style={{'--word-units': Math.max(8, current.word.length * 1.15)} as CSSProperties} data-long-word={current.word.length > 14 || undefined} className={`practice-word-content ${mode === 'listen' ? 'practice-listen-content ' : ''}flex flex-col items-center justify-center gap-3`}>
                 {mode === 'listen' && <img src={listenIllustration} alt="Kuwagong nakikinig gamit ang headphones" className="practice-listen-illustration" />}
                 {mode === 'listen' ? (
                   <SyllableKaraokeText
-                    syllables={syllabifyWord(current.word)}
+                    syllables={getSyllableParts(current.word, current.syllableHyphenation)}
                     activeIndex={activeSyllable}
                     colorVar={theme.brand}
                     highlightDifficult
@@ -373,17 +382,16 @@ export default function Practice() {
                   </p>
                 )}
                 {mode === 'listen' && <div className="flex flex-wrap items-center justify-center gap-2">
-                  <ReadingListenButton status={speechStatus} onClick={playWord}/>
-                <SlowTTSButton text={current.word} />
+                  <ReadingListenButton status={speechStatus} onClick={() => void playWord()}/>
                 </div>}
               </div>
             </ReadingTarget>
             {mode === 'listen' && (
               <div className="practice-listen-actions">
-                <button type="button" onClick={playWord} disabled={speechStatus === 'loading'}>
+                <button type="button" onClick={() => void playWord()} disabled={speechStatus === 'loading'}>
                   <IconLabel icon={speechStatus === 'loading' ? '⏳' : speechStatus === 'speaking' ? '⏹️' : '🔊'} label={speechStatus === 'loading' ? 'Naglo-load...' : speechStatus === 'speaking' ? 'Ihinto ang Pagbasa' : 'Basahin nang Malakas'} />
                 </button>
-                <SlowTTSButton text={current.word} />
+                <button type="button" onClick={() => void playWord('slow')} disabled={speechStatus !== 'idle'}><IconLabel icon="🐢" label="Bigkasin nang mabagal" /></button>
               </div>
             )}
             <WordMeaning word={current.word} className="practice-reference-meaning" compactControls hideControls={mode === 'listen'} />
@@ -452,6 +460,7 @@ export default function Practice() {
             <button
               type="button"
               onClick={nextWord}
+              disabled={savingAttempt || Boolean(pendingRetry)}
               className="min-h-11 rounded-full border border-[var(--color-border)] bg-white px-5 py-2 text-sm font-semibold hover:border-[var(--color-primary)]"
             >
               <IconLabel icon="➡️" label="Susunod na Salita" />

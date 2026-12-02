@@ -53,6 +53,7 @@ export function assessSpeech(target: string, transcript: string, _confidence = 1
   // A=ah, E=eh, I=ee, O=oh, U=oo.
   const vowelSoundAliases: Record<string, string[]> = { a: ['a', 'ah'], e: ['e', 'eh'], i: ['i', 'ee'], o: ['o', 'oh'], u: ['u', 'oo'] };
   if (vowelSoundAliases[normalizedTarget]?.includes(normalizedTranscript)) return { outcome: 'correct', accuracy: 100 };
+  if (normalizedTarget === 'm' && /^m{2,}$/u.test(normalizedTranscript)) return { outcome: 'correct', accuracy: 100 };
   // Browser confidence is frequently low for very short Filipino targets
   // (especially single letters such as "A") even when its transcript is an
   // exact match. Never turn that exact match into a false negative.

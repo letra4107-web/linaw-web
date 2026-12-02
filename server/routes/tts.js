@@ -11,11 +11,15 @@ function createTtsRouter({authMiddleware=[requireAuth,requireRole('admin','teach
  router.use(authMiddleware);router.use(limiter);
  router.post('/',async(req,res)=>{
   try {
-   const {text,mode='auto'}=req.body||{};
+   const {text,mode='auto',syllables}=req.body||{};
    if(typeof text!=='string'||!text.trim())return res.status(400).json({error:'Kailangan ang tekstong babasahin.'});
    if(text.length>MAX_TEXT_LENGTH)return res.status(400).json({error:`Masyadong mahaba ang teksto. Hanggang ${MAX_TEXT_LENGTH} karakter lamang.`});
    if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(text))return res.status(400).json({error:'May hindi pinapayagang karakter sa teksto.'});
-   const result=await speech.speak(text,{mode});
+   if(syllables!==undefined){
+    const normalized=value=>value.normalize('NFC').toLocaleLowerCase('fil-PH').replace(/[^\p{L}\p{M}]/gu,'');
+    if(mode!=='syllable'||!Array.isArray(syllables)||!syllables.length||syllables.length>12||syllables.some(part=>typeof part!=='string'||!part.trim()||!/^\p{L}[\p{L}\p{M}]*$/u.test(part))||normalized(syllables.join(''))!==normalized(text))return res.status(400).json({error:'Hindi tumutugma ang mga pantig sa salita.'});
+   }
+   const result=await speech.speak(text,{mode,syllables});
    if(req.user&&!result.cached)void logAudit({actor:{id:req.user.id,role:req.userRole},action:'SPEECH.TTS_SYNTHESIZE',target:{id:null},status:'successful',req}).catch(()=>{});
    return res.json(result);
   }catch(error){
