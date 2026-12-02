@@ -19,7 +19,7 @@ import { WordMeaning } from '../../components/student/WordMeaning';
 import { cardStyle } from '../../lib/cardStyle';
 import { trackEvent } from '../../lib/analytics';
 import { getTtsPlaybackRate, getTtsRate, isIsolatedFilipinoVowel } from '../../lib/ttsSettings';
-import { stopTtsPlayback } from '../../lib/ttsPlayer';
+import { stopTtsPlayback, resolveTtsAudio, ttsGenerationRate } from '../../lib/ttsPlayer';
 import listenIllustration from '../../assets/illustrations/owl-world/owl-listening.png';
 import './practice-reference.css';
 
@@ -74,7 +74,6 @@ export default function Practice() {
   const [activeSyllable, setActiveSyllable] = useState<number | null>(null);
   const speechAudioRef = useRef<HTMLAudioElement | null>(null);
   const playbackRequestRef = useRef(0);
-  const speechUrlRef = useRef<string | null>(null);
   const karaokeFrameRef = useRef<number | null>(null);
   const stopRecognitionRef = useRef<RecognitionHandle | null>(null);
 
@@ -116,7 +115,6 @@ export default function Practice() {
       playbackRequestRef.current += 1;
       stopRecognitionRef.current?.cancel();
       speechAudioRef.current?.pause();
-      if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
       if (karaokeFrameRef.current !== null) cancelAnimationFrame(karaokeFrameRef.current);
     };
   }, []);
@@ -154,8 +152,6 @@ export default function Practice() {
     playbackRequestRef.current += 1;
     speechAudioRef.current?.pause();
     speechAudioRef.current = null;
-    if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
-    speechUrlRef.current = null;
     stopTtsPlayback();
     stopKaraoke();
     setSpeechStatus('idle');
@@ -216,23 +212,17 @@ export default function Practice() {
     const playbackRequest = ++playbackRequestRef.current;
     try {
       const rate = isIsolatedFilipinoVowel(current.word) ? 1 : getTtsRate();
-      const res = await api<{ audioContent: string }>('/tts', { method: 'POST', auth: true, body: { text: current.word, rate } });
+      const url = await resolveTtsAudio(current.word, rate, { mode: 'auto' });
       if (playbackRequest !== playbackRequestRef.current) return;
-      const bytes = atob(res.audioContent);
-      const buffer = new Uint8Array(bytes.length);
-      for (let i = 0; i < bytes.length; i += 1) buffer[i] = bytes.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([buffer], { type: 'audio/mpeg' }));
-      speechUrlRef.current = url;
+      if (!url) throw new Error('Hindi ma-load ang audio.');
       const audio = new Audio(url);
-      audio.playbackRate = getTtsPlaybackRate(rate);
+      audio.playbackRate = getTtsPlaybackRate(rate, ttsGenerationRate(url));
       const syllables = syllabifyWord(current.word);
       speechAudioRef.current = audio;
       audio.onended = () => {
         stopKaraoke();
         setSpeechStatus('idle');
         speechAudioRef.current = null;
-        URL.revokeObjectURL(url);
-        speechUrlRef.current = null;
       };
       audio.onerror = () => {
         stopSpeech();

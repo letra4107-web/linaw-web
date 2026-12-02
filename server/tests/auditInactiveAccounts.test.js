@@ -31,8 +31,8 @@ for (const area of ['notifications', 'authEvents', 'tts']) {
         module.exports.handle({ method: area === 'notifications' ? 'GET' : 'POST', url: area === 'authEvents' ? '/events' : '/', headers: { authorization: 'Bearer synthetic-token' }, body: { type: 'login', text: 'bata' } }, res, reject);
       });
       const active = profile.account_status === 'active';
-      assert.equal(result.status, active ? area === 'tts' ? 500 : 200 : 403);
-      if (active && area === 'tts') assert.match(result.body.error, /Hindi pa handa/);
+      assert.equal(result.status, active ? 200 : 403);
+      if (active && area === 'tts') assert.ok(result.body.audioContent, 'Active accounts receive the reviewed offline recording');
     });
   }
 }

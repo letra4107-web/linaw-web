@@ -55,7 +55,7 @@ test('security-critical routes retain authorization and ownership checks', () =>
   const teacher = fs.readFileSync(path.join(root, 'routes', 'teacher.js'), 'utf8');
   const parent = fs.readFileSync(path.join(root, 'routes', 'parent.js'), 'utf8');
   const student = fs.readFileSync(path.join(root, 'routes', 'student.js'), 'utf8');
-  assert.match(tts, /authMiddleware = \[requireAuth, requireRole\(/);
+  assert.match(tts, /authMiddleware\s*=\s*\[requireAuth,\s*requireRole\(/);
   assert.match(tts, /ttsLimiter/);
   assert.match(teacher, /requireRole\('teacher', 'admin'\)/);
   assert.match(teacher, /router\.get\('\/students\/:studentId\/modules'/);
@@ -209,22 +209,22 @@ test('TTS route enforces auth, input bounds, successful synthesis, and per-user 
   const deny = (_req, res) => res.status(401).json({ error: 'Unauthorized' });
   const allow = (req, _res, next) => { req.user = { id: 'student-a' }; next(); };
   const noLimit = (_req, _res, next) => next();
-  const provider = async () => ({ ok: true, arrayBuffer: async () => Buffer.from('mp3') });
+  const provider = async () => ({ ok: true, json: async () => ({audio_base64:Buffer.from('mp3').toString('base64')}) });
 
-  await withHttpApp(createTtsRouter({ authMiddleware: deny, limiter: noLimit, fetchImpl: provider, apiKey: 'test', voiceId: 'voice-test' }), async (url) => {
+  await withHttpApp(createTtsRouter({ authMiddleware: deny, limiter: noLimit, fetchImpl: provider, reviewedRegistry: {entries:{}}, apiKey: 'test', voiceId: 'voice-test' }), async (url) => {
     const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'bata' }) });
     assert.equal(response.status, 401);
   });
-  await withHttpApp(createTtsRouter({ authMiddleware: allow, limiter: noLimit, fetchImpl: provider, apiKey: 'test', voiceId: 'voice-test' }), async (url) => {
+  await withHttpApp(createTtsRouter({ authMiddleware: allow, limiter: noLimit, fetchImpl: provider, reviewedRegistry: {entries:{}}, apiKey: 'test', voiceId: 'voice-test' }), async (url) => {
     let response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'x'.repeat(MAX_TEXT_LENGTH + 1) }) });
     assert.equal(response.status, 400);
     response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'bata' }) });
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.audioContent, 'bXAz');
-    assert.equal(body.speakingRate, 0.7);
+    assert.equal(body.speakingRate, 1);
   });
-  await withHttpApp(createTtsRouter({ authMiddleware: allow, limiter: userLimiter({ windowMs: 60_000, limit: 1 }), fetchImpl: provider, apiKey: 'test', voiceId: 'voice-test' }), async (url) => {
+  await withHttpApp(createTtsRouter({ authMiddleware: allow, limiter: userLimiter({ windowMs: 60_000, limit: 1 }), fetchImpl: provider, reviewedRegistry: {entries:{}}, apiKey: 'test', voiceId: 'voice-test' }), async (url) => {
     const options = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'bata' }) };
     assert.equal((await fetch(url, options)).status, 200);
     assert.equal((await fetch(url, options)).status, 429);
@@ -237,109 +237,34 @@ test('TTS uses ElevenLabs multilingual speech with a bounded voice speed', async
   let providerPayload;
   const provider = async (_url, options) => {
     providerPayload = JSON.parse(options.body);
-    return { ok: true, arrayBuffer: async () => Buffer.from('mp3') };
+    return { ok: true, json: async () => ({audio_base64:Buffer.from('mp3').toString('base64')}) };
   };
 
-  await withHttpApp(createTtsRouter({ authMiddleware: allow, limiter: noLimit, fetchImpl: provider, apiKey: 'test', voiceId: 'voice-test' }), async (url) => {
+  await withHttpApp(createTtsRouter({ authMiddleware: allow, limiter: noLimit, fetchImpl: provider, reviewedRegistry: {entries:{}}, apiKey: 'test', voiceId: 'voice-test' }), async (url) => {
     const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'ngipin', rate: 0.3 }) });
     assert.equal(response.status, 200);
     const body = await response.json();
-    assert.equal(body.speakingRate, 0.7);
+    assert.equal(body.speakingRate, 1);
   });
 
-  assert.equal(providerPayload.text, 'ngipin');
-  assert.equal(providerPayload.model_id, 'eleven_v3');
+  assert.equal(providerPayload.text, 'linawsalitangipin');
+  assert.equal(providerPayload.model_id, 'eleven_v4');
   assert.equal(providerPayload.language_code, 'fil');
-  assert.deepEqual(providerPayload.voice_settings, { speed: 0.7 });
+  assert.equal(providerPayload.voice_settings.speed, undefined);
 });
 
-test('TTS uses the configured IPA pronunciation dictionary for letter drills', async () => {
-  const allow = (req, _res, next) => { req.user = { id: 'student-a' }; next(); };
-  const noLimit = (_req, _res, next) => next();
-  let providerPayload;
-  const provider = async (_url, options) => {
-    providerPayload = JSON.parse(options.body);
-    return { ok: true, arrayBuffer: async () => Buffer.from('mp3') };
-  };
-
-  await withHttpApp(createTtsRouter({
-    authMiddleware: allow,
-    limiter: noLimit,
-    fetchImpl: provider,
-    apiKey: 'test',
-    voiceId: 'voice-test',
-    pronunciationDictionaryId: 'dictionary-test',
-    pronunciationDictionaryVersionId: 'version-test',
-  }), async (url) => {
-    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'I', rate: 1 }) });
-    assert.equal(response.status, 200);
-    assert.equal((await response.json()).speakingRate, 1);
-  });
-
-  assert.equal(providerPayload.text, 'I');
-  assert.equal(providerPayload.model_id, 'eleven_v3');
-  assert.equal(providerPayload.language_code, 'fil');
-  assert.deepEqual(providerPayload.pronunciation_dictionary_locators, [{ pronunciation_dictionary_id: 'dictionary-test', version_id: 'version-test' }]);
+test('explicit letter names use a different Filipino dictionary token from phonetic sounds', async () => {
+ let payload;const router=createTtsRouter({authMiddleware:(_req,_res,next)=>next(),limiter:(_req,_res,next)=>next(),reviewedRegistry:{entries:{}},apiKey:'qa',voiceId:'voice',fetchImpl:async(_url,options)=>{payload=JSON.parse(options.body);return{ok:true,json:async()=>({audio_base64:'bXAz'})};}});
+ await withHttpApp(router,async url=>{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'B',mode:'letter_name'})});assert.equal(r.status,200);});
+ assert.equal(payload.model_id,'eleven_v4');assert.equal(payload.text,'linawngalanb');assert.ok(payload.pronunciation_dictionary_locators[0].version_id);
 });
-
-test('U drill uses its Filipino sound spelling instead of a voice-specific IPA rule', async () => {
-  const allow = (req, _res, next) => { req.user = { id: 'student-a' }; next(); };
-  const noLimit = (_req, _res, next) => next();
-  let providerPayload;
-  const provider = async (_url, options) => {
-    providerPayload = JSON.parse(options.body);
-    return { ok: true, arrayBuffer: async () => Buffer.from('mp3') };
-  };
-
-  await withHttpApp(createTtsRouter({
-    authMiddleware: allow,
-    limiter: noLimit,
-    fetchImpl: provider,
-    apiKey: 'test',
-    voiceId: 'voice-test',
-    pronunciationDictionaryId: 'dictionary-test',
-    pronunciationDictionaryVersionId: 'version-test',
-  }), async (url) => {
-    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'U', rate: 0.4 }) });
-    assert.equal(response.status, 200);
-    assert.equal((await response.json()).speakingRate, 1);
-  });
-
-  assert.equal(providerPayload.text, 'oo');
-  assert.equal(providerPayload.model_id, 'eleven_v3');
-  assert.equal(providerPayload.language_code, 'fil');
-  assert.equal(providerPayload.pronunciation_dictionary_locators, undefined);
+test('unreviewed isolated consonants report unavailable audio instead of teaching an added vowel', async()=>{
+ let calls=0;const router=createTtsRouter({authMiddleware:(_req,_res,next)=>next(),limiter:(_req,_res,next)=>next(),reviewedRegistry:{entries:{}},apiKey:'qa',voiceId:'voice',fetchImpl:()=>{calls++;throw Error('Must not synthesize unreviewed letter audio');}});
+ await withHttpApp(router,async url=>{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'F'})});assert.equal(r.status,503);});assert.equal(calls,0);
 });
-
-test('TTS falls back to multilingual speech when a pronunciation dictionary request is rejected', async () => {
-  const allow = (req, _res, next) => { req.user = { id: 'student-a' }; next(); };
-  const noLimit = (_req, _res, next) => next();
-  const payloads = [];
-  const provider = async (_url, options) => {
-    payloads.push(JSON.parse(options.body));
-    return payloads.length === 1
-      ? { ok: false, status: 422, text: async () => 'unsupported dictionary' }
-      : { ok: true, arrayBuffer: async () => Buffer.from('mp3') };
-  };
-
-  await withHttpApp(createTtsRouter({
-    authMiddleware: allow,
-    limiter: noLimit,
-    fetchImpl: provider,
-    apiKey: 'test',
-    voiceId: 'voice-test',
-    pronunciationDictionaryId: 'dictionary-test',
-    pronunciationDictionaryVersionId: 'version-test',
-  }), async (url) => {
-    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'S' }) });
-    assert.equal(response.status, 200);
-  });
-
-  assert.equal(payloads.length, 2);
-  assert.equal(payloads[1].model_id, 'eleven_v3');
-  assert.equal(payloads[1].language_code, 'fil');
-  assert.equal(payloads[1].text, 'sah');
-  assert.equal(payloads[1].pronunciation_dictionary_locators, undefined);
+test('a rejected Filipino dictionary never triggers uncontrolled pronunciation fallback',async()=>{
+ let calls=0;const router=createTtsRouter({authMiddleware:(_req,_res,next)=>next(),limiter:(_req,_res,next)=>next(),reviewedRegistry:{entries:{}},apiKey:'qa',voiceId:'voice',fetchImpl:async()=>{calls++;return{ok:false,status:422,json:async()=>({})};}});
+ await withHttpApp(router,async url=>{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'Mga'})});assert.equal(r.status,502);});assert.equal(calls,1);
 });
 
 test('material access abstraction supports legacy and short-lived signed URLs', async () => {

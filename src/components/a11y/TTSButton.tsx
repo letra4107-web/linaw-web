@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { api } from '../../lib/api';
 import { getTtsPlaybackRate, getTtsRate, isIsolatedFilipinoVowel } from '../../lib/ttsSettings';
 import { IconLabel } from './IconLabel';
 import { trackEvent } from '../../lib/analytics';
 import { createFilipinoUtterance } from '../../lib/filipinoVoice';
-import { stopTtsPlayback } from '../../lib/ttsPlayer';
+import { stopTtsPlayback, resolveTtsAudio, ttsGenerationRate, type FilipinoTtsMode } from '../../lib/ttsPlayer';
 
 interface TTSButtonProps {
   text: string;
@@ -17,24 +16,15 @@ interface TTSButtonProps {
   /** Supplies the target when a compact lesson button hides its visible label. */
   ariaLabel?: string;
   label?: string;
+  mode?: FilipinoTtsMode;
 }
 
 // Cache decoded audio per spoken text+rate so repeat plays (e.g. re-reading the same word)
 // don't re-hit the TTS API -- keyed by rate too since the same text sounds different at each speed.
-const audioCache = new Map<string, string>();
-const audioGenerationRates = new Map<string, number>();
-const TTS_AUDIO_CACHE_VERSION = 'filipino-v11';
-
-function base64ToObjectUrl(base64: string): string {
-  const bytes = atob(base64);
-  const buffer = new Uint8Array(bytes.length);
-  for (let i = 0; i < bytes.length; i += 1) buffer[i] = bytes.charCodeAt(i);
-  return URL.createObjectURL(new Blob([buffer], { type: 'audio/mpeg' }));
-}
 
 /** Reads `text` aloud through the server-side Filipino Cloud TTS voice. Acts as a toggle --
  *  clicking again while speaking stops playback instead of restarting it. */
-export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, className, publicAccess = false, ariaLabel, label = 'Basahin nang malakas' }: TTSButtonProps) {
+export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, className, publicAccess = false, ariaLabel, label = 'Basahin nang malakas', mode = 'auto' }: TTSButtonProps) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'speaking'>('idle');
   const [error, setError] = useState('');
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -51,7 +41,7 @@ export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, classNam
       if (browserSpeaking.current) window.speechSynthesis?.cancel();
       browserSpeaking.current = false;
     };
-  }, [text, lang, requestedRate, publicAccess]);
+  }, [text, lang, requestedRate, publicAccess, mode]);
 
   const stop = () => {
     playbackId.current += 1;
@@ -71,6 +61,7 @@ export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, classNam
       setStatus('idle');
       setError('Hindi tumugtog ang tunog. Suriin ang audio at subukan muli.');
     };
+    if (mode === 'letter_sound' || mode === 'letter_name' || mode === 'syllable' || /^(?:[a-zñ]|ng)$/iu.test(text.trim())) { fail(); return; }
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       fail();
       return;
@@ -109,21 +100,14 @@ export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, classNam
     // Letter-vowel drills are always clear, natural-speed sounds. This also
     // prevents a saved .4/.5 reading setting from slowing A/E/I/O/U.
     const rate = isIsolatedFilipinoVowel(text) ? 1 : requestedRate ?? getTtsRate();
-    const cacheKey = `${TTS_AUDIO_CACHE_VERSION}::${text}::${rate}`;
     setStatus('loading');
     try {
-      let url = audioCache.get(cacheKey);
-      if (!url) {
-        const res = await api<{ audioContent: string; speakingRate?: number }>(publicAccess ? '/public/tts' : '/tts', { method: 'POST', auth: !publicAccess, body: { text, rate } });
-        if (id !== playbackId.current) return;
-        url = base64ToObjectUrl(res.audioContent);
-        audioCache.set(cacheKey, url);
-        if (res.speakingRate !== undefined) audioGenerationRates.set(url, res.speakingRate);
-      }
+      const url = await resolveTtsAudio(text, rate, { mode, publicAccess });
+      if (!url) throw new Error('Hindi ma-load ang Filipino audio.');
       if (id !== playbackId.current) return;
       setStatus('speaking');
       const audio = new Audio(url);
-      audio.playbackRate = getTtsPlaybackRate(rate, audioGenerationRates.get(url));
+      audio.playbackRate = getTtsPlaybackRate(rate, ttsGenerationRate(url));
       audioRef.current = audio;
       audio.onended = () => { if (id === playbackId.current) setStatus('idle'); };
       audio.onerror = () => {

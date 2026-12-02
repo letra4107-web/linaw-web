@@ -3,13 +3,14 @@ import { getTtsPlaybackRate, getTtsRate, isIsolatedFilipinoVowel } from './ttsSe
 import { createFilipinoUtterance } from './filipinoVoice';
 
 // Lightweight, cache-backed TTS playback used for auto-playing feedback text/pronunciation
-// (e.g. reading the praise message, then the correct word) -- separate from TTSButton's own
-// cache since this fires programmatically rather than from a click, but uses the same server
-// voice/fallback shape. Everything here resolves only once actual playback has *finished*
+// (e.g. reading the praise message, then the correct word). Buttons and automatic
+// playback share the same cache. Everything resolves only once playback has *finished*
 // (not just started), so callers can chain several utterances in order (playTtsSequence).
 const audioCache = new Map<string, string>();
 const audioGenerationRates = new Map<string, number>();
-const TTS_AUDIO_CACHE_VERSION = 'filipino-v11';
+const TTS_AUDIO_CACHE_VERSION = 'fil-phonetics-v13';
+const pendingAudio = new Map<string, Promise<string | null>>();
+export type FilipinoTtsMode = 'auto' | 'normal' | 'slow' | 'letter_sound' | 'letter_name' | 'syllable';
 let activeSequenceId = 0;
 let activeSequenceAudio: HTMLAudioElement | null = null;
 let cancelActivePlayback: (() => void) | null = null;
@@ -21,7 +22,7 @@ function base64ToObjectUrl(base64: string): string {
   return URL.createObjectURL(new Blob([buffer], { type: 'audio/mpeg' }));
 }
 
-interface PlaybackOptions { signal?: AbortSignal; reportErrors?: boolean }
+interface PlaybackOptions { signal?: AbortSignal; reportErrors?: boolean; mode?: FilipinoTtsMode; publicAccess?: boolean }
 
 function playAudioAndWait(url: string, rate: number, sequenceId?: number, options: PlaybackOptions = {}): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -77,43 +78,62 @@ function playBrowserAndWait(text: string, rate: number, sequenceId?: number, opt
 }
 
 async function speakItem(text: string, rate: number, sequenceId?: number, options: PlaybackOptions = {}): Promise<void> {
-  const url = await resolveAudioUrl(text, rate);
+  const url = await resolveTtsAudio(text, rate, options);
   if (options.signal?.aborted || (sequenceId !== undefined && sequenceId !== activeSequenceId)) return;
   let failure = new Error('Hindi ma-load ang tunog. Suriin ang koneksyon at subukan muli.');
   if (url) {
     try { await playAudioAndWait(url, rate, sequenceId, options); return; }
     catch (error) { failure = error as Error; }
   }
-  if (await playBrowserAndWait(text, rate, sequenceId, options)) return;
+  const phonetic = options.mode === 'letter_sound' || options.mode === 'letter_name' || options.mode === 'syllable' || /^(?:[a-zñ]|ng)$/iu.test(text.trim());
+  if (!phonetic && await playBrowserAndWait(text, rate, sequenceId, options)) return;
   if (options.reportErrors) throw failure;
 }
 
-async function resolveAudioUrl(text: string, rate: number): Promise<string | null> {
-  const cacheKey = `${TTS_AUDIO_CACHE_VERSION}::${text}::${rate}`;
+/** Shared by buttons and automatic feedback. v4 source audio is generated once
+ * at its natural rate; normal/slow playback can reuse the same pronunciation. */
+export async function resolveTtsAudio(text: string, rate: number, options: PlaybackOptions = {}): Promise<string | null> {
+  const mode = options.mode ?? 'auto';
+  const cacheKey = JSON.stringify([TTS_AUDIO_CACHE_VERSION, options.publicAccess ? 'public' : 'private', text.trim().normalize('NFC'), mode === 'slow' ? 'normal' : mode]);
   const cached = audioCache.get(cacheKey);
   if (cached) return cached;
-  try {
-    const res = await api<{ audioContent: string; speakingRate?: number }>('/tts', { method: 'POST', auth: true, body: { text, rate } });
+  const pending = pendingAudio.get(cacheKey);
+  if (pending) return pending;
+  const task = (async () => { try {
+    const res = await api<{ audioContent: string; speakingRate?: number; pronunciationVersion?: string }>(options.publicAccess ? '/public/tts' : '/tts', { method: 'POST', auth: !options.publicAccess, body: { text, rate, mode } });
+    // An older server may return English-style letter names. Do not play or
+    // cache old pronunciation audio under the new revision.
+    if (res.pronunciationVersion !== TTS_AUDIO_CACHE_VERSION) return null;
     const url = base64ToObjectUrl(res.audioContent);
+    if (audioCache.size >= 96) {
+      const oldest = audioCache.keys().next().value!;
+      const oldUrl = audioCache.get(oldest)!;
+      URL.revokeObjectURL?.(oldUrl); audioGenerationRates.delete(oldUrl); audioCache.delete(oldest);
+    }
     audioCache.set(cacheKey, url);
-        if (res.speakingRate !== undefined) audioGenerationRates.set(url, res.speakingRate);
+    if (res.speakingRate !== undefined) audioGenerationRates.set(url, res.speakingRate);
     return url;
   } catch {
     return null;
-  }
+  } })();
+  pendingAudio.set(cacheKey, task);
+  try { return await task; } finally { pendingAudio.delete(cacheKey); }
 }
+
+export function ttsGenerationRate(url: string): number | undefined { return audioGenerationRates.get(url); }
 
 /** Speaks `text` aloud and resolves once playback has finished. `rate` defaults to the
  *  student's saved speed preference (see ttsSettings.ts) when not explicitly overridden. */
-export async function playTts(text: string, rate = getTtsRate(), lang = 'fil-PH'): Promise<void> {
+export async function playTts(text: string, rate = getTtsRate(), lang = 'fil-PH', options: PlaybackOptions = {}): Promise<void> {
   void lang; // The server always selects the Filipino Cloud TTS voice.
   const effectiveRate = isIsolatedFilipinoVowel(text) ? 1 : rate;
-  await speakItem(text, effectiveRate);
+  await speakItem(text, effectiveRate, undefined, options);
 }
 
 interface TtsQueueItem {
   text: string;
   rate?: number;
+  mode?: FilipinoTtsMode;
 }
 
 /** Stop pending and playing feedback before another audio control or the mic. */
@@ -128,10 +148,10 @@ export async function playTtsSequence(items: (string | TtsQueueItem)[], lang = '
   cancelActivePlayback?.();
   for (const item of items) {
     if (options.signal?.aborted || sequenceId !== activeSequenceId) return false;
-    const { text, rate = getTtsRate() } = typeof item === 'string' ? { text: item } : item;
+    const { text, rate = getTtsRate(), mode = options.mode } = typeof item === 'string' ? { text: item } : item;
     const effectiveRate = isIsolatedFilipinoVowel(text) ? 1 : rate;
     void lang;
-    await speakItem(text, effectiveRate, sequenceId, options);
+    await speakItem(text, effectiveRate, sequenceId, { ...options, mode });
   }
   return !options.signal?.aborted && sequenceId === activeSequenceId;
 }

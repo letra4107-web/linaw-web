@@ -1,0 +1,105 @@
+const REVISION = 'fil-phonetics-v13';
+const MODES = Object.freeze(['auto', 'normal', 'slow', 'letter_sound', 'letter_name', 'syllable']);
+// These are phonemes, not Abakada syllables: B is /b/, never /ba/ or /bi/.
+const LETTER_IPA = Object.freeze({a:'a',e:'e',i:'i',o:'o',u:'u',b:'b',c:'k',d:'d',f:'f',g:'ɡ',h:'h',j:'dʒ',k:'k',l:'l',m:'m',n:'n','ñ':'ɲ',ng:'ŋ',p:'p',q:'k',r:'r',s:'s',t:'t',v:'v',w:'w',x:'ks',y:'j',z:'z'});
+// Modern Filipino alphabet names are available only through an explicit mode.
+// Reading lessons default to sounds, including the five monophthong vowels.
+const LETTER_NAME_IPA = Object.freeze({a:'eɪ',b:'bi',c:'si',d:'di',e:'i',f:'ɛf',g:'dʒi',h:'eɪtʃ',i:'aɪ',j:'dʒeɪ',k:'keɪ',l:'ɛl',m:'ɛm',n:'ɛn','ñ':'ˈɛɲe',ng:'ɛn dʒi',o:'o',p:'pi',q:'kju',r:'aɾ',s:'ɛs',t:'ti',u:'ju',v:'vi',w:'ˈdobol ju',x:'ɛks',y:'waɪ',z:'zi'});
+// Primary reference: Diksiyonaryo.ph's marked Filipino headwords. Homographs
+// use the beginner lesson sense (batà = child, áso = dog, akó = pronoun).
+const WORD_IPA = Object.freeze({ako:'ʔaˈko',aso:'ˈʔaso',bata:'ˈbataʔ',bahay:'ˈbahaj',guro:'ˈɡuɾoʔ',paaralan:'ˌpaʔaɾaˈlan',ngipin:'ˈŋipin',mga:'maˈŋa',ng:'naŋ'});
+const WORD_SYLLABLES = Object.freeze({ako:['a','ko'],aso:['a','so'],bata:['ba','ta'],bahay:['ba','hay'],guro:['gu','ro'],paaralan:['pa','a','ra','lan'],ngipin:['ngi','pin'],mga:['ma','nga'],kamusta:['ka','mus','ta']});
+const CONSONANTS = ['b','c','k','d','g','h','j','l','m','n','ng','p','q','r','s','t','w','x','y','f','v','z','ñ'];
+const VOWELS = ['a','e','i','o','u'];
+const canonical = text => String(text ?? '').normalize('NFC').trim().replace(/\s+/gu,' ');
+const lower = text => canonical(text).toLocaleLowerCase('fil-PH');
+const tokenPart = text => text.replaceAll('ñ','ny');
+const soundToken = key => `linawtunog${tokenPart(key)}`;
+const nameToken = key => `linawngalan${tokenPart(key)}`;
+const syllableToken = key => `linawpantig${tokenPart(key)}`;
+const wordToken = key => `linawsalita${tokenPart(key)}`;
+
+function isSyllable(text) {
+  return /^(?:ng|[bcdfghjklmnñpqrstvwxyz])?[aeiou](?:ng|[bcdfghjklmnñpqrstvwxyz])?$/u.test(text);
+}
+function syllableIpa(text) {
+  return text.replace(/ng/g,'ŋ').replace(/ñ/g,'ɲ').replace(/g/g,'ɡ').replace(/r/g,'ɾ').replace(/y/g,'j').replace(/c|q/g,'k').replace(/x/g,'ks');
+}
+function classifyFilipinoInput(value) {
+  const text = lower(value);
+  if (Object.hasOwn(LETTER_IPA,text)) return 'letter';
+  if (text === 'mga') return 'word'; // two syllables, despite only one written vowel
+  if (isSyllable(text)) return 'syllable';
+  if (/^[\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*$/u.test(text)) return 'word';
+  return /[.!?](?:[”"')\]]|\s|$)/u.test(text) ? 'sentence' : 'phrase';
+}
+function syllabifyFilipinoWord(word) {
+  const key=lower(word);if(WORD_SYLLABLES[key])return WORD_SYLLABLES[key];
+  const tokens=key.match(/ng|[\s\S]/gu)||[],out=[];let start=0;
+  const vowel=c=>/^[aeiou]$/u.test(c);
+  while(start<tokens.length){
+    let v=start;while(v<tokens.length&&!vowel(tokens[v]))v++;
+    if(v===tokens.length){if(out.length)out[out.length-1]+=tokens.slice(start).join('');else out.push(tokens.slice(start).join(''));break;}
+    let next=v+1;while(next<tokens.length&&!vowel(tokens[next]))next++;
+    if(next===tokens.length){out.push(tokens.slice(start).join(''));break;}
+    const boundary=next-(next>v+1?1:0);out.push(tokens.slice(start,boundary).join(''));start=boundary;
+  }
+  return out;
+}
+function prepareUnit(original, mode) {
+  const key = lower(original);
+  const inputType = classifyFilipinoInput(original);
+  if (mode === 'letter_sound' || mode === 'letter_name') {
+    if (!Object.hasOwn(LETTER_IPA,key)) throw Object.assign(new Error('Pumili ng isang titik o NG para sa tunog ng letra.'),{status:400});
+    return {text:mode==='letter_name'?nameToken(key):soundToken(key),inputType:'letter',ipa:mode==='letter_name'?LETTER_NAME_IPA[key]:LETTER_IPA[key]};
+  }
+  if (key === 'ng' && (mode === 'normal' || mode === 'slow')) return {text:wordToken('ng'),inputType:'word',ipa:WORD_IPA.ng};
+  if (inputType === 'letter') return {text:soundToken(key),inputType,ipa:LETTER_IPA[key]};
+  if (Object.hasOwn(WORD_IPA,key)) return {text:wordToken(key),inputType:'word',ipa:WORD_IPA[key]};
+  if (inputType === 'syllable') return {text:syllableToken(key),inputType,ipa:syllableIpa(key)};
+  // Dictionary entries are scoped tokens, avoiding accidental replacement of
+  // letter names or abbreviations elsewhere in a sentence. Retain deliberate
+  // diacritics and punctuation, including glottal-stop hyphens (nag-aaral).
+  const text = canonical(original).replace(/[\p{L}\p{M}]+/gu,word=>{
+    const normalized=lower(word);
+    if (Object.hasOwn(WORD_IPA,normalized)) return wordToken(normalized);
+    // Kamusta is kept as a Filipino word, never an English sound spelling.
+    return normalized==='kamusta'?'kamusta':word;
+  });
+  return {text,inputType,ipa:null};
+}
+
+/** Only provider text is rewritten. Callers retain originalText for display and grading. */
+function prepareFilipinoPronunciation(value,{mode='auto',syllables}={}) {
+  if (!MODES.includes(mode)) throw Object.assign(new Error('Hindi wastong paraan ng pagbigkas.'),{status:400});
+  const originalText=canonical(value);
+  if (!originalText) throw Object.assign(new Error('Kailangan ang tekstong babasahin.'),{status:400});
+  if(mode==='syllable'&&!syllables)syllables=(originalText.match(/[\p{L}\p{M}]+/gu)||[]).flatMap(syllabifyFilipinoWord);
+  if (syllables) {
+    if(!Array.isArray(syllables)||!syllables.length||syllables.length>12||syllables.some(s=>typeof s!=='string'||!s.trim()))throw Object.assign(new Error('Ilagay ang wastong mga pantig, hanggang 12 sa isang pagbasa.'),{status:400});
+    const units=syllables.map(s=>prepareUnit(s,'syllable'));
+    if (units.length > 1 && units.some(unit => unit.inputType === 'letter' && !/^[aeiou]$/u.test(unit.ipa))) {
+      throw Object.assign(new Error('Kailangan ng patinig sa bawat pantig.'), {status:400});
+    }
+    const segmentOffsets=[];let offset=0;
+    units.forEach((unit,i)=>{segmentOffsets.push(offset);offset+=unit.text.length+(i<units.length-1?2:0);});
+    return {originalText,text:units.map(u=>u.text).join(', '),inputType:'syllables',mode:'syllable',units,segmentOffsets,revision:REVISION};
+  }
+  const unit=prepareUnit(originalText,mode);
+  return {originalText,...unit,mode:unit.inputType==='letter'&&mode!=='letter_name'?'letter_sound':mode,revision:REVISION};
+}
+
+function pronunciationRules() {
+  const rules=new Map();
+  const phoneme=(key,ipa)=>rules.set(key,{string_to_replace:key,type:'phoneme',alphabet:'ipa',phoneme:ipa});
+  for (const [key,ipa] of Object.entries(LETTER_IPA)) phoneme(soundToken(key),ipa);
+  for (const [key,ipa] of Object.entries(LETTER_NAME_IPA)) phoneme(nameToken(key),ipa);
+  for (const [key,ipa] of Object.entries(WORD_IPA)) phoneme(wordToken(key),ipa);
+  // Finite Filipino CV / VC / CVC inventory, including NG as one consonant.
+  // Generate once when provisioning the dictionary, never for each learner.
+  for (const onset of ['',...CONSONANTS]) for (const vowel of VOWELS) for (const coda of ['',...CONSONANTS]) {
+    const key=onset+vowel+coda;phoneme(syllableToken(key),syllableIpa(key));
+  }
+  return [...rules.values()];
+}
+module.exports={REVISION,MODES,LETTER_IPA,LETTER_NAME_IPA,WORD_IPA,WORD_SYLLABLES,classifyFilipinoInput,prepareFilipinoPronunciation,pronunciationRules};
