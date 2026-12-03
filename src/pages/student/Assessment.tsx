@@ -290,7 +290,7 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
       <section className="assessment-flashcard" aria-labelledby="assessment-question-title" data-question-id={item.assessment_item_id}>
         <div className="assessment-cloud assessment-cloud-left" aria-hidden="true" /><div className="assessment-cloud assessment-cloud-right" aria-hidden="true" />
         <div className="assessment-prompt">
-          <h2 id="assessment-question-title" ref={promptRef} tabIndex={-1}>{options ? 'Pakinggan ang tunog.' : 'Basahin at bigkasin.'}</h2>
+          <h2 id="assessment-question-title" ref={promptRef} tabIndex={-1}>{options && item.content_type === 'paragraph' ? item.content_text : options ? 'Pakinggan ang tunog.' : 'Basahin at bigkasin.'}</h2>
           <p>{options ? 'Pindutin ang “Basahin nang Malakas” at piliin ang tamang sagot.' : 'Pakinggan ang babasahin. Kapag handa ka na, pindutin ang “Bigkasin”.'}</p>
         </div>
         <div className="assessment-audio-controls">

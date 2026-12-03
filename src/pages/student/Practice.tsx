@@ -19,8 +19,8 @@ import { ReadingTarget } from '../../components/student/ReadingTarget';
 import { WordMeaning } from '../../components/student/WordMeaning';
 import { cardStyle } from '../../lib/cardStyle';
 import { trackEvent } from '../../lib/analytics';
-import { getTtsPlaybackRate } from '../../lib/ttsSettings';
-import { stopTtsPlayback, resolveTtsAudio, resolveSyllableAudio, ttsGenerationRate } from '../../lib/ttsPlayer';
+import { stopTtsPlayback } from '../../lib/ttsPlayer';
+import { useReadingSequence } from '../../lib/useReadingSequence';
 import listenIllustration from '../../assets/illustrations/owl-world/owl-listening.png';
 import './practice-reference.css';
 
@@ -73,11 +73,9 @@ export default function Practice() {
   );
   const [error, setError] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
-  const [speechStatus, setSpeechStatus] = useState<'idle' | 'loading' | 'speaking'>('idle');
-  const [activeSyllable, setActiveSyllable] = useState<number | null>(null);
-  const speechAudioRef = useRef<HTMLAudioElement | null>(null);
-  const playbackRequestRef = useRef(0);
-  const karaokeFrameRef = useRef<number | null>(null);
+  const reading = useReadingSequence();
+  const speechStatus = reading.stage === 'idle' ? 'idle' : reading.stage === 'loading' ? 'loading' : 'speaking';
+  const activeSyllable = reading.activeIndex;
   const stopRecognitionRef = useRef<RecognitionHandle | null>(null);
 
   const { data: path } = useQuery({
@@ -115,41 +113,13 @@ export default function Practice() {
 
   useEffect(() => {
     return () => {
-      playbackRequestRef.current += 1;
       stopRecognitionRef.current?.cancel();
-      speechAudioRef.current?.pause();
-      if (karaokeFrameRef.current !== null) cancelAnimationFrame(karaokeFrameRef.current);
     };
   }, []);
 
-  const stopKaraoke = () => {
-    if (karaokeFrameRef.current !== null) cancelAnimationFrame(karaokeFrameRef.current);
-    karaokeFrameRef.current = null;
-    setActiveSyllable(null);
-  };
-
-  // ElevenLabs timestamps are in source-audio time, even during slow playback.
-  const startKaraoke = (audio: HTMLAudioElement, timepoints: number[]) => {
-    stopKaraoke();
-    if (timepoints.length === 0) return;
-    const updateHighlight = () => {
-      let nextIndex = -1;
-      for (let i = 0; i < timepoints.length && audio.currentTime >= timepoints[i]; i += 1) nextIndex = i;
-      setActiveSyllable(nextIndex < 0 ? null : nextIndex);
-
-      if (!audio.paused && !audio.ended) karaokeFrameRef.current = requestAnimationFrame(updateHighlight);
-    };
-
-    updateHighlight();
-  };
-
   const stopSpeech = () => {
-    playbackRequestRef.current += 1;
-    speechAudioRef.current?.pause();
-    speechAudioRef.current = null;
+    reading.stop();
     stopTtsPlayback();
-    stopKaraoke();
-    setSpeechStatus('idle');
   };
 
   const nextWord = () => {
@@ -193,58 +163,12 @@ export default function Practice() {
 
   const playWord = async (readingMode: 'normal' | 'slow' = 'normal') => {
     if (!current || savingAttempt) return;
-    if (speechStatus === 'speaking') {
+    if (speechStatus !== 'idle') {
       stopSpeech();
       return;
     }
-    setSpeechStatus('loading');
     setError(null);
-    stopTtsPlayback();
-    const playbackRequest = ++playbackRequestRef.current;
-    try {
-      const rate = readingMode === 'slow' ? getReadingAssistantSettings().slowReadingRate : 1;
-      const syllables = getSyllableParts(current.word, current.syllableHyphenation);
-      const [timed, wholeWordUrl] = await Promise.all([
-        readingMode === 'normal' ? resolveSyllableAudio(current.word, syllables, rate) : Promise.resolve(null),
-        resolveTtsAudio(current.word, rate, { mode: 'auto' }),
-      ]);
-      if (playbackRequest !== playbackRequestRef.current) return;
-      if (readingMode === 'normal' && !timed) throw new Error('Hindi ma-play ang bawat pantig ngayon. Subukan muli.');
-      if (!wholeWordUrl) throw new Error('Hindi ma-load ang audio.');
-      const playClip = async (url: string, timepoints?: number[]) => {
-        if (playbackRequest !== playbackRequestRef.current) return;
-        const audio = new Audio(url);
-        audio.playbackRate = getTtsPlaybackRate(rate, ttsGenerationRate(url));
-        speechAudioRef.current = audio;
-        audio.onended = () => {
-          if (playbackRequest !== playbackRequestRef.current) return;
-          stopKaraoke();
-          if (timepoints) {
-            void playClip(wholeWordUrl).catch(() => {
-              if (playbackRequest !== playbackRequestRef.current) return;
-              stopSpeech(); setError('Hindi ma-play ang buong salita. Subukan muli.');
-            });
-          } else {
-            setSpeechStatus('idle');
-            speechAudioRef.current = null;
-          }
-        };
-        audio.onerror = () => {
-          if (playbackRequest !== playbackRequestRef.current) return;
-          stopSpeech();
-          setError('Hindi ma-play ang audio ngayon. Subukan muli.');
-        };
-        setSpeechStatus('speaking');
-        await audio.play();
-        if (timepoints && playbackRequest === playbackRequestRef.current && speechAudioRef.current === audio && !audio.ended) startKaraoke(audio, timepoints);
-      };
-      await playClip(timed?.url ?? wholeWordUrl, timed?.timepoints);
-    } catch (caught) {
-      if (playbackRequest !== playbackRequestRef.current) return;
-      trackEvent('speech_request_failed', { surface: 'practice' });
-      stopSpeech();
-      setError(caught instanceof Error ? caught.message : 'Hindi ma-play ang audio ngayon.');
-    }
+    await reading.play(current.word, {curated:current.syllableHyphenation,rate:readingMode==='slow'?getReadingAssistantSettings().slowReadingRate:1,guide:mode==='listen'||readingMode==='normal',syllablesOnly:mode==='listen'});
   };
 
   const [pendingRetry,setPendingRetry]=useState<{contentId:string;transcript:string}|null>(null);
@@ -363,6 +287,7 @@ export default function Practice() {
                 {mode === 'listen' ? (
                   <SyllableKaraokeText
                     syllables={getSyllableParts(current.word, current.syllableHyphenation)}
+                    text={current.word}
                     activeIndex={activeSyllable}
                     colorVar={theme.brand}
                     highlightDifficult
@@ -388,12 +313,18 @@ export default function Practice() {
             </ReadingTarget>
             {mode === 'listen' && (
               <div className="practice-listen-actions">
-                <button type="button" onClick={() => void playWord()} disabled={speechStatus === 'loading'}>
+                <button type="button" onClick={() => void playWord()}>
                   <IconLabel icon={speechStatus === 'loading' ? '⏳' : speechStatus === 'speaking' ? '⏹️' : '🔊'} label={speechStatus === 'loading' ? 'Naglo-load...' : speechStatus === 'speaking' ? 'Ihinto ang Pagbasa' : 'Basahin nang Malakas'} />
                 </button>
                 <button type="button" onClick={() => void playWord('slow')} disabled={speechStatus !== 'idle'}><IconLabel icon="🐢" label="Bigkasin nang mabagal" /></button>
               </div>
             )}
+            {mode === 'say' && <div className="practice-listen-actions">
+              <button type="button" onClick={() => void playWord()}>{speechStatus === 'idle' ? '🔊 Pakinggan muna' : '■ Ihinto ang pagbasa'}</button>
+              {reading.stage === 'syllables' && <button type="button" onClick={reading.skip}>Laktawan ang pantig</button>}
+              {reading.stage === 'syllables' && <SyllableKaraokeText syllables={getSyllableParts(current.word,current.syllableHyphenation)} text={current.word} activeIndex={reading.activeIndex} colorVar={theme.brand}/>}
+            </div>}
+            {reading.error && <p role="alert">{reading.error}</p>}
             <WordMeaning word={current.word} className="practice-reference-meaning" compactControls hideControls={mode === 'listen'} />
 
             {mode === 'listen' ? (

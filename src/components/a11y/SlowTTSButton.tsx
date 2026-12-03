@@ -3,6 +3,7 @@ import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useRef, useState } from 'react';
 import { needsSlowFilipinoPronunciation } from '../../lib/filipinoSyllables';
 import { playTtsSequence } from '../../lib/ttsPlayer';
+import { stopReadingSequence } from '../../lib/useReadingSequence';
 import { IconLabel } from './IconLabel';
 
 export function SlowTTSButton({ text, label = 'Bigkasin nang mabagal' }: { text: string; label?: string }) {
@@ -17,6 +18,7 @@ export function SlowTTSButton({ text, label = 'Bigkasin nang mabagal' }: { text:
   if (!needsSlowFilipinoPronunciation(text)) return null;
   return <><button type="button" disabled={playing} onClick={async () => {
     if (controller.current) return;
+    stopReadingSequence();
     const request = new AbortController(); controller.current = request;
     setPlaying(true); setError('');
     try { await playTtsSequence([{ text, rate: getReadingAssistantSettings().slowReadingRate, mode: 'slow' }], 'fil-PH', { signal: request.signal, reportErrors: true }); }

@@ -6,11 +6,12 @@ import { ArrowRight, ClipboardCheck, LockKeyhole } from 'lucide-react';
 import { practiceRewardMessage } from '../../lib/progressReward';
 import {recordVerifiedAnswer} from '../../lib/progressEvents';
 import { api } from '../../lib/api';
-import { stopTtsPlayback } from '../../lib/ttsPlayer';
+import { resolveTtsAudio, stopTtsPlayback } from '../../lib/ttsPlayer';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce, recognitionOptionsForText, type RecognitionHandle } from '../../lib/speech';
 import { canRecordPhonetic, listenPhonetic } from '../../lib/phoneticRecognition';
 import { readingFeedbackMessage } from '../../lib/feedbackMessages';
-import { TTSButton } from '../../components/a11y/TTSButton';
+import { ReadingSequenceButton } from '../../components/student/ReadingSequenceButton';
+import { stopReadingSequence } from '../../lib/useReadingSequence';
 import { SlowTTSButton } from '../../components/a11y/SlowTTSButton';
 import { PronunciationFeedback } from '../../components/PronunciationFeedback';
 import { BadgeUnlockToast } from '../../components/BadgeUnlockToast';
@@ -79,6 +80,13 @@ export default function Module() {
     queryFn: () => api<ModuleContentResponse>(`/student/learn/module/${moduleId}`, { auth: true }),
     enabled: Boolean(moduleId),
   });
+
+  useEffect(() => {
+    // Load the reviewed vowel clips in the background so a learner does not
+    // have to wait for the network after tapping the lesson audio button.
+    const vowels = data?.items.filter(item => item.content_type === 'phonetic' && /^[aeiou]$/i.test(item.content_text.trim())) ?? [];
+    for (const vowel of vowels) void resolveTtsAudio(vowel.content_text, 1, { mode: 'auto' });
+  }, [data]);
 
   const submitAttempt = useMutation({meta:{silentFeedback:true},
     mutationFn: async ({ item, transcript, moduleId: attemptModuleId }: { item: ModuleItem; transcript: string; moduleId:string }) => {
@@ -186,7 +194,7 @@ export default function Module() {
             return (
               <div
                 key={item.module_item_id}
-                className={`relative overflow-hidden rounded-2xl border-2 p-6 shadow-card sm:p-8 ${
+                className={`module-story-page relative overflow-hidden rounded-2xl border-2 p-6 shadow-card sm:p-8 ${
                   item.completed
                     ? 'border-[var(--color-success)] bg-[var(--color-success-soft)]'
                     : isLocked
@@ -216,11 +224,11 @@ export default function Module() {
                     <p className="text-xl leading-loose font-medium sm:text-2xl">{item.content_text}</p>
                     {item.content_type === 'word' && <WordMeaning word={item.content_text} className="mt-4" />}
                     <div className="mt-5 flex flex-wrap items-center gap-3">
-                      <TTSButton text={item.content_text} />
+                      <ReadingSequenceButton text={item.content_text} />
                       <SlowTTSButton text={item.content_text} />
                       <button
                         type="button"
-                        onClick={() => practice(item)}
+                        onClick={() => { stopReadingSequence(); practice(item); }}
                         disabled={(Boolean(listeningFor) && listeningFor !== item.content_id)||submitAttempt.isPending||Boolean(pendingRetry)}
                         className="rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm text-white disabled:opacity-60"
                       >

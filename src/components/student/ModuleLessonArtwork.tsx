@@ -9,7 +9,7 @@ import wordPictures from '../../assets/illustrations/owl-world/lesson-e.png';
 import moreWordPictures from '../../assets/illustrations/owl-world/lesson-f.png';
 import learnPictures from '../../assets/illustrations/owl-world/lesson-learn.png';
 
-const PICTURE_SHEETS: Record<ModulePicture['sheet'], { source: string; columns: number; rows: number }> = {
+export const PICTURE_SHEETS: Record<ModulePicture['sheet'], { source: string; columns: number; rows: number }> = {
  a: { source: primaryPictures, columns: 5, rows: 4 }, b: { source: extraPictures, columns: 5, rows: 4 },
  c: { source: completedPictures, columns: 4, rows: 4 }, d: { source: soundPictures, columns: 4, rows: 4 },
  e: { source: wordPictures, columns: 3, rows: 3 }, f: { source: moreWordPictures, columns: 3, rows: 3 },

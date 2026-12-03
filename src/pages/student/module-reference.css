@@ -37,6 +37,11 @@ body[data-font="default"] .module-lesson-board span { font-family:'Module Baloo'
 .module-reading-card h2 { color:#5d36bc; font-size:2.55em; font-weight:700; line-height:1.1; text-align:center; }
 body[data-font="default"] .module-reading-card h2 { font-family:'Module Baloo',var(--font-dyslexic); }
 .module-card-audio { position:absolute; top:0; right:0; }
+.module-sequence-compact { position:relative; display:inline-flex; }
+.module-sequence-guide, .module-sequence-guide-inline { display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px; border:1px solid #c9b9e7; border-radius:12px; background:#fff; color:#4c327e; }
+.module-sequence-guide { position:absolute; z-index:4; top:38px; right:0; width:min(320px, 75vw); max-height:220px; overflow:auto; box-shadow:0 4px 12px #33225b33; }
+.module-sequence-guide .syllable-karaoke, .module-sequence-guide-inline .syllable-karaoke { font-size:1rem; }
+.module-sequence-skip { border:1px solid #c9b9e7; border-radius:12px; padding:8px; background:#f6f0ff; color:#4c327e; font-size:12px; }
 .student-module-reference .module-card-listen { display:grid; width:34px; height:34px; min-height:34px; place-items:center; border:0; border-radius:50%; padding:6px; background:linear-gradient(140deg,#9b72e4,#7c4cc5); color:#fff; box-shadow:none; }
 .module-card-listen > span { display:contents; }
 .module-card-listen svg { width:18px; height:18px; }
@@ -78,6 +83,18 @@ body[data-font="default"] .module-reading-card h2 { font-family:'Module Baloo',v
 .module-reading-long .module-phrase-art { display:none; }
 .module-reading-scene { display:flex; align-items:center; justify-content:center; width:100%; min-height:140px; margin:8px 0 14px; border-radius:16px; background:linear-gradient(150deg,#f4efff,#ecf9ef); overflow:hidden; }
 .module-reading-scene svg { display:block; width:180px; height:140px; max-width:100%; }
+.module-reading-concepts { flex-wrap:wrap; gap:8px; padding:10px; }
+.module-reading-concepts figure { display:flex; min-width:90px; max-width:140px; flex:1; flex-direction:column; align-items:center; margin:0; }
+.module-reading-concepts figure svg { width:100%; height:110px; }
+.module-reading-concepts figcaption { color:#4d347e; font-size:.9em; font-weight:700; text-align:center; }
+.module-reading-long .module-reading-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(145px,220px); gap:10px 18px; align-items:start; }
+.module-reading-long .module-reading-card-head { grid-column:1; }
+.module-reading-long .module-reading-scene { grid-column:2; grid-row:1 / span 5; margin:0; }
+.module-reading-long :is(.module-card-instruction,.module-practice-button,.module-card-help,.module-item-completed,.module-item-next) { grid-column:1; }
+@media(max-width:600px) { .module-reading-long .module-reading-card { grid-template-columns:minmax(0,1fr); } .module-reading-long .module-reading-scene { grid-column:1; grid-row:auto; } }
+.module-story-page .module-reading-scene { float:right; width:min(35%,230px); margin:0 0 16px 20px; }
+.module-story-page > p { overflow-wrap:break-word; }
+@media(max-width:600px) { .module-story-page .module-reading-scene { float:none; width:100%; margin:0 0 16px; } }
 .module-reading-card.is-locked .module-reading-scene { opacity:.7; }
 .module-reading-long .module-item-padlock { display:none; }
 .module-reading-long :is(.module-card-instruction,.module-practice-button,.module-card-help) { width:min(100%,320px); }

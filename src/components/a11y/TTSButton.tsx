@@ -4,6 +4,7 @@ import { IconLabel } from './IconLabel';
 import { trackEvent } from '../../lib/analytics';
 import { createFilipinoUtterance } from '../../lib/filipinoVoice';
 import { stopTtsPlayback, resolveTtsAudio, ttsGenerationRate, type FilipinoTtsMode } from '../../lib/ttsPlayer';
+import { stopReadingSequence } from '../../lib/useReadingSequence';
 
 interface TTSButtonProps {
   text: string;
@@ -30,6 +31,17 @@ export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, classNam
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playbackId = useRef(0);
   const browserSpeaking = useRef(false);
+
+  useEffect(() => {
+    const interrupted = () => {
+      playbackId.current += 1;
+      audioRef.current?.pause(); audioRef.current = null;
+      if (browserSpeaking.current) window.speechSynthesis?.cancel();
+      browserSpeaking.current = false; setStatus('idle');
+    };
+    window.addEventListener('linaw-reading-start', interrupted);
+    return () => window.removeEventListener('linaw-reading-start', interrupted);
+  }, []);
 
   useEffect(() => {
     setStatus('idle');
@@ -93,7 +105,7 @@ export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, classNam
       return;
     }
     if (status === 'loading') return;
-    stopTtsPlayback();
+    stopReadingSequence(); stopTtsPlayback();
     const id = ++playbackId.current;
     setError('');
 

@@ -55,18 +55,28 @@ async function recordProgressEvent(client, studentId, eventId, body) {
   }
   await requireProgressContract(client);
   let lookup;
-  try { lookup = await client.from('student_progress_events').select('id,student_id,content_id,expected_text,channel,source').eq('id', eventId).eq('student_id', studentId).maybeSingle(); }
+  try { lookup = await client.from('student_progress_events').select('id,student_id,content_id,expected_text,channel,source,assessment_item_id').eq('id', eventId).eq('student_id', studentId).maybeSingle(); }
   catch { throw rpcFailure(); }
   if (!lookup || lookup.error) throw rpcFailure(lookup?.error);
   const event = lookup.data;
   if (!event || event.student_id !== studentId) throw failure(404, 'PROGRESS_NOT_FOUND', "Hindi makita ang pagsubok sa aralin.");
   if (typeof event.expected_text !== 'string' || !event.expected_text.trim()) throw rpcFailure();
   if (!['mobile','web'].includes(event.channel) || !['practice','assessment'].includes(event.source)) throw rpcFailure();
-  const score = event.channel === 'mobile'
+  let score = event.channel === 'mobile'
     ? event.source === 'assessment'
       ? { accuracy: body.transcript === event.expected_text ? 100 : 0, correct: body.transcript === event.expected_text }
       : { accuracy: scorePronunciation(event.expected_text,body.transcript) }
     : compareReading(event.expected_text, body.transcript);
+  if (event.source === 'assessment' && event.assessment_item_id) {
+    const item = await client.from('reading_module_assessment_items').select('answer_options,correct_answer_index').eq('id', event.assessment_item_id).maybeSingle();
+    if (item.error || !item.data) throw rpcFailure(item.error);
+    if (Array.isArray(item.data.answer_options)) {
+      const expected = item.data.answer_options[item.data.correct_answer_index];
+      if (typeof expected !== 'string' || !item.data.answer_options.includes(body.transcript)) throw failure(400, 'INVALID_PROGRESS_EVENT', 'Piliin ang isa sa mga sagot.');
+      const correct = body.transcript === expected;
+      score = { accuracy: correct ? 100 : 0, correct };
+    }
+  }
   const correct = typeof score.correct === 'boolean' ? score.correct : score.accuracy >= PRACTICE_PASSING_SCORE;
   const data = await rpc(client, 'record_student_progress_event', { p_student_id: studentId, p_event_id: eventId,
     p_expected_text: event.expected_text, p_transcript: body.transcript, p_accuracy: score.accuracy, p_duration_seconds: body.durationSeconds ?? null, p_is_correct: correct });

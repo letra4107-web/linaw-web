@@ -6,13 +6,12 @@ import { useAuth } from '../lib/auth/AuthContext';
 import { api } from '../lib/api';
 import { getOrCreateWordOfDay, MAX_ATTEMPTS, type WordOfDayLog } from '../lib/wordOfDay';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce } from '../lib/speech';
-import { syllabifyWord } from '../lib/syllabify';
+import { getSyllableParts } from '../lib/practiceSyllables';
 import { readingFeedbackMessage } from '../lib/feedbackMessages';
 import { PronunciationFeedback } from './PronunciationFeedback';
 import { BadgeUnlockToast } from './BadgeUnlockToast';
 import { BookOpen, Flame, Mic, Volume2 } from 'lucide-react';
-import { getTtsPlaybackRate } from '../lib/ttsSettings';
-import { resolveTtsAudio, ttsGenerationRate } from '../lib/ttsPlayer';
+import { useReadingSequence } from '../lib/useReadingSequence';
 import { WordMeaning } from './student/WordMeaning';
 
 interface WordOfDayCardProps {
@@ -43,9 +42,8 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
   const [error, setError] = useState<string | null>(null);
   const [justAwardedXp, setJustAwardedXp] = useState<number | null>(null);
   const [newlyUnlockedBadges, setNewlyUnlockedBadges] = useState<string[]>([]);
-  const [speechStatus, setSpeechStatus] = useState<'idle' | 'loading' | 'speaking'>('idle');
-  const speechAudioRef = useRef<HTMLAudioElement | null>(null);
-  const playbackRequestRef = useRef(0);
+  const reading = useReadingSequence();
+  const speechStatus = reading.stage === 'idle' ? 'idle' : reading.stage === 'loading' ? 'loading' : 'speaking';
   const stopRecognitionRef = useRef<() => void>(() => {});
   const wordBoardRef = useRef<HTMLDivElement>(null);
   const [steps, setSteps] = useState({ id: '', listened: false, read: false });
@@ -55,8 +53,6 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
 
   useEffect(() => {
     return () => {
-      playbackRequestRef.current += 1;
-      speechAudioRef.current?.pause();
       stopRecognitionRef.current();
     };
   }, []);
@@ -99,46 +95,19 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
   const canTry = wordOfDay && !isDone && attemptsUsed < MAX_ATTEMPTS && isSpeechRecognitionSupported();
 
   const stopSpeech = () => {
-    playbackRequestRef.current += 1;
-    speechAudioRef.current?.pause();
-    speechAudioRef.current = null;
-    setSpeechStatus('idle');
+    reading.stop();
   };
 
-  // Plays the whole word in one continuous TTS call -- same endpoint used everywhere else in
-  // the app. The old syllable-by-syllable karaoke feature synthesized each syllable via a
-  // separate marked-SSML call, which sometimes came out mispronounced (reading like English
-  // instead of Tagalog); reading the full word at once avoids that.
   const playWord = async () => {
-    if (!wordOfDay || speechStatus === 'loading') return;
-    if (speechStatus === 'speaking') {
+    if (!wordOfDay) return;
+    if (speechStatus !== 'idle') {
       stopSpeech();
       return;
     }
-    setSpeechStatus('loading');
     setError(null);
-    const playbackRequest = ++playbackRequestRef.current;
-    try {
-      const rate = 1;
-      const url = await resolveTtsAudio(wordOfDay.word, rate, { mode: 'auto' });
-      if (playbackRequest !== playbackRequestRef.current) return;
-      if (!url) throw new Error('Hindi ma-load ang audio.');
-      const audio = new Audio(url);
-      audio.playbackRate = getTtsPlaybackRate(rate, ttsGenerationRate(url));
-      speechAudioRef.current = audio;
-      audio.onended = () => {
-        setSpeechStatus('idle');
-        speechAudioRef.current = null;
+    await reading.play(wordOfDay.word, {onDone:()=>{
         setSteps(previous => ({ id: wordOfDay.id, listened: true, read: previous.id === wordOfDay.id && previous.read }));
-      };
-      audio.onerror = () => { stopSpeech(); setError('Hindi ma-play ang audio ngayon. Subukan muli.'); };
-      setSpeechStatus('speaking');
-      await audio.play();
-    } catch {
-      if (playbackRequest !== playbackRequestRef.current) return;
-      stopSpeech();
-      setError('Hindi ma-play ang audio ngayon.');
-    }
+    }});
   };
 
   const submitAttempt = async (attempt: PendingAttempt) => {
@@ -214,7 +183,7 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
     {loadError && <button type="button" className="home-purple-button" onClick={() => { void refetchChild(); void refetchPath(); if (child && path) void refetchWord(); }}>Subukan muli ang salita</button>}
   </section>;
 
-  const syllables = syllabifyWord(wordOfDay.word);
+  const syllables = getSyllableParts(wordOfDay.word);
   const startReading = () => {
     setSteps(previous => ({ id: wordOfDay.id, listened: previous.id === wordOfDay.id && previous.listened, read: true }));
     wordBoardRef.current?.focus({ preventScroll: true });
@@ -223,18 +192,19 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
     <header className="home-word-heading"><span className="home-word-megaphone" aria-hidden="true">📣</span><div><h2 id="home-word-title">Salita Ngayon</h2><p>Makinig, basahin, at bigkasin ang salita.</p></div>{streak > 0 && <span className="home-word-streak"><Flame size={18} aria-hidden="true" /> Sunod-sunod!!</span>}</header>
     <div className="home-word-stage">
       <div className="home-word-signposts" aria-label="Mga hakbang sa salita">
-        <button type="button" data-word-action="listen" onClick={playWord} disabled={speechStatus === 'loading'} aria-pressed={speechStatus === 'speaking'}><Volume2 size={24} aria-hidden="true" />{speechStatus === 'loading' ? 'Sandali…' : speechStatus === 'speaking' ? 'Ihinto' : 'Makinig'}</button>
+        <button type="button" data-word-action="listen" onClick={playWord} aria-pressed={speechStatus !== 'idle'}><Volume2 size={24} aria-hidden="true" />{speechStatus !== 'idle' ? 'Ihinto' : 'Makinig'}</button>
         <button type="button" data-word-action="read" onClick={startReading} aria-pressed={read}><BookOpen size={24} aria-hidden="true" />Basahin</button>
         <button type="button" data-word-action="speak" onClick={handleTry} disabled={!canTry || listening || saving || Boolean(pendingAttempt)} aria-describedby="word-of-day-microphone-help"><Mic size={24} aria-hidden="true" />{listening ? 'Nakikinig…' : saving ? 'Sine-save…' : isDone ? 'Tapos na!' : 'Bigkasin'}</button>
       </div>
       <div ref={wordBoardRef} tabIndex={-1} role="group" className="home-word-board" data-reading={read} aria-label={`Salita: ${wordOfDay.word}`}>
-        <p className="home-word-syllables"><span className="sr-only">{wordOfDay.word}</span>{syllables.map((syllable, index) => <span key={index} className="home-syllable-group" aria-hidden="true">{index > 0 && <span className="home-syllable-divider">-</span>}<span className={index % 2 ? 'home-syllable-pink' : 'home-syllable-blue'}>{syllable}</span></span>)}</p>
-        <button type="button" className="home-word-speaker" onClick={playWord} disabled={speechStatus === 'loading'} aria-label={speechStatus === 'speaking' ? 'Ihinto ang pagbasa' : 'Pakinggan ang salita'}><Volume2 size={27} aria-hidden="true" /></button>
+        <p className="home-word-syllables"><span className="sr-only">{wordOfDay.word}</span>{syllables.map((syllable, index) => <span key={index} className="home-syllable-group" aria-hidden="true">{index > 0 && <span className="home-syllable-divider">-</span>}<span className={index % 2 ? 'home-syllable-pink' : 'home-syllable-blue'} style={reading.activeIndex===index?{background:'#efe093',borderRadius:'.25em'}:undefined}>{syllable}</span></span>)}</p>
+        <button type="button" className="home-word-speaker" onClick={playWord} aria-label={speechStatus !== 'idle' ? 'Ihinto ang pagbasa' : 'Pakinggan ang salita'}><Volume2 size={27} aria-hidden="true" /></button>
+        {reading.stage === 'syllables' && <button type="button" onClick={reading.skip}>Laktawan ang pantig</button>}
       </div>
       <div className="home-owl-bubble">{listening ? 'Nakikinig ako. Kaya mo ito!' : isDone ? 'Ang galing! Balik tayo bukas.' : 'Uliting bigkasin ang salita!'}</div>
     </div>
     <div className="home-word-feedback">
-      {error && <p role="alert" className="home-word-error">{error}</p>}
+      {(error || reading.error) && <p role="alert" className="home-word-error">{error || reading.error}</p>}
       {pendingAttempt && !saving && <button type="button" className="home-purple-button" onClick={() => void submitAttempt(pendingAttempt)}>I-save muli ang sagot</button>}
       {isDone ? <PronunciationFeedback attemptId={`${wordOfDay.id}:${attemptsUsed}`} correct={Boolean(wordOfDay.correct)} accuracy={wordOfDay.accuracy} transcript={lastHeard||undefined} message={wordOfDay.correct ? `${feedbackMessage || fallbackDoneMessage} +${wordOfDay.xp_awarded} XP` : feedbackMessage || fallbackDoneMessage} speakText={feedbackMessage || fallbackDoneMessage} hint="Natapos mo na ito. Bumalik bukas para sa susunod na salita." word={wordOfDay.word} autoPlay={justAnswered} /> :
         <div className="home-word-help"><p id="word-of-day-microphone-help" aria-live="polite">{!isSpeechRecognitionSupported() ? 'Hindi suportado ng browser na ito ang pagkilala ng boses. Maaari ka pa ring makinig at magbasa.' : listening ? 'Magsalita nang malinaw.' : saving ? 'Sine-save ang iyong sagot…' : read ? 'Pindutin ang Bigkasin kapag handa ka na.' : 'Makinig muna, saka basahin ang mga pantig.'}</p><span role="img" aria-label={`${attemptsUsed} sa ${MAX_ATTEMPTS} pagsubok ang nagamit`}>{Array.from({ length: MAX_ATTEMPTS }, (_, index) => <i key={index} data-used={index < attemptsUsed} />)}</span></div>}
