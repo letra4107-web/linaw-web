@@ -80,9 +80,11 @@ for attempt in 1 2 3; do
   sleep 5
 done
 
-# Verify the entry files over FTP and public HTTP before publishing index.html.
-# A successful mirror alone does not prove that Hostinger retained every file.
-entries="$(node -e 'const fs=require("fs"); const matches=[...fs.readFileSync("dist/index.html","utf8").matchAll(/(?:src|href)="([^"\s]*\/assets\/[^"\s]+\.(?:js|css))"/g)]; if(matches.length<2)process.exit(1); console.log(matches.map(match=>match[1].replace(/^\//,"")).join("\n"));')"
+# Verify every JavaScript and CSS chunk, including lazy-loaded routes. A
+# missing chunk can otherwise return index.html with HTTP 200 and crash a page
+# even though the entry files passed verification.
+entries="$(find dist/assets -maxdepth 1 -type f \( -name '*.js' -o -name '*.css' \) -printf '%P\n' | sort | sed 's|^|assets/|')"
+if [[ -z "$entries" ]]; then echo 'No frontend JavaScript or CSS assets found.' >&2; exit 1; fi
 while IFS= read -r asset; do
   if [[ ! "$asset" =~ ^assets/[A-Za-z0-9_.-]+\.(js|css)$ ]]; then exit 1; fi
   ready=no
@@ -94,10 +96,10 @@ while IFS= read -r asset; do
         break
       fi
     fi
-    echo "Entry asset verification attempt $attempt/3 failed: $asset"
+    echo "Asset verification attempt $attempt/3 failed: $asset"
     sleep 5
   done
-  if [[ "$ready" != yes ]]; then echo "Entry asset unavailable; index.html was not published: $asset" >&2; exit 1; fi
+  if [[ "$ready" != yes ]]; then echo "Asset unavailable; index.html was not published: $asset" >&2; exit 1; fi
 done <<< "$entries"
 
 ftp_commands "cd $destination; put dist/index.html -o index.html;"
