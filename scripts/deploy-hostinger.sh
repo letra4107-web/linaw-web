@@ -31,7 +31,7 @@ ftp_commands() {
     set net:reconnect-interval-max 15;
     $1
     bye;
-  "
+  " </dev/null
 }
 
 cleanup() {
@@ -89,14 +89,20 @@ while IFS= read -r asset; do
   if [[ ! "$asset" =~ ^assets/[A-Za-z0-9_.-]+\.(js|css)$ ]]; then exit 1; fi
   ready=no
   for attempt in 1 2 3; do
-    if ftp_commands "cd $destination; put dist/$asset -o $asset; get $asset -o $verify_file;" && cmp -s "dist/$asset" "$verify_file"; then
-      type="$(curl --fail --silent --max-time 30 --output "$verify_file" --write-out '%{content_type}' "$site/$asset?deploycheck=${GITHUB_SHA:-manual}-$attempt")" || type=''
+    if ftp_commands "cd $destination; put dist/$asset -o $asset; chmod 644 $asset; get $asset -o $verify_file;" && cmp -s "dist/$asset" "$verify_file"; then
+      # Validate the exact URL the browser imports, including its bytes. A 200
+      # response or JavaScript MIME alone can still be an SPA fallback page.
+      type="$(curl --fail --silent --compressed --max-time 30 --header 'Cache-Control: no-cache' --output "$verify_file" --write-out '%{content_type}' "$site/$asset")" || type=''
       if [[ ( "$asset" == *.js && "$type" == *javascript* ) || ( "$asset" == *.css && "$type" == *text/css* ) ]]; then
-        ready=yes
-        break
+        if cmp -s "dist/$asset" "$verify_file"; then
+          ready=yes
+          echo "Verified public bytes: $asset"
+          break
+        fi
       fi
     fi
     echo "Asset verification attempt $attempt/3 failed: $asset"
+    ftp_commands "cd $destination; cls -l $asset;" || true
     sleep 5
   done
   if [[ "$ready" != yes ]]; then echo "Asset unavailable; index.html was not published: $asset" >&2; exit 1; fi
