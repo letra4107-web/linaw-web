@@ -108,5 +108,20 @@ while IFS= read -r asset; do
   if [[ "$ready" != yes ]]; then echo "Asset unavailable; index.html was not published: $asset" >&2; exit 1; fi
 done <<< "$entries"
 
-ftp_commands "cd $destination; put dist/index.html -o index.html;"
+if ftp_commands "cd $destination; get index.html -o $verify_file;" && cmp -s dist/index.html "$verify_file"; then
+  echo 'The published entry already matches this release; retaining it.'
+else
+  ftp_commands "cd $destination; put dist/index.html -o index.html;"
+fi
+
+# Finish temporary-probe cleanup before the final public check, so the final
+# state is the state browsers see after this script exits.
+cleanup
+trap - EXIT
+first_asset="${entries%%$'\n'*}"
+ftp_commands "cd $destination; cls -l $first_asset; get $first_asset -o $verify_file;"
+cmp -s "dist/$first_asset" "$verify_file" || { echo 'The published asset differs over FTP.' >&2; exit 1; }
+type="$(curl --fail --silent --compressed --max-time 30 --header 'Cache-Control: no-cache' --output "$verify_file" --write-out '%{content_type}' "$site/$first_asset")"
+cmp -s "dist/$first_asset" "$verify_file" || { echo "Public asset changed after entry publication: $first_asset ($type)" >&2; exit 1; }
+rm -f -- "$verify_file"
 echo 'Frontend upload completed; live verification runs next.'
