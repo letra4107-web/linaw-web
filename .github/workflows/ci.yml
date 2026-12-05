@@ -7,6 +7,8 @@ on:
 permissions:
   contents: read
 
+# Hostinger builds main and publishes dist/. FTP uploads race its public_html sync.
+# GitHub Actions verifies the source and does not publish website files.
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -25,74 +27,3 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-
-  deploy-hostinger:
-    name: Deploy web to Hostinger
-    needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    concurrency:
-      group: hostinger-production
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Build production frontend
-        run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
-          VITE_APP_VERSION: 0.1.0
-          VITE_API_COMPATIBILITY_VERSION: 3
-      - name: Install resilient FTP client
-        run: sudo apt-get update && sudo apt-get install --yes lftp
-      - name: Upload frontend to verified Hostinger directory
-        timeout-minutes: 20
-        env:
-          HOSTINGER_FTP_HOST: ${{ secrets.HOSTINGER_FTP_HOST }}
-          HOSTINGER_FTP_USERNAME: ${{ secrets.HOSTINGER_FTP_USERNAME }}
-          HOSTINGER_FTP_PASSWORD: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
-          SITE_URL: https://linawletra.com/
-        run: bash scripts/deploy-hostinger.sh
-      - name: Verify live frontend
-        env:
-          SITE_URL: https://linawletra.com/
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync, readdirSync } from 'node:fs';
-          const site = process.env.SITE_URL;
-          const assets = [...readFileSync('dist/index.html', 'utf8').matchAll(/(?:src|href)="([^"\s]*\/assets\/[^"\s]+\.(?:js|css))"/g)].map(match => match[1]);
-          if (assets.length < 2) throw new Error('Built frontend entry assets were not found.');
-          const chunks = readdirSync('dist/assets').filter(name => /\.(js|css)$/.test(name)).map(name => `/assets/${name}`);
-          if (!chunks.length) throw new Error('Built frontend chunks were not found.');
-          let failure;
-          for (let attempt = 1; attempt <= 10; attempt++) {
-            try {
-              const url = new URL(site);
-              url.searchParams.set('deploycheck', `${process.env.GITHUB_SHA}-${Date.now()}`);
-              const response = await fetch(url, { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(15000) });
-              const html = await response.text();
-              if (!response.ok || assets.some(asset => !html.includes(asset))) throw new Error('The live site is still serving another frontend build.');
-              for (const asset of chunks) {
-                const resource = await fetch(new URL(asset, site), { signal: AbortSignal.timeout(15000) });
-                const type = resource.headers.get('content-type') || '';
-                if (!resource.ok || !(asset.endsWith('.css') ? type.includes('text/css') : /javascript/.test(type))) throw new Error(`Live asset is unavailable: ${asset}`);
-                await resource.arrayBuffer();
-              }
-              console.log('Verified: the live site serves this build and every JavaScript and CSS chunk.');
-              process.exit(0);
-            } catch (error) {
-              failure = error;
-              console.log(`Live verification attempt ${attempt}/10: ${error.message}`);
-              if (attempt < 10) await new Promise(resolve => setTimeout(resolve, 10000));
-            }
-          }
-          throw failure;
-          NODE

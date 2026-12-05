@@ -1,40 +1,76 @@
 # Automatic deployment setup
 
-After this workflow is enabled, every push to the `main` branch follows this order:
+Hostinger's connected Node.js deployment is the only publisher for the frontend
+at `https://linawletra.com/`. It builds `main` from `letra4107-web/linaw-web` and
+synchronizes the generated output to `public_html`.
 
-1. GitHub Actions installs dependencies, runs lint, tests, and the production build.
-2. Only when verification succeeds, GitHub Actions builds the web application with production values and uploads the contents of `dist/` to the Hostinger `public_html` root.
-3. Railway deploys the Node.js/Express API from the same `main` push through its connected GitHub repository.
+GitHub Actions runs lint, tests, and the production build on pushes and pull
+requests. It does not upload files. Hostinger and GitHub CI run independently;
+a green CI result alone does not confirm that Hostinger published the release.
+Require successful CI checks before merging changes to `main`.
 
-## One-time GitHub setup
+## Hostinger settings
 
-Open the repository on GitHub, then select **Settings → Secrets and variables → Actions → New repository secret**. Add these six secrets exactly. Never paste their values into source code, tickets, screenshots, or chat.
+Keep these settings in the connected Hostinger deployment:
 
-| Secret name | Value |
+| Setting | Value |
 | --- | --- |
-| `HOSTINGER_FTP_HOST` | Hostinger FTP host from hPanel → Files → FTP Accounts. Include the protocol only if Hostinger specifically supplies it. |
-| `HOSTINGER_FTP_USERNAME` | The dedicated Hostinger FTP username. |
-| `HOSTINGER_FTP_PASSWORD` | The dedicated Hostinger FTP password. |
-| `VITE_SUPABASE_URL` | Production Supabase project URL. |
-| `VITE_SUPABASE_ANON_KEY` | Production Supabase anon/public key. |
-| `VITE_API_URL` | `https://linawletra-production-409e.up.railway.app/api` |
+| Repository | `letra4107-web/linaw-web` |
+| Branch | `main` |
+| Project root | Repository root |
+| Node.js | 22 |
+| Build command | `npm run build` |
+| Output directory | `dist` |
 
-Use a dedicated FTP account limited to the website directory when Hostinger allows it. The upload script tests the FTP login directory and its existing `public_html` child with a uniquely named temporary public probe. It uploads only to the directory whose probe is visible at `https://linawletra.com/`, then removes its probes. This handles both account root configurations without creating nested website directories. Do not add `public_html` to the secret host value. Do not use the Hostinger account password.
+Configure the production build environment in Hostinger. Never commit secret
+values or paste them into logs, tickets, screenshots, or chat.
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Production Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Supabase publishable/anon key, never a service-role key |
+| `VITE_API_URL` | `https://linawletra-production-409e.up.railway.app/api` |
+| `VITE_APP_VERSION` | `0.1.0` |
+| `VITE_API_COMPATIBILITY_VERSION` | `3` |
+
+Vite embeds `VITE_*` values in browser code. Keep backend credentials and
+Supabase service-role keys exclusively in Railway's server environment.
+
+## Source assets and published files
+
+Commit imported application assets under `src/assets/`; Vite copies them into
+the build with content hashes. Keep files that need stable public names under
+`public/`, including `.htaccess`. They are copied into `dist/` during the build.
+
+Treat `public_html` as generated output. Do not upload independent files there
+through FTP: Hostinger can remove them during synchronization. Store persistent
+uploads in the application's configured storage service outside the deployment
+output. Do not run a second publisher against the same directory.
+
+Different build environments can generate different JavaScript filenames from
+the same source. Verify the assets referenced by the published `index.html`,
+rather than expecting the filenames from a separate local or GitHub build.
 
 ## Railway setup
 
 In Railway, confirm the service is linked to `letra4107-web/linaw-web`, branch `main`, and automatic deployments are enabled. Keep Railway backend secrets in Railway Variables only. Railway does not need Hostinger or frontend secrets.
 
-## First automatic release
+## Release verification
 
-1. Add the six GitHub Secrets.
-2. Push this workflow to `main`.
-3. Open GitHub → **Actions** → **CI**.
-4. Confirm `verify` succeeds, then confirm `Deploy web to Hostinger` succeeds, including its `Verify live frontend` step. This checks that the public site references the new build's entry assets and that those files are available with the correct content types.
-5. Verify the new frontend asset hash on `https://linawletra.com/` and the backend health endpoint.
+1. Commit the source changes and push `main`.
+2. Confirm the GitHub **CI / verify** job succeeds.
+3. In Hostinger, confirm the connected deployment for that commit completes.
+4. Load `https://linawletra.com/` and a deep route in a fresh browser session.
+5. Confirm entry and lazy-loaded JavaScript/CSS return their actual contents
+   with the correct MIME types, rather than an HTML fallback with HTTP 200.
+6. Check the updated student headers, sidebar, mobile layout and feedback audio.
 
-The deployment uses `lftp` with reconnect and transfer retries. It uploads assets first and publishes `index.html` last. It does not delete old assets or Hostinger-owned files such as `.well-known`. Old hashed frontend assets can remain safely because `index.html` points only to the new hashes.
+The retired GitHub FTP publishing job and its script have been removed. Its
+`HOSTINGER_FTP_*` GitHub secrets are no longer used by this workflow.
 
 ## Rollback
 
-Use GitHub to revert the commit, then push the revert to `main`. The same CI workflow rebuilds and deploys the prior frontend. In Railway, redeploy the prior successful deployment only if the backend change itself needs rollback. Database migrations require their separate reviewed rollback plan.
+Revert the relevant source commit and push `main`, then confirm CI and the
+Hostinger deployment both succeed. In Railway, redeploy the prior successful
+deployment only if a backend change itself needs rollback. Database migrations
+require their separate reviewed rollback plan.
