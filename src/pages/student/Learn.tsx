@@ -9,6 +9,7 @@ import { PdfReadingAssistant } from '../../components/PdfReadingAssistant';
 import { PdfDrillPractice } from '../../components/PdfDrillPractice';
 import { StudentHomework } from '../../components/student/StudentHomework';
 import { TeacherLessons } from '../../components/student/TeacherLessons';
+import { OwlCompanion } from '../../components/student/OwlCompanion';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { IconLabel } from '../../components/a11y/IconLabel';
 import { cardStyle, CARD_COLORS } from '../../lib/cardStyle';
@@ -209,7 +210,7 @@ export default function Learn() {
     selectTab(event.key === 'Home' ? 'modules' : event.key === 'End' ? 'homework' : order[(order.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length]);
   };
   return <div className="student-learn-reference student-learn-course-list">
-    <header className="learn-ref-hero"><div className="learn-ref-hero-illustration" aria-hidden="true" /><div className="learn-ref-hero-copy"><p>Ipagpatuloy ang pagkatuto</p><h1>Aralin</h1><p>Piliin ang modyul at simulan ang iyong paglalakbay sa pagbasa!</p></div><blockquote className="learn-ref-quote">Bawat aralin, isang hakbang patungo sa mas malaking tagumpay! <Heart size={18} fill="currentColor" aria-hidden="true" /></blockquote></header>
+    <header className="learn-ref-hero"><div className="learn-ref-hero-illustration"><OwlCompanion /></div><div className="learn-ref-hero-copy"><p>Ipagpatuloy ang pagkatuto</p><h1>Aralin</h1><p>Piliin ang modyul at simulan ang iyong paglalakbay sa pagbasa!</p></div><blockquote className="learn-ref-quote">Bawat aralin, isang hakbang patungo sa mas malaking tagumpay! <Heart size={18} fill="currentColor" aria-hidden="true" /></blockquote></header>
     <div ref={tabsRef} className="learn-ref-tabs" role="tablist" aria-label="Uri ng aralin">
       {([{ value: 'modules' as const, icon: BookOpen, label: 'Mga Modyul' }, { value: 'pdf' as const, icon: FileText, label: 'Mga Aralin' }, { value: 'homework' as const, icon: FileText, label: 'Takdang-Aralin' }]).map(({ value, icon: Icon, label }) => <button key={value} id={`learn-tab-${value}`} data-tab={value} type="button" role="tab" aria-controls={`learn-panel-${value}`} aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)} onKeyDown={onTabKeyDown}><Icon size={20} aria-hidden="true" />{label}</button>)}
     </div>

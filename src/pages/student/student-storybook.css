@@ -1,0 +1,54 @@
+/* Separate the animated character, readable copy, and quote from the scenery. */
+.role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome,.learn-ref-hero) {
+  display:grid; grid-template-columns:minmax(130px,.8fr) minmax(0,1.65fr) minmax(150px,.8fr);
+  align-items:center; gap:20px; min-height:280px; overflow:hidden;
+  border:1px solid #b4d9b9; border-radius:24px; padding:24px;
+  background:linear-gradient(90deg,#e6f9ff24,#f4fcf54d),url('../../assets/illustrations/owl-world/garden.png') center / cover;
+}
+.role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome-character,.learn-ref-hero-illustration) { position:relative; inset:auto; width:100%; height:220px; margin:0; background:none; mask-image:none; }
+.role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome-copy,.learn-ref-hero-copy) { position:relative; width:auto; min-width:0; margin:0; border:1px solid #fff; border-radius:20px; padding:20px; background:#fffdf3f5; }
+.role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome-copy,.learn-ref-hero-copy)::before { content:''; display:block; width:44px; height:5px; margin-bottom:12px; border-radius:10px; background:#9970d0; }
+.role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome-copy,.learn-ref-hero-copy) > p:first-child { padding:0; color:#4c3872; font-size:1em; line-height:1.6; letter-spacing:.035em; text-shadow:none; }
+.role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome-copy,.learn-ref-hero-copy) h1 { margin:4px 0 10px; color:#4d278b; font-size:clamp(2rem,3.5vw,3.2rem); line-height:1.25; letter-spacing:normal; text-shadow:none; }
+.role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome-description,.learn-ref-hero-copy > p:last-child) { margin:0; padding:0; background:transparent; color:#383052; font-size:1em; line-height:1.7; text-shadow:none; }
+.role-student .student-home-reference .home-welcome-button { width:fit-content; max-width:100%; margin:14px 0 0; padding:12px 16px; font-size:.92em; line-height:1.65; white-space:normal; }
+.role-student :is(.student-home-reference,.student-learn-reference) :is(.home-quote-board,.learn-ref-quote) { position:relative; inset:auto; display:flex; width:auto; min-height:0; margin:0; flex-direction:column; align-items:center; justify-content:center; border:3px solid #ddb476; border-radius:16px; padding:20px 12px; background:#fff9e9; color:#45324f; font-size:1em; line-height:1.65; transform:rotate(2deg); box-shadow:none; }
+.role-student :is(.student-home-reference,.student-learn-reference) :is(.home-quote-board,.learn-ref-quote)::before { content:''; display:block; position:absolute; inset:4px; border:1px dashed #cfab79; border-radius:10px; pointer-events:none; }
+.role-student :is(.student-home-reference,.student-learn-reference) :is(.home-quote-board,.learn-ref-quote) svg { margin-top:8px; color:#ba2f67; }
+
+/* Set foreground and background together so hover never hides a label. */
+.role-student .home-purple-button:is(:hover,:focus-visible),
+.role-student .home-word-speaker:is(:hover,:focus-visible) { background:#5127a8; color:#fff; text-decoration:none; filter:none; }
+.role-student .home-word-signposts button:is(:hover,:focus-visible) { background:#ffdfa5; color:#302052; filter:none; }
+.role-student .home-assignment-card a { color:#462877; }
+.role-student .home-assignment-card a:is(:hover,:focus-visible) { background:#eae0fa; color:#351c61; }
+.role-student .home-syllable-blue { color:#126698; }
+.role-student .home-syllable-pink { color:#b12b58; }
+.role-student .learn-ref-tabs button:is(:hover,:focus-visible) { background:#e9e0f7; color:#41286e; filter:none; }
+.role-student .learn-ref-tabs button[aria-selected="true"]:is(:hover,:focus-visible) { background:#512b9e; color:#fff; }
+.role-student .learn-course-toggle:is(:hover,:focus-visible) { background:#f3ecfc; color:#3e2670; filter:none; text-decoration:underline; }
+.role-student .student-learn-course-list .learn-module-open:is(:hover,:focus-visible) { background:#512b9e; color:#fff; filter:none; text-decoration:none; }
+.role-student .learn-course-guide a:is(:hover,:focus-visible) { background:#e6daf7; color:#46256d; }
+
+@media(max-width:1100px) {
+  .role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome,.learn-ref-hero) { grid-template-columns:minmax(120px,.65fr) minmax(0,1.6fr); gap:16px; padding:20px; }
+  .role-student :is(.student-home-reference,.student-learn-reference) :is(.home-quote-board,.learn-ref-quote) { display:none; }
+}
+@media(max-width:600px) {
+  .role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome,.learn-ref-hero) { grid-template-columns:84px minmax(0,1fr); gap:8px; min-height:0; padding:14px 10px; border-radius:20px; background-position:35% center; }
+  .role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome-character,.learn-ref-hero-illustration) { height:140px; }
+  .role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome-copy,.learn-ref-hero-copy) { padding:14px 12px; border-radius:15px; }
+  .role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome-copy,.learn-ref-hero-copy) h1 { font-size:2em; }
+  .role-student .student-home-reference .home-welcome-button { gap:6px; padding:10px; font-size:.85em; }
+  .role-student :is(.student-home-reference,.student-learn-reference) .owl-companion :is(.owl-companion-star,.owl-companion-sparkles) { width:18px; }
+}
+@media(max-width:360px) { .role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome,.learn-ref-hero) { grid-template-columns:64px minmax(0,1fr); } }
+
+/* AccessibilityProvider stores the selected theme on html. */
+html[data-theme="high-contrast"] .role-student { --color-bg:#000; --color-surface:#0a0a0a; --color-text:#fff; --color-text-muted:#e5e5e5; --color-border:#fff; --color-primary:#ffd60a; --color-primary-soft:#332b00; --color-focus:#7cf5ff; }
+html:is([data-theme="dark"],[data-theme="high-contrast"]) .role-student :is(.student-home-reference,.student-learn-reference) :is(.home-welcome-copy,.learn-ref-hero-copy,.home-quote-board,.learn-ref-quote) { background:var(--color-surface); color:var(--color-text); border-color:var(--color-text-muted); }
+html:is([data-theme="dark"],[data-theme="high-contrast"]) .role-student :is(.home-welcome-copy,.learn-ref-hero-copy) :is(h1,p,.home-welcome-description) { color:var(--color-text); }
+html:is([data-theme="dark"],[data-theme="high-contrast"]) .role-student .home-number-card small { color:var(--color-text-muted); }
+html:is([data-theme="dark"],[data-theme="high-contrast"]) .role-student .student-sidebar-nav-heading { color:var(--color-text-muted); }
+html:is([data-theme="dark"],[data-theme="high-contrast"]) .role-student .learn-course-toggle:is(:hover,:focus-visible) { background:var(--color-primary-soft); color:var(--color-text); }
+html:is([data-theme="dark"],[data-theme="high-contrast"]) .role-student :is(.learn-ref-path-heading > span,.learn-course-completion strong,.learn-course-guide > p) { color:var(--color-text); }

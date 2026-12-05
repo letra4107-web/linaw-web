@@ -6,6 +6,7 @@ import { useAuth } from '../../lib/auth/AuthContext';
 import { api } from '../../lib/api';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { WordOfDayCard } from '../../components/WordOfDayCard';
+import { OwlCompanion } from '../../components/student/OwlCompanion';
 import { xpTier } from '../../lib/xpTiers';
 import './home-reference.css';
 
@@ -64,6 +65,7 @@ export default function Dashboard() {
   return <div className="student-home-reference">
     <QueryErrorNotice error={childError || progressError || pathError || assignmentsError} onRetry={() => { void refetchChild(); void refetchProgress(); void refetchPath(); void refetchAssignments(); }} />
     <section className="home-welcome" aria-labelledby="home-title">
+      <OwlCompanion className="home-welcome-character" />
       <div className="home-welcome-copy">
         <p>Magandang araw,</p>
         <h1 id="home-title">{firstName}! <span aria-hidden="true">🌟</span></h1>

@@ -7,8 +7,8 @@ import { readingFeedbackBand } from '../lib/feedbackMessages';
 import { TTSButton } from './a11y/TTSButton';
 import { SlowTTSButton } from './a11y/SlowTTSButton';
 import { ConfettiOverlay } from './ConfettiOverlay';
-import applauseUrl from '../assets/applause.mp3';
-import cheeringUrl from '../assets/kids-cheering.mp3';
+import applauseUrl from '../assets/applause-soft.wav';
+import cheeringUrl from '../assets/kids-cheering-soft.wav';
 import './pronunciation-feedback.css';
 
 interface PronunciationFeedbackProps {
@@ -19,12 +19,13 @@ interface PronunciationFeedbackProps {
 }
 export function PronunciationFeedback({ correct, message, accuracy, transcript, rewardMessage, speakText, detail, hint, word, className = '', autoPlay = true, attemptId, onNext, onRetry }: PronunciationFeedbackProps) {
   const [audioError, setAudioError] = useState('');
-  const [effectError, setEffectError] = useState(false);
+  const [effectError, setEffectError] = useState<'blocked' | 'failed' | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [closingSoon, setClosingSoon] = useState(false);
   const [dismissedToken, setDismissedToken] = useState<string | null>(null);
   const playback = useRef<AbortController | null>(null);
   const effects = useRef<HTMLAudioElement[]>([]);
+  const effectRun = useRef(0);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const effectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const score = typeof accuracy === 'number' && Number.isFinite(accuracy) && accuracy >= 0 && accuracy <= 100 ? Math.round(accuracy) : null;
@@ -36,32 +37,49 @@ export function PronunciationFeedback({ correct, message, accuracy, transcript, 
     dismissTimer.current = null;
   }, []);
   const dismiss = () => {
-    cancelDismiss(); playback.current?.abort(); effects.current.forEach(sound => sound.pause()); setSpeaking(false); setClosingSoon(false); setDismissedToken(attemptToken);
+    cancelDismiss(); playback.current?.abort(); effectRun.current += 1; effects.current.forEach(sound => sound.pause()); setSpeaking(false); setClosingSoon(false); setDismissedToken(attemptToken);
   };
-  const replayEffect = () => {
+  const playEffect = useCallback(() => {
     const sound = effects.current[0];
     if (!sound) return;
-    sound.currentTime = 0;
-    void sound.play().then(() => setEffectError(false)).catch(() => setEffectError(true));
+    const run = ++effectRun.current;
+    const current = () => effects.current[0] === sound && effectRun.current === run;
+    if (effectTimer.current !== null) clearTimeout(effectTimer.current);
+    effectTimer.current = null;
+    setEffectError(null);
+    const failed = (error: unknown) => {
+      if (!current() || (error as { name?: string })?.name === 'AbortError') return;
+      setEffectError((error as { name?: string })?.name === 'NotAllowedError' ? 'blocked' : 'failed');
+    };
+    try {
+      sound.pause();
+      if (sound.error) sound.load();
+      sound.currentTime = 0;
+      // Call play synchronously: a replay click must retain browser user activation.
+      void sound.play().then(() => {
+        if (!current()) return;
+        setEffectError(null);
+        effectTimer.current = setTimeout(() => {
+          if (current()) sound.pause();
+          effectTimer.current = null;
+        }, correct ? 5500 : 6000);
+      }).catch(failed);
+    } catch (error) { failed(error); }
+  }, [correct]);
+  const replayEffect = () => {
+    cancelDismiss(); setClosingSoon(false); playEffect();
   };
   const speakFeedback = useCallback(() => {
     cancelDismiss(); playback.current?.abort();
     const controller = new AbortController(); playback.current = controller;
     setAudioError(''); setSpeaking(true); setClosingSoon(false);
+    // Effects can play even when the narration is loading or unavailable.
+    playEffect();
     // The percentage stays visible; only the encouraging message/model is spoken.
     const sequence = !correct && word
       ? [{ text: praise, rate: 1 }, { text: 'Ulitin natin. Pakinggan mabuti.', rate: 1 }, { text: word, rate: 0.75 }]
       : [{ text: praise, rate: 1 }];
-    void playTtsSequence(sequence, 'fil-PH', { signal: controller.signal, reportErrors: true, onStart: () => {
-      if (controller.signal.aborted || playback.current !== controller) return;
-      const sound = effects.current[0];
-      if (sound) {
-        sound.currentTime = 0;
-        if (effectTimer.current) clearTimeout(effectTimer.current);
-        void sound.play().catch(() => setEffectError(true));
-        effectTimer.current = setTimeout(() => sound.pause(), correct ? 5500 : 6000);
-      }
-    } }).then(completed => {
+    void playTtsSequence(sequence, 'fil-PH', { signal: controller.signal, reportErrors: true }).then(completed => {
       if (controller.signal.aborted || playback.current !== controller) return;
       setSpeaking(false);
       if (completed && correct) {
@@ -76,17 +94,26 @@ export function PronunciationFeedback({ correct, message, accuracy, transcript, 
       setSpeaking(false); setClosingSoon(false);
       setAudioError('Hindi natapos ang audio. Pindutin ang Pakinggan upang subukan muli.');
     });
-  }, [attemptToken, cancelDismiss, correct, praise, word]);
+  }, [attemptToken, cancelDismiss, correct, playEffect, praise, word]);
   useEffect(() => {
     if (autoPlay && !dismissed && getReadingAssistantSettings().feedbackAutoPlay) {
       let active = true;
       const sound = new Audio(correct ? cheeringUrl : applauseUrl);
-      sound.volume = 0.85;
+      sound.preload = 'auto';
+      // The files already have 20% gain; iOS can ignore the media volume property.
+      sound.volume = 1;
       effects.current = [sound];
-      setEffectError(false);
-      sound.onerror = () => { if (active) setEffectError(true); };
+      setEffectError(null);
+      sound.onerror = () => { if (active && effects.current[0] === sound) setEffectError('failed'); };
       speakFeedback();
-      return () => { active = false; if (effectTimer.current) clearTimeout(effectTimer.current); effects.current.forEach(item => item.pause()); cancelDismiss(); playback.current?.abort(); };
+      return () => {
+        active = false; effectRun.current += 1; sound.onerror = null;
+        if (effectTimer.current !== null) clearTimeout(effectTimer.current);
+        effectTimer.current = null;
+        sound.pause();
+        if (effects.current[0] === sound) effects.current = [];
+        cancelDismiss(); playback.current?.abort();
+      };
     }
     return () => { cancelDismiss(); playback.current?.abort(); };
   }, [attemptToken, autoPlay, cancelDismiss, correct, dismissed, speakFeedback]);
@@ -117,7 +144,7 @@ export function PronunciationFeedback({ correct, message, accuracy, transcript, 
         {details}
         {hint && <p className="reading-feedback-toast-hint">{hint}</p>}{rewardMessage && <p className="reading-feedback-reward">{rewardMessage}</p>}
         {audioError && <p role="alert" className="reading-feedback-toast-error">{audioError}</p>}
-        {effectError && <p role="alert" className="reading-feedback-toast-error">Hindi tumugtog ang sound effect. <button type="button" onClick={replayEffect}>Pakinggan ang sound effect</button></p>}
+        {effectError && <p role={effectError === 'blocked' ? 'status' : 'alert'} className="reading-feedback-toast-error">{effectError === 'blocked' ? 'Pindutin upang marinig ang cheering o palakpakan.' : 'Hindi ma-load ang sound effect. Subukan muli.'} <button type="button" className="reading-feedback-effect-retry" onClick={replayEffect}>Pakinggan ang sound effect</button></p>}
         <div className="reading-feedback-footer"><p className="reading-feedback-playback" aria-live="polite">{speaking ? 'Binabasa ng system ang mensahe.' : closingSoon ? 'Magsasara makalipas ang 6 na segundo.' : !correct ? 'Pakinggan ang gabay, subukang muli, o isara ang mensahe.' : 'Pakinggan muli o isara ang mensahe.'}</p>
           <div className="reading-feedback-toast-actions">
             <button type="button" className="reading-feedback-toast-listen" aria-label="Pakinggan ang positibong mensahe" onClick={speakFeedback}><Volume2 size={20} aria-hidden="true" />{speaking ? 'Pakinggan Muli' : 'Pakinggan'}</button>

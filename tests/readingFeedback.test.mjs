@@ -27,7 +27,7 @@ function feedbackHarness() {
     './a11y/TTSButton': { TTSButton: props => createElement('button', { 'aria-label': props.ariaLabel }, props.text) },
     './a11y/SlowTTSButton': { SlowTTSButton: () => null },
     './ConfettiOverlay': { ConfettiOverlay: props => { confetti.push(props.trigger); return null; } },
-    '../assets/applause.mp3':'applause', '../assets/kids-cheering.mp3':'cheering',
+    '../assets/applause-soft.wav':'applause', '../assets/kids-cheering-soft.wav':'cheering',
   }, { AbortController, document: { body: {} }, setTimeout:(fn,ms)=>{const timer={fn,ms};timers.push(timer);return timer;}, clearTimeout:()=>{}, Audio: class { constructor(url) { this.url=url; sounds.push(this); } play() { this.played=true; return Promise.resolve(); } pause() { this.paused=true; } } });
   return { effects, spoken, confetti, sounds, timers, render: props => renderToStaticMarkup(PronunciationFeedback(props)) };
 }
@@ -40,15 +40,14 @@ test('correct answers play cheering, incorrect answers play applause, and both s
     assert.match(html, /Pakinggan ang positibong mensahe/);
     assert.match(html, /class="reading-feedback-toast"/);
     assert.equal(h.spoken.length, 1);
-    assert.equal(h.sounds.filter(s=>s.played).length, 0);
-    h.spoken[0][2].onStart();
+    assert.equal(h.sounds.filter(s=>s.played).length, 1);
     if (correct) {
       assert.deepEqual(h.sounds.filter(s=>s.played).map(s=>s.url),['cheering']);
-      assert.equal(h.sounds.find(s=>s.url==='cheering').volume, 0.85);
+      assert.equal(h.sounds.find(s=>s.url==='cheering').volume, 1);
       assert.equal(h.spoken[0][0][0].text, 'Salamat sa pagsubok!');
       assert.equal(h.spoken[0][1], 'fil-PH');
       assert.ok(h.confetti[0].startsWith('first|'));
-    } else { assert.equal(h.confetti.length, 0); assert.deepEqual(h.sounds.filter(s=>s.played).map(s=>s.url),['applause']); assert.equal(h.sounds[0].volume, 0.85); assert.equal(h.spoken[0][0][0].text, 'Salamat sa pagsubok!'); assert.equal(h.spoken[0][0][2].text, 'bata'); }
+    } else { assert.equal(h.confetti.length, 0); assert.deepEqual(h.sounds.filter(s=>s.played).map(s=>s.url),['applause']); assert.equal(h.sounds[0].volume, 1); assert.equal(h.spoken[0][0][0].text, 'Salamat sa pagsubok!'); assert.equal(h.spoken[0][0][2].text, 'bata'); }
     cleanup(); assert.equal(h.spoken[0][2].signal.aborted, true);
   }
 });

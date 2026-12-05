@@ -4,8 +4,8 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {loadTs} from './helpers/load-ts.mjs';
 
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-function harness({failEffect=false}={}){
-  const hooks=[],pendingEffects=[],calls=[],sounds=[],timers=new Map();let clock=0,timerId=0;let cursor=0,props,tree;
+function harness({failEffect=false,deferEffect=false}={}){
+  const hooks=[],pendingEffects=[],calls=[],sounds=[],effectPlays=[],timers=new Map();let clock=0,timerId=0;let cursor=0,props,tree;
   const same=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));
   const react={
     useState(initial){const i=cursor++;if(!hooks[i])hooks[i]={value:initial};return [hooks[i].value,value=>{hooks[i].value=typeof value==='function'?value(hooks[i].value):value;}];},
@@ -17,10 +17,11 @@ function harness({failEffect=false}={}){
     '../lib/feedbackMessages':loadTs('src/lib/feedbackMessages.ts'),react,'react-dom':{createPortal:children=>children},
     '../lib/readingAssistantSettings':{getReadingAssistantSettings:()=>({feedbackAutoPlay:true,slowReadingRate:0.4,defaultReadingRate:0.5})},'../lib/ttsPlayer':{playTtsSequence:(items,lang,options)=>new Promise((resolve,reject)=>calls.push({items,lang,...options,resolve,reject}))},
     './a11y/TTSButton':{TTSButton:()=>null},'./a11y/SlowTTSButton':{SlowTTSButton:()=>null},'./ConfettiOverlay':{ConfettiOverlay:()=>null},
-  },{AbortController,document:{body:{}},Audio:class{constructor(){this.paused=false;sounds.push(this)}play(){if(failEffect){failEffect=false;return Promise.reject(Error('blocked'));}return Promise.resolve();}pause(){this.paused=true}},setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,at:clock+ms});return id;},clearTimeout:id=>timers.delete(id)});
+    '../assets/applause-soft.wav':'applause','../assets/kids-cheering-soft.wav':'cheering',
+  },{AbortController,document:{body:{}},Audio:class{constructor(){this.paused=true;this.loads=0;sounds.push(this)}play(){if(failEffect){failEffect=false;return Promise.reject(Object.assign(Error('blocked'),{name:'NotAllowedError'}));}this.paused=false;if(deferEffect)return new Promise((resolve,reject)=>effectPlays.push({resolve,reject}));return Promise.resolve();}pause(){this.paused=true}load(){this.loads++;this.error=null}},setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,at:clock+ms});return id;},clearTimeout:id=>timers.delete(id)});
   function find(node,label){if(!node||typeof node!=='object')return null;if(node.type==='button'&&(node.props['aria-label']===label||node.props.children===label))return node;for(const child of [node.props?.children].flat(Infinity)){const found=find(child,label);if(found)return found;}return null;}
   return {
-    calls,sounds,advance(ms){clock+=ms;for(const [id,timer]of timers)if(timer.at<=clock){timers.delete(id);timer.fn();}},render(next){if(next)props=next;cursor=0;tree=PronunciationFeedback(props);return renderToStaticMarkup(tree);},
+    calls,sounds,effectPlays,advance(ms){clock+=ms;for(const [id,timer]of timers)if(timer.at<=clock){timers.delete(id);timer.fn();}},render(next){if(next)props=next;cursor=0;tree=PronunciationFeedback(props);return renderToStaticMarkup(tree);},
     flush(){pendingEffects.splice(0).forEach(run=>run());},button:label=>find(tree,label),cleanup(){hooks.forEach(slot=>slot?.cleanup?.());},
   };
 }
@@ -52,7 +53,7 @@ test('manual dismissal aborts speech and an interrupted sequence does not auto-d
 test('incorrect feedback stays visible after applause and replay until the learner closes it',async()=>{
   const h=harness();h.render({...props(),correct:false});h.flush();
   assert.equal(h.calls.length,1);assert.equal(h.calls[0].items[0].text,props().message);
-  h.calls[0].onStart();
+  await tick();
   h.calls[0].resolve(true);await tick();
   h.advance(5999);assert.equal(h.sounds[0].paused,false);h.advance(1);assert.equal(h.sounds[0].paused,true);
   h.advance(5000);assert.match(h.render(),/reading-feedback-toast/);
@@ -62,11 +63,42 @@ test('incorrect feedback stays visible after applause and replay until the learn
   h.button('Isara ang mensahe').props.onClick();assert.equal(h.render(),'');h.cleanup();
 });
 
-test('blocked sound effect shows a retry button and can play after the learner clicks',async()=>{
- const h=harness({failEffect:true});h.render({...props(),correct:false});h.flush();h.calls[0].onStart();await tick();
- assert.match(h.render(),/Hindi tumugtog ang sound effect/);
+test('blocked autoplay offers a click to play instead of reporting a broken sound file',async()=>{
+ const h=harness({failEffect:true});h.render({...props(),correct:false});h.flush();await tick();
+ assert.match(h.render(),/Pindutin upang marinig ang cheering o palakpakan/);
+ assert.doesNotMatch(h.render(),/Hindi ma-load ang sound effect/);
  h.button('Pakinggan ang sound effect').props.onClick();await tick();
- assert.doesNotMatch(h.render(),/Hindi tumugtog ang sound effect/);h.cleanup();
+ assert.doesNotMatch(h.render(),/Pindutin upang marinig/);assert.equal(h.sounds[0].paused,false);h.cleanup();
+});
+
+test('the sound effect starts while narration is pending and survives narration failure',async()=>{
+ const h=harness();h.render(props());h.flush();await tick();
+ assert.equal(h.calls.length,1);assert.equal(h.sounds[0].paused,false);
+ h.calls[0].reject(Error('TTS unavailable'));await tick();
+ assert.match(h.render(),/Hindi natapos ang audio/);assert.doesNotMatch(h.render(),/Hindi ma-load ang sound effect/);
+ assert.equal(h.sounds[0].paused,false);h.advance(5500);assert.equal(h.sounds[0].paused,true);h.cleanup();
+});
+
+test('a canceled old attempt cannot display an effect error on a new result',async()=>{
+ const h=harness({deferEffect:true});h.render(props());h.flush();
+ h.render({...props(),attemptId:'attempt-b'});h.flush();
+ assert.equal(h.sounds[0].paused,true);
+ h.effectPlays[0].reject(Error('old failure'));h.effectPlays[1].resolve();await tick();
+ assert.doesNotMatch(h.render(),/Hindi ma-load ang sound effect|Pindutin upang marinig/);assert.equal(h.sounds[1].paused,false);h.cleanup();
+});
+
+test('intentional playback interruption does not become a sound error',async()=>{
+ const h=harness({deferEffect:true});h.render(props());h.flush();
+ h.effectPlays[0].reject(Object.assign(Error('interrupted'),{name:'AbortError'}));await tick();
+ assert.doesNotMatch(h.render(),/Hindi ma-load ang sound effect|Pindutin upang marinig/);h.cleanup();
+});
+
+test('retry reloads a failed media resource and gets its full playback duration',async()=>{
+ const h=harness();h.render({...props(),correct:false});h.flush();await tick();h.advance(5000);
+ h.sounds[0].error={code:2};h.sounds[0].onerror();assert.match(h.render(),/Hindi ma-load ang sound effect/);
+ h.button('Pakinggan ang sound effect').props.onClick();await tick();
+ assert.equal(h.sounds[0].loads,1);assert.doesNotMatch(h.render(),/Hindi ma-load ang sound effect/);
+ h.advance(5999);assert.equal(h.sounds[0].paused,false);h.advance(1);assert.equal(h.sounds[0].paused,true);h.cleanup();
 });
 
 test('replaying during the grace period cancels the previous dismiss timer',async()=>{const h=harness();h.render(props());h.flush();h.advance(1500);h.calls[0].resolve(true);await tick();h.render();h.advance(2000);h.button('Pakinggan ang positibong mensahe').props.onClick();h.advance(6000);assert.match(h.render(),/reading-feedback-toast/);h.calls[1].resolve(true);await tick();h.advance(6000);assert.equal(h.render(),'');h.cleanup();});

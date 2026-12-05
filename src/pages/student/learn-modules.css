@@ -118,5 +118,5 @@ body[data-font="dyslexic"] .student-learn-course-list .learn-course-header { gri
   body[data-font="dyslexic"] .student-learn-course-list .learn-course-summary h3 { font-size:calc(15px * var(--font-scale,1)); }
   body[data-font="dyslexic"] .student-learn-course-list .learn-ref-stage-heading h2 { font-size:calc(18px * var(--font-scale,1)); }
 }
-body:is([data-theme="high-contrast"],[data-theme="dark"]) .role-student .student-learn-course-list :is(.learn-course-module,.learn-course-details,.learn-ref-stage) { background:var(--color-surface); border-color:var(--color-border); }
-body:is([data-theme="high-contrast"],[data-theme="dark"]) .student-learn-course-list :is(.learn-course-toggle,.learn-course-preview,.learn-course-type,.learn-course-details-hint,.learn-course-completion,.learn-course-lock-hint,.learn-course-details h4,.learn-course-details p,.learn-module-method li) { color:var(--color-text); }
+html:is([data-theme="high-contrast"],[data-theme="dark"]) .role-student .student-learn-course-list :is(.learn-course-module,.learn-course-details,.learn-ref-stage) { background:var(--color-surface); border-color:var(--color-border); }
+html:is([data-theme="high-contrast"],[data-theme="dark"]) .student-learn-course-list :is(.learn-course-toggle,.learn-course-preview,.learn-course-type,.learn-course-details-hint,.learn-course-completion,.learn-course-lock-hint,.learn-course-details h4,.learn-course-details p,.learn-module-method li) { color:var(--color-text); }

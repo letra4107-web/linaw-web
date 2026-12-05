@@ -8,7 +8,7 @@
 
 @media (hover:hover) and (pointer:fine){
   main :is(p,blockquote,figcaption,td,th,.reading-highlight){border-radius:.38rem;transition:background-color .18s ease,box-shadow .18s ease,color .18s ease}
-  main :is(p,blockquote,figcaption,td,th,.reading-highlight):hover{background-color:rgba(132,190,255,.12);box-shadow:inset .18rem 0 0 rgba(104,156,229,.52);color:inherit}
+  main :is(p,blockquote,figcaption,td,th,.reading-highlight):hover{background-color:rgba(132,190,255,.12);box-shadow:inset .18rem 0 0 rgba(104,156,229,.52)}
 }
 
 @media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.soft-glow-cursor{display:none}}
@@ -1027,7 +1027,7 @@ button {
     filter: brightness(1.025);
   }
 
-  :where(a[href]):not([class*="hover:"]):hover {
+  :where(a[href]:not([class*="hover:"]):hover) {
     color: var(--color-primary-hover);
     text-decoration-line: underline;
     text-decoration-color: currentColor;
