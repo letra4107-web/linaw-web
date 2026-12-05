@@ -1,39 +1,55 @@
-// Display-only Filipino syllabification. Stored targets/audio/answers stay intact.
-const isVowel=(token:string)=>/^[aeiou]$/i.test(token.normalize('NFD').replace(/\p{M}/gu,''));
-const BORROWED_ONSETS=new Set(['br','tr','kr','pr','gr','dr','bl','pl','kl','gl','fl','fr']);
-// Reviewed common exceptions distinguish a borrowed cluster from a prefix/root boundary.
-const REVIEWED:Record<string,string[]>={langaw:['la','ngaw'],mangga:['mang','ga'],langgam:['lang','gam'],sanga:['sa','nga'],bangin:['ba','ngin'],ngipin:['ngi','pin'],ngayon:['nga','yon'],tanglaw:['tang','law'],aklat:['ak','lat'],nagbasa:['nag','ba','sa'],paglalaro:['pag','la','la','ro'],libro:['li','bro'],sobre:['so','bre'],litro:['li','tro'],okra:['o','kra'],eskwela:['es','kwe','la']};
-function segment(word:string):string[]{
- word=word.normalize('NFC');
- const key=word.toLocaleLowerCase('fil-PH').normalize('NFD').replace(/\p{M}/gu,'');
- const reviewed=REVIEWED[key];
- if(reviewed){let offset=0;return reviewed.map(part=>{const value=Array.from(word).slice(offset,offset+part.length).join('');offset+=part.length;return value;});}
- // NG is one consonant token: la-ngaw, sa-nga; NG+G remains mang-ga.
- const tokens=word.match(/ng|[\s\S]/giu)||[],out:string[]=[];
- let start=0;
- while(start<tokens.length){
-  let vowel=start;while(vowel<tokens.length&&!isVowel(tokens[vowel]))vowel++;
-  if(vowel===tokens.length){const tail=tokens.slice(start).join('');if(out.length)out[out.length-1]+=tail;else out.push(tail);break;}
-  let next=vowel+1;while(next<tokens.length&&!isVowel(tokens[next]))next++;
-  if(next===tokens.length){out.push(tokens.slice(start).join(''));break;}
-  const between=tokens.slice(vowel+1,next),cluster=between.slice(-2).join('').toLowerCase();
-  const onset=between.length===0?0:BORROWED_ONSETS.has(cluster)?2:1;
-  const boundary=next-onset;
-  out.push(tokens.slice(start,boundary).join(''));start=boundary;
- }
- return out.filter(Boolean);
+import rules from '../../server/lib/filipino-syllable-rules.json';
+
+// One display rule for every reading guide. Never rewrite targets used for grading.
+const plain = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fil-PH');
+const isVowel = (value: string) => /^[aeiou]$/u.test(plain(value));
+const WORD = /\p{L}[\p{L}\p{M}]*(?:['’]\p{L}[\p{L}\p{M}]*)*/gu;
+const onsets = new Set(rules.onsets);
+const reviewed: Record<string, string[]> = rules.reviewed;
+
+function segment(input: string): string[] {
+  const word = input.normalize('NFC');
+  const key = plain(word);
+  if (Object.hasOwn(reviewed, key)) {
+    // MGA is a spelling abbreviation; its reading guide is ma-nga.
+    if (key === 'mga') return /^[A-Z]+$/.test(word) ? ['MA','NGA'] : /^[A-Z]/.test(word) ? ['Ma','nga'] : ['ma','nga'];
+    let offset = 0;
+    return reviewed[key].map(part => { const value = word.slice(offset, offset + part.length); offset += part.length; return value; });
+  }
+  // Preserve native prefix/root boundaries: mag-la-ro, never ma-gla-ro.
+  const prefix = rules.prefixes.find(part => key.startsWith(part) && key.length > part.length && !isVowel(key[part.length]));
+  if (prefix) return [...segment(word.slice(0, prefix.length)), ...segment(word.slice(prefix.length))];
+  const tokens = word.match(/ng|[\s\S]/giu) || [];
+  const parts: string[] = [];
+  let start = 0;
+  while (start < tokens.length) {
+    let vowel = start;
+    while (vowel < tokens.length && !isVowel(tokens[vowel])) vowel++;
+    if (vowel === tokens.length) {
+      const tail = tokens.slice(start).join('');
+      if (parts.length) parts[parts.length - 1] += tail; else parts.push(tail);
+      break;
+    }
+    let next = vowel + 1;
+    while (next < tokens.length && !isVowel(tokens[next])) next++;
+    if (next === tokens.length) { parts.push(tokens.slice(start).join('')); break; }
+    const between = tokens.slice(vowel + 1, next);
+    const onset = between.length === 0 ? 0 : onsets.has(plain(between.slice(-2).join(''))) ? 2 : 1;
+    const boundary = next - onset;
+    parts.push(tokens.slice(start, boundary).join(''));
+    start = boundary;
+  }
+  return parts;
 }
-export function getSyllableParts(word='',curated?:string|null):string[]{
- const letters=(value:string)=>value.normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}]/gu,'').toLowerCase();
- if(curated&&letters(curated)===letters(word)&&!/[nN]\s*[-·•]\s*[gG]/u.test(curated)){
-  return curated.split(/[-·•\s]+/u).filter(Boolean);
- }
- return (word.match(/\p{L}[\p{L}\p{M}]*/gu)||[]).flatMap(segment);
+
+// Legacy database hints contain errors such as ka-la-ka-sa-ng. A stale hint must
+// not override the canonical rules or introduce a consonant-only syllable.
+export function getSyllableParts(text = '', _curated?: string | null): string[] {
+  return (text.match(WORD) || []).flatMap(segment);
 }
-export function syllabifyWord(input=''):{syllables:string[];display:string}{
- const text=String(input).trim();
- const display=text.replace(/\p{L}[\p{L}\p{M}]*/gu,word=>segment(word).join('-'));
- return {syllables:getSyllableParts(text),display};
+export function syllabifyWord(input = ''): { syllables: string[]; display: string } {
+  const text = String(input).trim();
+  return { syllables: getSyllableParts(text), display: text.replace(WORD, word => segment(word).join('-')) };
 }
-export const syllabifyText=(text?:string)=>syllabifyWord(text||'').display;
+export const syllabifyText = (text?: string) => String(text || '').replace(WORD, word => segment(word).join('-'));
 export default syllabifyText;

@@ -1,4 +1,5 @@
 import { ArrowRight, Check, LockKeyhole, Mic, Volume2 } from 'lucide-react';
+import { syllabifyText } from '../../lib/practiceSyllables';
 import { TTSButton } from '../a11y/TTSButton';
 import { ReadingSequenceButton } from './ReadingSequenceButton';
 import { stopReadingSequence } from '../../lib/useReadingSequence';
@@ -22,7 +23,7 @@ export function ModuleReadingCards({ items, compact, busy, listeningFor, savingF
       const locked = moduleItemLocked(items,index);
       const active = index === current;
       return <article key={item.module_item_id} data-content-id={item.content_id} data-state={locked?'locked':item.completed?'completed':active?'current':'available'} className={`module-reading-card ${locked?'is-locked':item.completed?'is-completed':'is-available'} ${active?'is-current':''}`}>
-        <div className="module-reading-card-head"><span className="module-item-number" aria-label={`Aralin ${index+1}`}>{item.completed&&!locked?<Check size={21} aria-hidden="true" />:index+1}</span><h2>{item.content_text}</h2>
+        <div className="module-reading-card-head"><span className="module-item-number" aria-label={`Aralin ${index+1}`}>{item.completed&&!locked?<Check size={21} aria-hidden="true" />:index+1}</span><h2 aria-label={item.content_text}>{item.content_type === 'phonetic' ? item.content_text : syllabifyText(item.content_text)}</h2>
           {!locked&&<div className="module-card-audio" title={`Pakinggan: ${item.content_text}`}>{item.content_type === 'phonetic' ? <TTSButton text={item.content_text} rate={1} className="module-card-listen" ariaLabel={`Pakinggan ang ${item.content_text}`} /> : <ReadingSequenceButton text={item.content_text} compact />}</div>}
         </div>
         {compact ? <ModuleLessonArtwork text={item.content_text} type={item.content_type} /> : <ReadingScene text={item.content_text} />}

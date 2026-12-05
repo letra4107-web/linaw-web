@@ -1,3 +1,4 @@
+import { syllabifyText } from '../lib/practiceSyllables';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
@@ -92,7 +93,7 @@ export function ChallengeWordsPractice({ moduleId }: ChallengeWordsPracticeProps
                 done ? 'border-[var(--color-success)] bg-[var(--color-success-soft)]' : 'border-[var(--color-border)] bg-white'
               }`}
             >
-              <p className="w-full text-xl font-bold break-words">{word}</p>
+              <p className="w-full text-xl font-bold break-words" aria-label={word}>{syllabifyText(word)}</p>
 
               <TTSButton
                 text={word}

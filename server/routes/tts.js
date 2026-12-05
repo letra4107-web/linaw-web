@@ -4,6 +4,7 @@ const {ttsLimiter}=require('../lib/rateLimiters');
 const {createFilipinoSpeech}=require('../lib/filipinoSpeech');
 const {logAudit}=require('../services/audit');
 const MAX_TEXT_LENGTH=500;
+const {syllabifyWord}=require('../lib/syllabify');
 const publicAudioCache=new Map();
 
 function createTtsRouter({authMiddleware=[requireAuth,requireRole('admin','teacher','parent','student')],limiter=ttsLimiter,cache, ...speechOptions}={}) {
@@ -16,8 +17,9 @@ function createTtsRouter({authMiddleware=[requireAuth,requireRole('admin','teach
    if(text.length>MAX_TEXT_LENGTH)return res.status(400).json({error:`Masyadong mahaba ang teksto. Hanggang ${MAX_TEXT_LENGTH} karakter lamang.`});
    if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(text))return res.status(400).json({error:'May hindi pinapayagang karakter sa teksto.'});
    if(syllables!==undefined){
-    const normalized=value=>value.normalize('NFC').toLocaleLowerCase('fil-PH').replace(/[^\p{L}\p{M}]/gu,'');
-    if(mode!=='syllable'||!Array.isArray(syllables)||!syllables.length||syllables.length>12||syllables.some(part=>typeof part!=='string'||!part.trim()||!/^\p{L}[\p{L}\p{M}]*$/u.test(part))||normalized(syllables.join(''))!==normalized(text))return res.status(400).json({error:'Hindi tumutugma ang mga pantig sa salita.'});
+    const normalized=value=>value.normalize('NFC').toLocaleLowerCase('fil-PH');
+    const expected=syllabifyWord(text);
+    if(mode!=='syllable'||!Array.isArray(syllables)||!syllables.length||syllables.length>12||syllables.length!==expected.length||syllables.some((part,index)=>typeof part!=='string'||normalized(part)!==normalized(expected[index])))return res.status(400).json({error:'Hindi tumutugma ang mga pantig sa salita.'});
    }
    const result=await speech.speak(text,{mode,syllables});
    if(req.user&&!result.cached)void logAudit({actor:{id:req.user.id,role:req.userRole},action:'SPEECH.TTS_SYNTHESIZE',target:{id:null},status:'successful',req}).catch(()=>{});

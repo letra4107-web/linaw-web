@@ -3,7 +3,9 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, LoaderCircle, Mic, RotateCcw, Trophy, Volume2 } from 'lucide-react';
+import { syllabifyText } from '../../lib/practiceSyllables';
 import { recordVerifiedAnswer } from '../../lib/progressEvents';
+import { restoreAssessmentProgress, type SavedAssessmentAnswer } from '../../lib/assessmentProgress';
 import { api } from '../../lib/api';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce, recognitionOptionsForText, type RecognitionHandle } from '../../lib/speech';
 import { canRecordPhonetic, listenPhonetic } from '../../lib/phoneticRecognition';
@@ -32,6 +34,7 @@ interface StartResponse {
   pass_percentage: number;
   status: string;
   items: AssessmentItem[];
+  answers?: SavedAssessmentAnswer[];
 }
 
 interface ModuleDetails {
@@ -64,6 +67,7 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
   const stopRecognition = useRef<RecognitionHandle | null>(null);
   const playback = useRef<AbortController | null>(null);
   const interactionLocked = useRef(false);
+  const startRequested = useRef(false);
   const promptRef = useRef<HTMLHeadingElement>(null);
   const [started, setStarted] = useState<StartResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -92,12 +96,26 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
   const startMutation = useMutation({meta:{silentFeedback:true},
     mutationFn: () => api<StartResponse>(`/student/learn/assessment/${assessmentId}/start`, { method: 'POST', auth: true }),
     onMutate: () => setError(null),
-    onSuccess: (data) => { if (live.current) { setError(null); setStarted(data); } },
+    onSuccess: (data) => {
+      if (!live.current) return;
+      const restored = restoreAssessmentProgress(data.items, data.answers);
+      setAnswers(restored.answers);
+      setSelections(restored.selections);
+      setQuestionIndex(restored.questionIndex);
+      setPendingRetry(null);
+      setPendingAnswerId(null);
+      interactionLocked.current = false;
+      setError(null);
+      setStarted(data);
+    },
     onError: (err: Error & { status?: number }) => { if (live.current) setError(messageFor(err, true)); },
   });
 
   useEffect(() => {
-    if (assessmentId) startMutation.mutate();
+    if (assessmentId && !startRequested.current) {
+      startRequested.current = true;
+      startMutation.mutate();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assessmentId]);
 
@@ -129,6 +147,8 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
       if (!live.current) return;
       setPendingRetry(null);
       setError(null);
+      const transcript = saved.recordedTranscript ?? input.transcript;
+      setSelections(prev => ({ ...prev, [input.item.assessment_item_id]: input.item.answer_options?.includes(transcript) ? transcript : null }));
       setAnswers((prev) => ({ ...prev, [input.item.assessment_item_id]: {
         assessment_item_id: input.item.assessment_item_id, content_attempt_id: saved.result.attempt_id,
       } }));
@@ -302,11 +322,11 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
           {options.map((option, index) => {
             const selected = selections[item.assessment_item_id] === option;
             return <button key={`${index}-${option}`} type="button" className={`assessment-choice tone-${index % 5} ${selected ? 'is-selected' : ''}`} data-length={option.length <= 1 ? 'letter' : option.length <= 3 ? 'syllable' : option.length <= 12 && !option.includes(' ') ? 'word' : 'phrase'} aria-pressed={selected} disabled={isAnswered || busy} onClick={() => answerChoice(option)}>
-              <span>{option}</span>{selected && <i aria-hidden="true"><Check size={19} strokeWidth={3} /></i>}
+              <span aria-label={option}>{syllabifyText(option)}</span>{selected && <i aria-hidden="true"><Check size={19} strokeWidth={3} /></i>}
             </button>;
           })}
         </div> : <div className="assessment-speaking-card">
-          <p className={`assessment-reading-target ${item.content_text.length > 45 ? 'is-long' : ''}`}>{item.content_text}</p>
+          <p className={`assessment-reading-target ${item.content_text.length > 45 ? 'is-long' : ''}`} aria-label={item.content_text}>{syllabifyText(item.content_text)}</p>
           <div><button type="button" className="assessment-primary" disabled={isAnswered || (busy && !listening) || phoneticPhase==='preparing' || phoneticPhase==='processing'} onClick={practiceSpeech}>{listening ? <Mic aria-hidden="true" size={22} /> : isAnswered ? <CircleCheck aria-hidden="true" size={22} /> : <Mic aria-hidden="true" size={22} />}{isAnswered ? 'Nasagot na' : phoneticPhase==='preparing' ? 'Inihahanda ang mikropono...' : phoneticPhase==='processing' ? 'Sinusuri...' : listening ? 'Tapusin ang pagbasa' : 'Bigkasin'}</button>
             {item.content_type !== 'phonetic' && <button type="button" className="assessment-secondary" disabled={busy} onClick={() => void readPrompt(true)}><Volume2 aria-hidden="true" size={19} />{reading && slowReading ? 'Pinatutugtog...' : 'Dahan-dahang Basahin'}</button>}</div>
           {isAnswered && item.content_type === 'word' && <WordMeaning word={item.content_text} />}

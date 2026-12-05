@@ -1,0 +1,99 @@
+{
+  "onsets": [
+    "bl",
+    "br",
+    "dr",
+    "fl",
+    "fr",
+    "gl",
+    "gr",
+    "kl",
+    "kr",
+    "pl",
+    "pr",
+    "tr",
+    "kw",
+    "sw"
+  ],
+  "prefixes": [
+    "pakikipag",
+    "nakikipag",
+    "makikipag",
+    "tagapag",
+    "nakapag",
+    "makapag",
+    "ipinag",
+    "pinag",
+    "mapag",
+    "napag",
+    "ipag",
+    "pag",
+    "nag",
+    "mag"
+  ],
+  "reviewed": {
+    "kompyuter": ["kom", "pyu", "ter"],
+    "aklat": [
+      "ak",
+      "lat"
+    ],
+    "aklatan": [
+      "ak",
+      "la",
+      "tan"
+    ],
+    "aklatang": [
+      "ak",
+      "la",
+      "tang"
+    ],
+    "bulaklak": [
+      "bu",
+      "lak",
+      "lak"
+    ],
+    "maikli": [
+      "ma",
+      "ik",
+      "li"
+    ],
+    "maikling": [
+      "ma",
+      "ik",
+      "ling"
+    ],
+    "bigla": [
+      "big",
+      "la"
+    ],
+    "biglang": [
+      "big",
+      "lang"
+    ],
+    "sigla": [
+      "sig",
+      "la"
+    ],
+    "siglang": [
+      "sig",
+      "lang"
+    ],
+    "taglay": [
+      "tag",
+      "lay"
+    ],
+    "plantsa": [
+      "plan",
+      "tsa"
+    ],
+    "kutsara": [
+      "kut",
+      "sa",
+      "ra"
+    ],
+    "mga": [
+      "ma",
+      "nga"
+    ]
+  }
+}

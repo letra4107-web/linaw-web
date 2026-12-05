@@ -7,7 +7,6 @@ import { practiceRewardMessage } from '../../lib/progressReward';
 import {recordVerifiedAnswer} from '../../lib/progressEvents';
 import { api } from '../../lib/api';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce, type RecognitionHandle } from '../../lib/speech';
-import { syllabifyWord } from '../../lib/syllabify';
 import { getSyllableParts } from '../../lib/practiceSyllables';
 import { getReadingAssistantSettings } from '../../lib/readingAssistantSettings';
 import { readingFeedbackMessage } from '../../lib/feedbackMessages';
@@ -293,18 +292,7 @@ export default function Practice() {
                     highlightDifficult
                   />
                 ) : (
-                  <p className="text-4xl font-extrabold tracking-wide sm:text-5xl" style={{ color: `var(${theme.brand})` }}>
-                    {current.word.split(/(\s+|-)/).map((part, partIndex) => {
-                      if (/^(\s+|-)$/.test(part)) return part;
-                      let offset = 0;
-                      const units = syllabifyWord(part);
-                      return units.map((unit, unitIndex) => {
-                        const original = part.slice(offset, offset + unit.length);
-                        offset += unit.length;
-                        return <span key={`${partIndex}-${unitIndex}`}>{original}{unitIndex < units.length - 1 && <wbr />}</span>;
-                      });
-                    })}
-                  </p>
+                  <SyllableKaraokeText syllables={getSyllableParts(current.word, current.syllableHyphenation)} text={current.word} activeIndex={null} colorVar={theme.brand} />
                 )}
                 {mode === 'listen' && <div className="flex flex-wrap items-center justify-center gap-2">
                   <ReadingListenButton status={speechStatus} onClick={() => void playWord()}/>

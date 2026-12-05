@@ -13,10 +13,12 @@ interface SyllableKaraokeTextProps {
 
 export function SyllableKaraokeText({ syllables, activeIndex, colorVar = '--color-primary', alternateColorVar, highlightDifficult = false, text }: SyllableKaraokeTextProps) {
   const grouped = text ? groupSyllables(text, syllables) : null;
+  if (text && !grouped) return <p className="syllable-karaoke" aria-label={text}>{text}</p>;
   const groups = grouped || [{ word: '', suffix: '', parts: syllables.map((part, index) => ({ text: part, index })) }];
   return (
     <p className={`syllable-karaoke${grouped && groups.length > 1 ? ' syllable-karaoke--sentence' : ''}`} aria-label={text || syllables.join('')} style={{'--reading-units':Math.max(5,syllables.join('').length+syllables.length*1.3)} as CSSProperties}>
-      {groups.map((group, groupIndex) => <span className="syllable-karaoke__word" key={groupIndex}>{group.parts.map(({text: syllable, index: i}, partIndex) => {
+      {grouped && text?.slice(0, text.search(/\p{L}/u))}
+      {groups.map((group, groupIndex) => <span className="syllable-karaoke__word" key={groupIndex}>{groupIndex > 0 && ' '}{group.parts.map(({text: syllable, index: i}, partIndex) => {
         const syllableColor = i % 2 === 1 && alternateColorVar ? alternateColorVar : colorVar;
         const isDifficult = highlightDifficult && (syllable.length >= 3 || /[bcdfghjklmnpqrstvwxyz]{2}/i.test(syllable));
         return <span key={i} className="syllable-karaoke__group">

@@ -1,4 +1,5 @@
 const REVISION = 'fil-phonetics-v13';
+const { syllabifyWord } = require('./syllabify');
 const MODES = Object.freeze(['auto', 'normal', 'slow', 'letter_sound', 'letter_name', 'syllable']);
 // These are phonemes, not Abakada syllables: B is /b/, never /ba/ or /bi/.
 const LETTER_IPA = Object.freeze({a:'a',e:'e',i:'i',o:'o',u:'u',b:'b',c:'k',d:'d',f:'f',g:'ɡ',h:'h',j:'dʒ',k:'k',l:'l',m:'m',n:'n','ñ':'ɲ',ng:'ŋ',p:'p',q:'k',r:'r',s:'s',t:'t',v:'v',w:'w',x:'ks',y:'j',z:'z'});
@@ -35,16 +36,7 @@ function classifyFilipinoInput(value) {
 }
 function syllabifyFilipinoWord(word) {
   const key=lower(word);if(WORD_SYLLABLES[key])return WORD_SYLLABLES[key];
-  const tokens=key.match(/ng|[\s\S]/gu)||[],out=[];let start=0;
-  const vowel=c=>/^[aeiou]$/u.test(c);
-  while(start<tokens.length){
-    let v=start;while(v<tokens.length&&!vowel(tokens[v]))v++;
-    if(v===tokens.length){if(out.length)out[out.length-1]+=tokens.slice(start).join('');else out.push(tokens.slice(start).join(''));break;}
-    let next=v+1;while(next<tokens.length&&!vowel(tokens[next]))next++;
-    if(next===tokens.length){out.push(tokens.slice(start).join(''));break;}
-    const boundary=next-(next>v+1?1:0);out.push(tokens.slice(start,boundary).join(''));start=boundary;
-  }
-  return out;
+  return syllabifyWord(key);
 }
 function prepareUnit(original, mode) {
   const key = lower(original);

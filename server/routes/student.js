@@ -16,6 +16,7 @@ const { evaluateLevelPromotion } = require('../services/learningProgression');
 const { randomUUID } = require('crypto');
 const { recordWordOfDayAttempt } = require('../services/wordOfDayAttempt');
 const {startProgressEvent,recordProgressEvent,requireProgressContract}=require('../services/progressEvents');
+const { loadAssessmentProgress } = require('../services/assessmentProgress');
 
 const router = express.Router();
 const authorization = createSupabaseAuthorizationService(supabaseAdmin);
@@ -214,13 +215,21 @@ router.post('/learn/assessment/:assessmentId/start', validateUuidParam('assessme
       p_assessment_id: req.params.assessmentId,
     });
     if (error) throw error;
-    res.json({ ...data, items: synthesizeAnswerOptions(data.items || []) });
+    const progress = await loadAssessmentProgress(supabaseAdmin, studentId, data.attempt_id);
+    res.json({ ...data, items: synthesizeAnswerOptions(data.items || []), answers: progress.answers });
   } catch (err) {
     handleRpcError(res, err);
   }
 });
 
 // POST /student/learn/assessment/:attemptId/submit  { responses: [{assessment_item_id, content_attempt_id}] }
+router.get('/learn/assessment/:attemptId/progress', validateUuidParam('attemptId'), async (req, res) => {
+  try {
+    const studentId = await resolveStudentId(req.user.id);
+    res.json(await loadAssessmentProgress(supabaseAdmin, studentId, req.params.attemptId));
+  } catch (error) { handleRpcError(res, error); }
+});
+
 router.post('/learn/assessment/:attemptId/submit', validateUuidParam('attemptId'), assessmentLimiter, async (req, res) => {
   try {
     const studentId = await resolveStudentId(req.user.id);

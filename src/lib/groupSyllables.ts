@@ -1,14 +1,14 @@
 /** Group display syllables by their original word without changing audio indices. */
 export function groupSyllables(text: string, syllables: string[]) {
-  const words = Array.from(text.matchAll(/\p{L}[\p{L}\p{M}]*/gu));
-  const normalize = (value: string) => value.normalize('NFC').toLocaleLowerCase('fil-PH');
+  const words = Array.from(text.matchAll(/\p{L}[\p{L}\p{M}]*(?:[-'’]\p{L}[\p{L}\p{M}]*)*/gu));
+  const normalize = (value: string) => value.normalize('NFC').toLocaleLowerCase('fil-PH').replaceAll('-', '').replace(/^mga$/, 'manga');
   let offset = 0;
   const groups: { word: string; suffix: string; parts: { text: string; index: number }[] }[] = [];
   for (let i = 0; i < words.length; i++) {
     const word = words[i][0];
     const parts: { text: string; index: number }[] = [];
     let combined = '';
-    while (offset < syllables.length && combined.length < word.length) {
+    while (offset < syllables.length && normalize(combined).length < normalize(word).length) {
       parts.push({ text: syllables[offset], index: offset });
       combined += syllables[offset++];
     }

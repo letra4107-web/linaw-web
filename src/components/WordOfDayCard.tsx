@@ -7,6 +7,7 @@ import { api } from '../lib/api';
 import { getOrCreateWordOfDay, MAX_ATTEMPTS, type WordOfDayLog } from '../lib/wordOfDay';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce } from '../lib/speech';
 import { getSyllableParts } from '../lib/practiceSyllables';
+import { groupSyllables } from '../lib/groupSyllables';
 import { readingFeedbackMessage } from '../lib/feedbackMessages';
 import { PronunciationFeedback } from './PronunciationFeedback';
 import { BadgeUnlockToast } from './BadgeUnlockToast';
@@ -184,6 +185,7 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
   </section>;
 
   const syllables = getSyllableParts(wordOfDay.word);
+  const syllableGroups = groupSyllables(wordOfDay.word, syllables);
   const startReading = () => {
     setSteps(previous => ({ id: wordOfDay.id, listened: previous.id === wordOfDay.id && previous.listened, read: true }));
     wordBoardRef.current?.focus({ preventScroll: true });
@@ -197,7 +199,7 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
         <button type="button" data-word-action="speak" onClick={handleTry} disabled={!canTry || listening || saving || Boolean(pendingAttempt)} aria-describedby="word-of-day-microphone-help"><Mic size={24} aria-hidden="true" />{listening ? 'Nakikinig…' : saving ? 'Sine-save…' : isDone ? 'Tapos na!' : 'Bigkasin'}</button>
       </div>
       <div ref={wordBoardRef} tabIndex={-1} role="group" className="home-word-board" data-reading={read} aria-label={`Salita: ${wordOfDay.word}`}>
-        <p className="home-word-syllables"><span className="sr-only">{wordOfDay.word}</span>{syllables.map((syllable, index) => <span key={index} className="home-syllable-group" aria-hidden="true">{index > 0 && <span className="home-syllable-divider">-</span>}<span className={index % 2 ? 'home-syllable-pink' : 'home-syllable-blue'} style={reading.activeIndex===index?{background:'#efe093',borderRadius:'.25em'}:undefined}>{syllable}</span></span>)}</p>
+        <p className="home-word-syllables"><span className="sr-only">{wordOfDay.word}</span>{syllableGroups ? syllableGroups.map((group, groupIndex) => <span key={groupIndex} aria-hidden="true">{groupIndex > 0 && ' '}{group.parts.map(({text: syllable,index}, partIndex) => <span key={index} className="home-syllable-group">{partIndex > 0 && <span className="home-syllable-divider">-</span>}<span className={index % 2 ? 'home-syllable-pink' : 'home-syllable-blue'} style={reading.activeIndex===index?{background:'#efe093',borderRadius:'.25em'}:undefined}>{syllable}</span></span>)}{group.suffix}</span>) : wordOfDay.word}</p>
         <button type="button" className="home-word-speaker" onClick={playWord} aria-label={speechStatus !== 'idle' ? 'Ihinto ang pagbasa' : 'Pakinggan ang salita'}><Volume2 size={27} aria-hidden="true" /></button>
         {reading.stage === 'syllables' && <button type="button" onClick={reading.skip}>Laktawan ang pantig</button>}
       </div>

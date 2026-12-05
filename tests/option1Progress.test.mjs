@@ -23,3 +23,23 @@ test('OPTION1-W09 missing dependency preserves the original ticket for retry',as
 test('OPTION1-W10 account changes cannot submit another account pending ticket',async()=>{const h=harness([ticket('event-a'),new Error('offline'),ticket('event-b'),receipt()]);await assert.rejects(h.recordVerifiedAnswer(input));h.setUser('account-b');await h.recordVerifiedAnswer(input);assert.equal(h.calls.at(-1).url,'/student/progress/events/event-b');});
 test('OPTION1-W11 first, repeat and retry feedback distinguish reward outcomes',()=>{assert.match(helper.practiceRewardMessage(receipt('awarded')),/\+50 XP/);assert.match(helper.practiceRewardMessage(receipt('already_rewarded')),/bagong pagsubok/);assert.match(helper.practiceRewardMessage(receipt('already_rewarded',true)),/Walang dobleng XP o pagsubok/);});
 test('OPTION1-W12 bound assessment IDs accompany the answer without client success flags',async()=>{const h=harness([ticket('event-a'),receipt()]);await h.recordVerifiedAnswer({...input,source:'assessment',assessmentAttemptId:'assessment-run',assessmentItemId:'configured-question'});const body=h.calls[0].options.body;assert.equal(body.assessmentAttemptId,'assessment-run');assert.equal(body.assessmentItemId,'configured-question');assert(!Object.hasOwn(body,'accuracy'));assert(!Object.hasOwn(body,'completed'));});
+
+test('a changed answer from a stale assessment tab restores the exact recorded request',async()=>{
+ const assessment={...input,source:'assessment',assessmentAttemptId:'assessment-run',assessmentItemId:'configured-question'};
+ const progress={attempt_id:'assessment-run',answers:[{event_id:'event-a',content_id:input.contentId,assessment_item_id:'configured-question',content_attempt_id:'attempt-2',transcript:'unang sagot',durationSeconds:7}]};
+ const h=harness([ticket('event-a'),Object.assign(new Error('Changed replay'),{status:409}),progress,receipt('not_applicable',true)]);
+ const result=await h.recordVerifiedAnswer(assessment);
+ assert.equal(result.recordedTranscript,'unang sagot');assert.equal(result.replayed,true);assert.equal(result.xpAwarded,0);
+ assert.equal(h.calls.at(-1).options.body.transcript,'unang sagot');assert.equal(h.calls.at(-1).options.body.durationSeconds,7);
+ assert.equal(h.calls.filter(call=>call.url.endsWith('/start')).length,1);assert.equal(h.rows.size,0);
+});
+test('an unresolved or foreign assessment conflict keeps its original ticket pending',async()=>{
+ const error=Object.assign(new Error('Changed progress'),{status:409});
+ const h=harness([ticket('event-a'),error,{attempt_id:'another-assessment',answers:[]}]);
+ await assert.rejects(h.recordVerifiedAnswer({...input,source:'assessment',assessmentAttemptId:'assessment-run',assessmentItemId:'question'}),{status:409});
+ assert.equal(h.calls.length,3);assert.equal(h.rows.size,1);
+});
+test('practice conflicts never substitute an assessment receipt or retry a different answer',async()=>{
+ const h=harness([ticket('event-a'),Object.assign(new Error('Conflict'),{status:409})]);
+ await assert.rejects(h.recordVerifiedAnswer(input),{status:409});assert.equal(h.calls.length,2);assert.equal(h.rows.size,1);
+});
