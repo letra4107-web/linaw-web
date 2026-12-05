@@ -2,6 +2,7 @@ import { tagalogError } from '../lib/validationMessages';
 import { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { getSyllableParts } from '../lib/practiceSyllables';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce } from '../lib/speech';
 import { readingFeedbackMessage } from '../lib/feedbackMessages';
 import { TTSButton } from './a11y/TTSButton';
@@ -117,7 +118,7 @@ export function PdfDrillPractice({ assignmentId }: PdfDrillPracticeProps) {
     );
   }
 
-  const syllables = current.syllable_pattern.split('-').filter(Boolean);
+  const syllables = getSyllableParts(current.word, current.syllable_pattern);
 
   return (
     <div className="flex flex-col gap-4">
@@ -144,7 +145,7 @@ export function PdfDrillPractice({ assignmentId }: PdfDrillPracticeProps) {
         {current.image_url && (
           <img src={current.image_url} alt="" className="h-24 w-24 rounded-xl object-contain" />
         )}
-        <SyllableKaraokeText syllables={syllables} activeIndex={null} colorVar="--color-brand-lavender" />
+        <SyllableKaraokeText text={current.word} syllables={syllables} activeIndex={null} colorVar="--color-brand-lavender" />
         <TTSButton text={current.word} />
         <SlowTTSButton text={current.word} />
       </ReadingTarget>

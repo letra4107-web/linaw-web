@@ -2,6 +2,7 @@ import { tagalogError } from '../lib/validationMessages';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { syllabifyText } from '../lib/practiceSyllables';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce } from '../lib/speech';
 import { IconLabel } from './a11y/IconLabel';
 import { AppIcon } from './a11y/AppIcon';
@@ -135,7 +136,7 @@ export function NonsenseWordCheck({ moduleId }: NonsenseWordCheckProps) {
               }`}
             >
               {currentItemId === item.id && <span className="text-xs font-bold text-[var(--color-brand-teal)]">Susunod na salita</span>}
-              <p className="text-2xl font-bold tracking-wide">{item.word}</p>
+              <p className="text-2xl font-bold tracking-wide" aria-label={item.word}>{syllabifyText(item.word)}</p>
               <button
                 type="button"
                 onClick={() => attempt(item)}
