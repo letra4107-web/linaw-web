@@ -1,7 +1,7 @@
 import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, CheckCheck, ChevronRight, EllipsisVertical, FileText, Heart, Paperclip, Plus, Search, Send, Smile, X } from 'lucide-react';
+import { ArrowLeft, Bell, CheckCheck, ChevronRight, EllipsisVertical, FileText, Heart, Paperclip, Plus, Search, Send, Smile, X } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/auth/AuthContext';
 import noActivitiesArt from '../../assets/illustrations/owl-world/clock-calendar.png';
@@ -12,6 +12,8 @@ import { MessageReactions } from '../../components/messages/MessageReactions';
 import { useMessageReactions } from '../../lib/messages/useMessageReactions';
 import { MESSAGE_REFRESH_MS, useMessageUpdates } from '../../lib/messages/useMessageUpdates';
 import { useChatScroll } from '../../lib/messages/useChatScroll';
+import { useMessageTyping } from '../../lib/messages/useMessageTyping';
+import { TypingIndicator } from '../../components/messages/TypingIndicator';
 import { loadTeacherMessages } from '../../lib/messages/teacherAttachments';
 import type { StoredTeacherMessage } from '../../lib/messages/teacherAttachments';
 import { isAnnouncement, parentConversations } from '../../lib/messages/parentConversations';
@@ -64,6 +66,7 @@ export default function ParentMessages() {
   const [attachments, setAttachments] = useState<Record<string, File | null>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileChat, setMobileChat] = useState(false);
   const [chatSearchOpen, setChatSearchOpen] = useState(false);
   const [chatSearch, setChatSearch] = useState('');
   const emojiRef = useRef<HTMLDetailsElement>(null);
@@ -106,6 +109,7 @@ export default function ParentMessages() {
     if (selectedConversation) setChildChoices(values => values[selectedConversation.teacherId] ? values : { ...values, [selectedConversation.teacherId]: selectedConversation.latest.child_id });
   }, [selectedConversation]);
   const selectedTeacherId = selectedConversation?.teacherId;
+  const typing = useMessageTyping(selectedTeacherId);
   const selectedChildId = selectedTeacherId ? childChoices[selectedTeacherId] ?? selectedConversation.latest.child_id : undefined;
   const selected = selectedConversation?.messages.find(message => message.child_id === selectedChildId) ?? selectedConversation?.latest;
   const conversationMessages = useMemo(() => selectedConversation?.messages ?? [], [selectedConversation]);
@@ -127,7 +131,7 @@ export default function ParentMessages() {
   const replies = replyResult?.rows;
   const attachmentsAvailable = replyResult?.attachmentsAvailable === true;
   const reactions = useMessageReactions(selected ? [...conversationMessages.map((message) => ({ kind: 'teacher' as const, id: message.id })), ...(replies ?? []).map((reply) => ({ kind: 'reply' as const, id: reply.id }))] : []);
-  const sendReply = useMutation({meta:{saveFeedback:"Naipadala ang mensahe."},
+  const sendReply = useMutation({meta:{silentFeedback:true},
     mutationFn: async ({ thread, text, attachment: file, parentId }: ReplySubmission) => {
       let attachmentPath: string | null = null;
       try {
@@ -142,7 +146,7 @@ export default function ParentMessages() {
         if (insertError) throw insertError;
       } catch (replyError) { if (attachmentPath) await supabase.storage.from('parent-message-files').remove([attachmentPath]); throw replyError; }
     },
-    onSuccess: (_data, submission) => { setDrafts((values) => ({ ...values, [submission.thread.teacher_id]: '' })); setAttachments((values) => ({ ...values, [submission.thread.teacher_id]: null })); if (selectedTeacherId === submission.thread.teacher_id) { if (attachmentRef.current) attachmentRef.current.value = ''; setNotice('Naipadala ang reply mo sa guro.'); } void queryClient.invalidateQueries({ queryKey: ['parent-message-replies'] }); },
+    onSuccess: (_data, submission) => { typing.stopTyping(); setDrafts((values) => ({ ...values, [submission.thread.teacher_id]: '' })); setAttachments((values) => ({ ...values, [submission.thread.teacher_id]: null })); if (selectedTeacherId === submission.thread.teacher_id) { if (attachmentRef.current) attachmentRef.current.value = ''; setNotice(null); } void queryClient.invalidateQueries({ queryKey: ['parent-message-replies'] }); },
     onError: (replyError: Error) => setNotice(tagalogError(replyError)),
     onSettled: () => { submittingRef.current = false; },
   });
@@ -165,18 +169,18 @@ export default function ParentMessages() {
     const end = field?.selectionEnd ?? start;
     const next = draft.slice(0, start) + emoji + draft.slice(end);
     if (next.length > 500) return;
-    setDraft(next);
+    setDraft(next); typing.onTyping();
     setNotice(null);
     if (emojiRef.current) emojiRef.current.open = false;
     field?.focus();
     requestAnimationFrame(() => field?.setSelectionRange(start + emoji.length, start + emoji.length));
   };
-  const selectMessage = (conversation: (typeof conversations)[number]) => { setSelectedId(conversation.teacherId); setMenuOpen(false); if (conversation.unreadIds.length) markRead.mutate(conversation.unreadIds); };
+  const selectMessage = (conversation: (typeof conversations)[number]) => { setSelectedId(conversation.teacherId); setMobileChat(true); setMenuOpen(false); if (conversation.unreadIds.length) markRead.mutate(conversation.unreadIds); };
   const handleReply = () => { if (submittingRef.current || sendReply.isPending) return; if (!selected || !user) { setNotice('Pumili muna ng mensahe mula sa guro.'); return; } if (!draft.trim()) { setNotice('Sumulat muna ng mensahe para sa guro.'); composeRef.current?.focus(); return; } submittingRef.current = true; sendReply.mutate({ thread: selected, text: draft.trim(), attachment, parentId: user.id }); };
   const chooseAttachment = (file?: File) => { if (!file) return; if (file.size > 5 * 1024 * 1024) { setNotice('Hanggang 5 MB lang ang maaaring i-attach.'); return; } setAttachment(file); setNotice(null); };
 
   return (
-    <div className="parent-messages-reference">
+    <div className={`parent-messages-reference${mobileChat ? ' messages-mobile-chat' : ''}`}>
       <header className="messages-hero">
         <img className="messages-banner-illustration" src={messagesFamilyArt} alt="" aria-hidden="true" fetchPriority="high" decoding="async" />
         <div className="messages-hero-copy">
@@ -192,7 +196,7 @@ export default function ParentMessages() {
         <section className="messages-inbox" aria-label="Inbox ng mga mensahe">
           <div className="messages-inbox-heading">
             <h2>Mga Mensahe</h2>
-            <button type="button" disabled={!selected || sendReply.isPending} title={!selected ? 'Kailangan muna ng mensahe mula sa guro bago sumagot.' : undefined} onClick={() => { setNotice(null); composeRef.current?.focus(); }}><Plus size={17} /> Sumagot sa Guro</button>
+            <button type="button" disabled={!selected || sendReply.isPending} title={!selected ? 'Kailangan muna ng mensahe mula sa guro bago sumagot.' : undefined} onClick={() => { setNotice(null); setMobileChat(true); requestAnimationFrame(() => composeRef.current?.focus()); }}><Plus size={17} /> Sumagot sa Guro</button>
           </div>
           <label className="messages-search">
             <Search size={19} aria-hidden="true" />
@@ -237,6 +241,7 @@ export default function ParentMessages() {
           {selected ? (
             <>
               <div className="messages-conversation-heading">
+                <button type="button" className="messages-mobile-back" aria-label="Bumalik sa mga pag-uusap" onClick={() => { typing.stopTyping(); setMobileChat(false); }}><ArrowLeft size={22} aria-hidden="true" /></button>
                 <MessageAvatar className="messages-avatar large" url={photos.avatars[selected.teacher_id]} name={selectedTeacher} />
                 <div className="messages-contact-copy"><h2>{selectedTeacher}</h2><p>{selectedConversation?.children.map(child => child.name).join(', ')}</p></div>
                 <div className="messages-contact-actions">
@@ -263,12 +268,13 @@ export default function ParentMessages() {
                 {reactions.failed && <div className="messages-error" role="alert">Hindi ma-save o ma-load ang reactions. <button type="button" onClick={reactions.retry}>Subukan muli ang reactions</button></div>}
                 {chatNeedle && !visibleConversation.length && <p className="messages-chat-no-results" role="status">Walang tugmang mensahe sa pag-uusap na ito.</p>}
               </div>
+              <TypingIndicator name={selectedTeacher} active={typing.isTyping} />
               <form className="messages-composer" onSubmit={(event) => { event.preventDefault(); handleReply(); }}>
                 {(selectedConversation?.children.length ?? 0) > 1 && <label className="messages-child-choice">Tungkol kay<select aria-label="Anak na tinutukoy sa reply" disabled={sendReply.isPending} value={selectedChildId} onChange={event => setChildChoices(values => ({ ...values, [selectedTeacherId!]: event.target.value }))}>{selectedConversation!.children.map(child => <option key={child.id} value={child.id}>{child.name}</option>)}</select></label>}
                 <input ref={attachmentRef} disabled={sendReply.isPending || !attachmentsAvailable} className="messages-file-input" type="file" accept=".pdf,.doc,.docx,image/*" onChange={(event) => chooseAttachment(event.target.files?.[0])} />
                 <div className="messages-compose-row">
                   <button type="button" disabled={sendReply.isPending || !attachmentsAvailable} className="messages-attach" aria-label="Mag-attach ng file (PDF, image, o document; hanggang 5 MB)" title={attachmentsAvailable ? 'Mag-attach ng file' : 'Hindi pa available ang attachments; maaari kang magpadala ng text'} onClick={() => attachmentRef.current?.click()}><Paperclip size={25} /></button>
-                  <div className="messages-compose-field"><textarea ref={composeRef} disabled={sendReply.isPending} rows={1} value={draft} onChange={(event) => { setDraft(event.target.value); setNotice(null); }} maxLength={500} placeholder="Sumulat ng mensahe..." aria-label="Isulat ang reply para sa guro" aria-describedby="messages-character-count" /><span id="messages-character-count" className="messages-character-count">{draft.length}/500</span></div>
+                  <div className="messages-compose-field"><textarea ref={composeRef} onBlur={typing.stopTyping} disabled={sendReply.isPending} rows={1} value={draft} onChange={(event) => { setDraft(event.target.value); if (event.target.value.trim()) typing.onTyping(); else typing.stopTyping(); setNotice(null); }} maxLength={500} placeholder="Sumulat ng mensahe..." aria-label="Isulat ang reply para sa guro" aria-describedby="messages-character-count" /><span id="messages-character-count" className="messages-character-count">{draft.length}/500</span></div>
                   <details className="messages-emoji" ref={emojiRef}><summary aria-label="Magdagdag ng emoji"><Smile size={23} aria-hidden="true" /></summary><div aria-label="Mga emoji">{['😊', '❤️', '👍', '🙏', '📚', '✨'].map((emoji) => <button type="button" key={emoji} disabled={sendReply.isPending} aria-label={`Idagdag ${emoji}`} onClick={() => addEmoji(emoji)}>{emoji}</button>)}</div></details>
                   <button type="submit" disabled={sendReply.isPending || !draft.trim()} className="messages-send"><Send size={20} /> {sendReply.isPending ? 'Ipinapadala...' : 'Ipadala'}</button>
                 </div>

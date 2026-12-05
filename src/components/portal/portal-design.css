@@ -1,0 +1,107 @@
+/* A shared illustrated paper-and-garden treatment for adult workspaces. */
+:root:not([data-theme="dark"]):not([data-theme="high-contrast"]) :is(.role-parent,.role-teacher) {
+  --portal-paper:#fffaf0; --portal-ink:#24334f; --portal-grid:#577ca610;
+  background-color:#eef5fa;
+}
+:root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .role-parent .parent-shell-body {
+  background:radial-gradient(ellipse at 95% 8%,#ffdfa06b,transparent 35%),radial-gradient(ellipse at 5% 70%,#a5e5da55,transparent 45%),radial-gradient(var(--portal-grid) 1px,transparent 1px) 0 0/22px 22px,#edf8f4;
+}
+:root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .role-teacher .teacher-workspace.teacher-workspace {
+  background:radial-gradient(ellipse at 95% 5%,#c9b7ff66,transparent 40%),radial-gradient(ellipse at 5% 75%,#b3e7f855,transparent 45%),radial-gradient(var(--portal-grid) 1px,transparent 1px) 0 0/22px 22px,#f2effa;
+}
+:is(.role-parent .parent-content,.role-teacher .teacher-workspace) > div { position:relative; }
+.role-parent .parent-content :is(.parent-ref-hero,.messages-hero,.kid-hero,.notice-hero,.ap-hero,.account-hero,.progress-ref-hero,.parent-progress-hero,.calendar-reference-hero,.materials-hero),
+.role-teacher .teacher-workspace :is(.th-hero,.ts-hero,.tl-hero,.tr-hero,.tm-hero,.tn-hero,.tp-hero,.tsg-hero,.teacher-calendar-hero) {
+  border-radius:28px; border:1px solid #b8d9d4; box-shadow:0 8px 24px #23445b0b,0 3px 0 #ffffffaa inset;
+}
+.role-teacher .teacher-workspace :is(.th-hero,.ts-hero,.tl-hero,.tr-hero,.tm-hero,.tn-hero,.tp-hero,.tsg-hero,.teacher-calendar-hero) { border-color:#d1c4eb; }
+:root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .role-parent .parent-content :is(.ref-hero-copy,.messages-hero-copy,.kid-hero-copy,.notice-hero-copy,.ap-hero-copy,.account-hero-copy,.progress-ref-hero-copy,.parent-progress-hero-copy,.calendar-reference-hero-copy),
+:root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .role-parent .parent-content :is(.materials-hero,.progress-ref-hero,.parent-progress-hero,.calendar-reference-hero) > div:first-of-type,
+:root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .role-teacher .teacher-workspace :is(.th-welcome,.ts-hero-copy,.tl-hero-copy,.tr-hero-copy,.tm-hero-copy,.tn-hero-copy,.tp-hero-copy,.tsg-hero-copy,.teacher-calendar-hero-copy) {
+  margin:22px; padding:22px 25px; border:1px solid #ffffffdb; border-radius:22px 22px 22px 6px;
+  background:linear-gradient(120deg,#fffdf6f5,#f9fffcdf); box-shadow:0 6px 18px #163e6110; backdrop-filter:blur(5px);
+}
+.role-parent .parent-content .ref-hero-copy { width:47%; }
+.role-parent .parent-content .ref-hero-copy > p { margin-left:0; font-size:1.1rem; color:#22645e; }
+.role-parent .parent-content .ref-hero-leaf { display:none; }
+.role-parent .parent-content .ref-hero-copy h1 { font-size:clamp(1.8rem,3.2vw,2.6rem); color:#075e58; }
+.role-parent .parent-content .ref-hero-sun { width:36px; height:36px; }
+.role-parent .parent-content :is(.ref-hero-note,.messages-hero-note) { border:1px solid #e9cd83; box-shadow:0 5px 0 #c2a05220; transform:rotate(3deg); }
+:root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .role-parent .parent-content :is(.parent-ref-card,.parent-ref-child,.kid-card,.messages-inbox) { background:linear-gradient(135deg,#fffcf5,#f5fcfa); }
+:root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .role-teacher .teacher-workspace :is(.th-panel,.tm-inbox,.ts-panel,.tl-panel,.tr-card) { background:linear-gradient(135deg,#fffcf7,#f7f3ff); }
+.role-parent.role-parent .parent-sidebar.parent-sidebar { min-height:0; background:radial-gradient(circle at 12% 20%,#72d3b432 0 70px,transparent 71px),linear-gradient(165deg,#125952,#08776f 55%,#124d54) !important; }
+.role-parent.role-parent .parent-sidebar.parent-sidebar > .parent-sidebar-illustration { bottom:190px; height:26%; opacity:.95; animation:portal-drift 6s ease-in-out infinite; }
+.role-parent .parent-sidebar .parent-sidebar-brand { border-bottom:1px solid #ffffff26; }
+.role-parent .parent-sidebar .parent-sidebar-brand strong { font-size:20px; }
+.role-parent .parent-sidebar .parent-sidebar-nav { position:relative; flex:0 0 auto; }
+.role-parent .parent-sidebar .parent-nav-item { min-height:54px; border:1px solid transparent; border-radius:16px; }
+.role-parent .parent-sidebar .parent-nav-icon { width:38px; height:38px; border:1px solid #ffffff35; border-radius:12px; }
+.role-parent .parent-sidebar .parent-nav-item[aria-current="page"] { border-color:#ffdf9b; box-shadow:0 4px 12px #073b4133; }
+.role-parent .parent-sidebar .parent-nav-item:not([aria-current="page"]):hover { color:#fff !important; background:#ffffff20 !important; }
+.role-teacher .teacher-sidebar-art.dashboard-sidebar { background:radial-gradient(circle at 90% 30%,#b7a4fc38 0 90px,transparent 91px),linear-gradient(165deg,#393165,#5a428a 58%,#332d64) !important; }
+.role-teacher .teacher-sidebar-art .teacher-sidebar-nav > a { border:1px solid transparent; border-radius:16px; }
+.role-teacher .teacher-sidebar-art .teacher-sidebar-nav > a:not([aria-current="page"]) { color:#fff; }
+.role-teacher .teacher-sidebar-art .teacher-sidebar-nav > a:not([aria-current="page"]):hover { color:#fff; background:#ffffff20; }
+.role-teacher .teacher-sidebar-art .teacher-sidebar-nav > a[aria-current="page"] { color:#503579; border-color:#e1c77b; background:#fff8e7; box-shadow:0 4px 12px #241b4a44; }
+.role-teacher .teacher-sidebar-art .teacher-sidebar-nav > a[aria-current="page"] > span:first-child { background:#e9dcff; }
+.role-teacher .teacher-sidebar-art > .teacher-sidebar-account { background:#352b63d9; }
+.portal-sidebar-note { position:relative; z-index:1; display:flex; align-items:center; gap:10px; margin:12px; padding:14px 12px; border:1px solid #ffffff42; border-radius:18px 18px 18px 5px; background:#fff9ea; color:#234a4b; box-shadow:0 6px 18px #073b4120; }
+.portal-sidebar-note b { display:block; font-size:12px; line-height:1.5; }
+.portal-sidebar-note p { margin:5px 0 0; font-size:11px; line-height:1.5; }
+.portal-note-art { position:relative; display:block; flex:0 0 42px; height:53px; color:#31877e; }
+.portal-note-art > svg:nth-child(2) { position:absolute; width:35px; height:35px; left:2px; top:12px; stroke-width:1.8; animation:portal-drift 5s ease-in-out infinite; }
+.portal-note-art > svg:first-child { position:absolute; width:17px; height:17px; top:0; right:0; color:#b47709; }
+.portal-note-art > svg:last-child { position:absolute; width:13px; height:13px; bottom:0; right:0; color:#c4476b; fill:#ffc6d4; }
+.role-parent .parent-sidebar > .portal-sidebar-note { margin-top:auto; }
+.role-parent .parent-sidebar:has(.portal-sidebar-note) .parent-sidebar-profile { margin-top:0; }
+.role-parent .parent-sidebar.is-collapsed > .portal-sidebar-note { display:none; }
+.role-teacher .teacher-sidebar-scroll > .portal-sidebar-note { margin-top:auto; }
+.portal-sidebar-character { position:absolute; left:50%; bottom:calc(100% + 12px); width:130px; height:165px; max-width:none; object-fit:contain; translate:-50% 0; pointer-events:none; animation:portal-drift 6s ease-in-out infinite; }
+.role-teacher .teacher-sidebar-scroll:has(.portal-sidebar-character) { gap:185px; }
+.role-teacher .portal-mobile-nav .portal-sidebar-character { display:none; }
+.role-teacher .teacher-sidebar-scroll > .th-sidebar-scene { display:none; }
+.role-teacher .portal-sidebar-note { color:#4d3966; background:#fff8e9; }
+.role-teacher .portal-note-art { color:#7550a7; }
+.role-parent.role-parent .parent-mobile-header,.role-teacher header.portal-mobile-header { border-bottom:2px solid #d7be81; background:linear-gradient(110deg,#fff9e9,#e6f7f1); }
+.role-teacher header.portal-mobile-header { background:linear-gradient(110deg,#fff8e8,#eae3fb); }
+.role-parent .parent-mobile-nav .portal-sidebar-note,.role-teacher .portal-mobile-nav .portal-sidebar-note { margin:12px 0 0; }
+.role-parent .parent-mobile-header > div:first-child { min-width:0; }
+.role-parent .parent-mobile-header > div:last-child { flex-shrink:0; }
+.messages-mobile-back { display:none; }
+@keyframes portal-drift { 50% { transform:translateY(-5px) rotate(2deg); } }
+@media(min-width:1024px) and (max-height:790px) { .role-parent.role-parent .parent-sidebar.parent-sidebar > .parent-sidebar-illustration { display:none; } .portal-sidebar-note { padding:10px; } .portal-sidebar-character { display:none; } .role-teacher .teacher-sidebar-scroll:has(.portal-sidebar-character) { gap:12px; } }
+@media(max-width:767px) {
+  .role-parent .parent-messages-reference:not(.messages-mobile-chat) .messages-conversation { display:none; }
+  .role-parent .parent-messages-reference.messages-mobile-chat :is(.messages-hero,.messages-inbox) { display:none; }
+  .role-parent .parent-messages-reference.messages-mobile-chat .messages-conversation { height:calc(100dvh - 100px); min-height:360px; }
+  .role-parent .parent-messages-reference .messages-mobile-back { display:grid; place-items:center; flex:0 0 40px; width:40px; height:44px; border:1px solid var(--messages-border); border-radius:12px; color:var(--messages-ink); background:var(--messages-surface); }
+  .role-parent .parent-messages-reference .messages-conversation-heading { flex-wrap:nowrap; }
+  .role-parent .parent-messages-reference .messages-contact-copy { min-width:0; flex:1; }
+  .role-parent .parent-messages-reference .messages-conversation-heading .messages-avatar { width:36px; height:36px; flex-shrink:0; }
+  .role-parent .parent-messages-reference .messages-contact-actions { gap:4px; }
+  .role-parent .parent-content :is(.ref-hero-copy,.messages-hero-copy,.kid-hero-copy,.notice-hero-copy,.ap-hero-copy,.account-hero-copy,.progress-ref-hero-copy,.parent-progress-hero-copy,.calendar-reference-hero-copy),
+  .role-parent .parent-content :is(.materials-hero,.progress-ref-hero,.parent-progress-hero,.calendar-reference-hero) > div:first-of-type,
+  .role-teacher .teacher-workspace :is(.th-welcome,.ts-hero-copy,.tl-hero-copy,.tr-hero-copy,.tm-hero-copy,.tn-hero-copy,.tp-hero-copy,.tsg-hero-copy,.teacher-calendar-hero-copy) { width:auto; max-width:calc(100% - 24px); margin:12px; padding:22px 18px; backdrop-filter:none; }
+  .role-parent .parent-content .ref-hero-copy { width:calc(100% - 24px); }
+  .role-parent .parent-content .ref-hero-copy h1 { font-size:1.8rem; }
+  .role-parent .parent-content .ref-hero-copy > span { font-size:14px; }
+  .role-teacher .teacher-workspace .th-welcome { padding-top:76px; }
+  .role-parent .parent-content :is(.parent-ref-hero,.messages-hero,.kid-hero,.notice-hero,.ap-hero,.account-hero,.progress-ref-hero,.calendar-reference-hero),
+  .role-teacher .teacher-workspace :is(.th-hero,.ts-hero,.tl-hero,.tr-hero,.tm-hero,.tn-hero,.tp-hero,.tsg-hero,.teacher-calendar-hero) { border-radius:22px; }
+}
+@media(max-width:700px) {
+  .role-teacher .teacher-messages-design.tm-mobile-chat > .tm-hero { display:none; }
+  .role-teacher .teacher-messages-design.tm-mobile-chat .tm-chat { height:calc(100dvh - 100px); min-height:360px; }
+  .role-teacher .teacher-messages-design.tm-mobile-chat .tm-thread { min-height:0; max-height:none; }
+  .role-teacher .teacher-workspace .tm-hero-copy h1 { white-space:normal; font-size:clamp(1.5rem,6vw,1.85rem); }
+  .role-teacher .portal-mobile-header > div:first-child { min-width:0; }
+  .role-teacher .portal-mobile-header > div:first-child > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .role-teacher .portal-mobile-header > div:last-child { flex-shrink:0; }
+}
+:root[data-theme="dark"] .portal-sidebar-note { background:#253b4c; border-color:#668298; color:#eff8ff; }
+:root[data-theme="dark"] .portal-note-art { color:#a9cfee; }
+:root[data-theme="high-contrast"] .portal-sidebar-note { background:#fff; border:2px solid #000; color:#000; }
+:root[data-theme="high-contrast"] :is(.role-parent .parent-sidebar.parent-sidebar,.role-teacher .teacher-sidebar-art.dashboard-sidebar) { background:#151515 !important; }
+:root[data-theme="dark"] :is(.role-parent.role-parent .parent-mobile-header,.role-teacher header.portal-mobile-header) { background:#172536; color:#f0f7ff; }
+:root[data-theme="high-contrast"] :is(.role-parent.role-parent .parent-mobile-header,.role-teacher header.portal-mobile-header) { background:#fff; border-color:#000; color:#000; }
+@media(prefers-reduced-motion:reduce) { .portal-note-art > svg:nth-child(2),.role-parent.role-parent .parent-sidebar.parent-sidebar > .parent-sidebar-illustration,.portal-sidebar-character { animation:none; } }

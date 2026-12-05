@@ -9,6 +9,8 @@ import { MessageReactions } from '../../components/messages/MessageReactions';
 import { useMessageReactions } from '../../lib/messages/useMessageReactions';
 import { MESSAGE_REFRESH_MS, useMessageUpdates } from '../../lib/messages/useMessageUpdates';
 import { useChatScroll } from '../../lib/messages/useChatScroll';
+import { useMessageTyping } from '../../lib/messages/useMessageTyping';
+import { TypingIndicator } from '../../components/messages/TypingIndicator';
 import { loadTeacherParentReplies, teacherConversation } from '../../lib/messages/teacherMessages';
 import type { TeacherMessage } from '../../lib/messages/teacherMessages';
 import { loadTeacherMessages, MESSAGE_FILE_ACCEPT, validateMessageAttachment } from '../../lib/messages/teacherAttachments';
@@ -95,6 +97,7 @@ export default function TeacherMessages() {
   const counts = { all:contacts.length, messages:contacts.filter(parent => parent.latest).length, unread:contacts.filter(parent => parent.unread).length, files:contacts.filter(parent => parent.hasFiles).length };
   const filtered = contacts.filter(parent => (filter === 'all' || filter === 'messages' && parent.latest || filter === 'unread' && parent.unread || filter === 'files' && parent.hasFiles) && `${parent.label} ${parent.children.map(child => child.name).join(' ')} ${parent.latest?.message ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a,b) => sort === 'name' ? a.label.localeCompare(b.label) : (b.latest?.created_at ?? '').localeCompare(a.latest?.created_at ?? '') || a.label.localeCompare(b.label));
+  const typing = useMessageTyping(selectedParent ? selectedId : undefined);
   const draft = drafts[selectedId] ?? '', childId = childChoices[selectedId] || selectedParent?.children[0]?.id || '';
   const attachment = attachments[selectedId] ?? null;
   useEffect(() => { if (attachmentInput.current) attachmentInput.current.value = ''; }, [selectedId]);
@@ -102,7 +105,7 @@ export default function TeacherMessages() {
     const { error } = await supabase.from('parent_teacher_replies').update({ read:true }).eq('teacher_id', user!.id).eq('parent_id',parentId).eq('read',false);
     if (error) throw error;
   }, onSuccess: () => queryClient.invalidateQueries({ queryKey:['teacher-parent-message-replies'] }) });
-  const send = useMutation({meta:{saveFeedback:"Naipadala ang mensahe."}, mutationFn: async ({ parentId,childId,text,file }: { parentId:string; childId:string; text:string; raw:string; file:File|null }) => {
+  const send = useMutation({meta:{silentFeedback:true}, mutationFn: async ({ parentId,childId,text,file }: { parentId:string; childId:string; text:string; raw:string; file:File|null }) => {
     if (!parents.some(parent => parent.parentId === parentId && parent.children.some(child => child.id === childId))) throw new Error('Pumili muna ng magulang at mag-aaral.');
     if (!text && !file) throw new Error('Sumulat muna ng mensahe o pumili ng file.');
     let attachmentPath: string | null = null;
@@ -121,6 +124,7 @@ export default function TeacherMessages() {
       throw error;
     }
   }, onSuccess: (_result,submission) => {
+    typing.stopTyping();
     setDrafts(values => values[submission.parentId] === submission.raw ? { ...values,[submission.parentId]:'' } : values);
     setAttachments(values => values[submission.parentId] === submission.file ? { ...values,[submission.parentId]:null } : values);
     if (selectedId === submission.parentId && attachmentInput.current) attachmentInput.current.value = '';
@@ -140,7 +144,7 @@ export default function TeacherMessages() {
   }
   function addEmoji(emoji:string) {
     const field = composer.current, start = field?.selectionStart ?? draft.length, end = field?.selectionEnd ?? start, next = draft.slice(0,start)+emoji+draft.slice(end);
-    if (next.length > 500) return; setDrafts(values => ({ ...values,[selectedId]:next })); if (emojiMenu.current) emojiMenu.current.open = false;
+    if (next.length > 500) return; setDrafts(values => ({ ...values,[selectedId]:next })); typing.onTyping(); if (emojiMenu.current) emojiMenu.current.open = false;
     field?.focus(); requestAnimationFrame(() => field?.setSelectionRange(start+emoji.length,start+emoji.length));
   }
   const filters: { id:Filter; label:string }[] = [{ id:'all',label:'Lahat' },{ id:'messages',label:'May Mensahe' },{ id:'unread',label:'Di pa Nabasa' },{ id:'files',label:'May File' }];
@@ -172,10 +176,11 @@ export default function TeacherMessages() {
               </div>
             </div>)}
           </div>
+          <TypingIndicator name={selectedParent.label} active={typing.isTyping} />
           <form className="tm-composer" onSubmit={event => { event.preventDefault(); submit(); }}>
             {selectedParent.children.length > 1 && <label className="tm-child-choice">Tungkol kay<select value={childId} onChange={event => setChildChoices(values => ({ ...values,[selectedId]:event.target.value }))}>{selectedParent.children.map(child => <option key={child.id} value={child.id}>{child.name}</option>)}</select></label>}
             <input ref={attachmentInput} className="tm-file-input" type="file" accept={MESSAGE_FILE_ACCEPT} disabled={send.isPending || !attachmentsAvailable} aria-label="Pumili ng file para sa magulang" onChange={event => void chooseAttachment(event.target.files?.[0])} />
-            <div className="tm-compose-row"><button type="button" className="tm-attach" disabled={send.isPending || !attachmentsAvailable} onClick={() => attachmentInput.current?.click()} aria-label="Mag-attach ng file para sa magulang" title={attachmentsAvailable ? 'PDF, PNG/JPG/WebP, Word o TXT; hanggang 5 MB' : 'Hindi pa available ang teacher files; maaari kang magpadala ng text o link.'}><Paperclip aria-hidden /></button><label className="tm-compose-field"><span className="sr-only">Isulat ang iyong mensahe</span><textarea ref={composer} aria-label="Isulat ang iyong mensahe" rows={1} maxLength={500} value={draft} onChange={event => setDrafts(values => ({ ...values,[selectedId]:event.target.value }))} placeholder="Isulat ang iyong mensahe…" onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); submit(); } }} /><details ref={emojiMenu} className="tm-emoji"><summary aria-label="Magdagdag ng emoji"><Smile aria-hidden /></summary><div>{['😊','❤️','👍','🎉','🙏','✨'].map(emoji => <button type="button" key={emoji} onClick={() => addEmoji(emoji)} aria-label={`Idagdag ang ${emoji}`}>{emoji}</button>)}</div></details></label><button type="submit" className="tm-send" disabled={send.isPending || (!draft.trim() && !attachment) || !childId} aria-label="Ipadala ang mensahe"><Send aria-hidden /></button></div>
+            <div className="tm-compose-row"><button type="button" className="tm-attach" disabled={send.isPending || !attachmentsAvailable} onClick={() => attachmentInput.current?.click()} aria-label="Mag-attach ng file para sa magulang" title={attachmentsAvailable ? 'PDF, PNG/JPG/WebP, Word o TXT; hanggang 5 MB' : 'Hindi pa available ang teacher files; maaari kang magpadala ng text o link.'}><Paperclip aria-hidden /></button><label className="tm-compose-field"><span className="sr-only">Isulat ang iyong mensahe</span><textarea ref={composer} aria-label="Isulat ang iyong mensahe" rows={1} maxLength={500} value={draft} onBlur={typing.stopTyping} onChange={event => { setDrafts(values => ({ ...values,[selectedId]:event.target.value })); if (event.target.value.trim()) typing.onTyping(); else typing.stopTyping(); }} placeholder="Isulat ang iyong mensahe…" onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); submit(); } }} /><details ref={emojiMenu} className="tm-emoji"><summary aria-label="Magdagdag ng emoji"><Smile aria-hidden /></summary><div>{['😊','❤️','👍','🎉','🙏','✨'].map(emoji => <button type="button" key={emoji} onClick={() => addEmoji(emoji)} aria-label={`Idagdag ang ${emoji}`}>{emoji}</button>)}</div></details></label><button type="submit" className="tm-send" disabled={send.isPending || (!draft.trim() && !attachment) || !childId} aria-label="Ipadala ang mensahe"><Send aria-hidden /></button></div>
             {attachment && <div className="tm-attachment-chip"><FileText aria-hidden /><span>{attachment.name}</span><button type="button" aria-label="Alisin ang teacher attachment" disabled={send.isPending} onClick={() => { setAttachments(values => ({ ...values,[selectedId]:null })); if (attachmentInput.current) attachmentInput.current.value = ''; }}><X aria-hidden /></button></div>}
             <div className="tm-compose-foot"><small>{send.isPending ? 'Ipinapadala…' : 'Enter para ipadala · Shift+Enter para sa bagong linya'}</small><small>{draft.length}/500</small></div>
             {sendError?.parentId === selectedId && <p className="tm-notice" role="alert">{sendError.text}</p>}

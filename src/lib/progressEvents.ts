@@ -19,7 +19,17 @@ export async function recordVerifiedAnswer(input:Input){
  const promise=(async()=>{
   const saved=sessionStorage.getItem(key) || localStorage.getItem(key);
   let pending:Pending|null=saved?JSON.parse(saved):null;
-  if(pending&&pending.body.transcript!==input.transcript)throw Object.assign(new Error('I-save muna ang nakabinbing sagot gamit ang subukan muli.'),{pendingTranscript:pending.body.transcript});
+  if(pending&&pending.body.transcript!==input.transcript){
+   if(input.source!=='assessment')throw Object.assign(new Error('I-save muna ang nakabinbing sagot gamit ang subukan muli.'),{pendingTranscript:pending.body.transcript});
+   const progress=await api<AssessmentProgress>(`/student/learn/assessment/${input.assessmentAttemptId}/progress`,{auth:true});
+   if(progress.attempt_id!==input.assessmentAttemptId || !Array.isArray(progress.answers))throw new Error('Hindi makumpirma ang pagsusulit. Subukan muli.');
+   const recorded=progress.answers.find(answer=>answer.event_id===pending!.eventId && answer.assessment_item_id===input.assessmentItemId && answer.content_id===input.contentId);
+   if(recorded && (!recorded.content_attempt_id || typeof recorded.transcript!=='string'))throw new Error('Hindi makumpirma ang pagsusulit. Subukan muli.');
+   // A queued draft from an older page may change until the server confirms it.
+   // Confirmed receipts stay immutable; a concurrent save is reconciled below.
+   pending={eventId:pending.eventId,body:recorded?{transcript:recorded.transcript,durationSeconds:recorded.durationSeconds??null}:{transcript:input.transcript,durationSeconds:null}};
+   localStorage.setItem(key,JSON.stringify(pending));sessionStorage.setItem(key,JSON.stringify(pending));
+  }
   if(!pending){
    const ticket=await api<{eventId:string;expiresAt:string}>('/student/progress/events/start',{auth:true,method:'POST',body:{contentId:input.contentId,source:input.source,...(input.source==='practice'?{newAttempt:true}:{}),...(input.source==='assessment'?{assessmentAttemptId:input.assessmentAttemptId,assessmentItemId:input.assessmentItemId}:{})}});
    if(!ticket.eventId||!Number.isFinite(Date.parse(ticket.expiresAt)))throw new Error('Hindi makumpirma ang pagsubok. Subukan muli.');

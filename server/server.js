@@ -88,6 +88,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/learning-history', require('./routes/learningHistory'));
 app.use('/api/teacher', teacherRoutes);
 app.use('/api/parent', parentRoutes);
+app.use('/api/messages', require('./routes/messageTyping'));
 app.use('/api/student', studentRoutes);
 app.get('/api/reading-assistant-settings', require('./middleware/auth').requireAuth, require('./middleware/auth').requireRole('admin','teacher','parent','student'), async(_req,res)=>{try{const {data,error}=await require('./config/supabase').supabaseAdmin.from('system_settings').select('settings').eq('key','global').maybeSingle();if(error)throw error;const value=data?.settings || {};return res.json({settings:{defaultReadingRate:value.defaultReadingRate ?? 1,slowReadingRate:value.slowReadingRate ?? 0.75,feedbackAutoPlay:value.feedbackAutoPlay ?? true}});}catch{return res.status(503).json({error:'Hindi makuha ang mga setting ng reading assistant.'});}});
 app.use('/api/tts', ttsRoutes);

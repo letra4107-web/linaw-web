@@ -8,6 +8,7 @@ import { softSignOut } from '../../lib/auth/softSignOut';
 import { useNotifications } from '../../lib/useNotifications';
 import { useAccessibility, type ThemeMode } from '../../lib/a11y/AccessibilityContext';
 import { DashboardShell } from '../../components/DashboardShell';
+import { PortalSidebarNote } from '../../components/portal/PortalSidebarNote';
 import logo from '../../assets/Logo.jpg';
 import familySidebarArt from '../../assets/illustrations/role-themes/parent-family.png';
 import { AppIcon } from '../../components/a11y/AppIcon';
@@ -146,6 +147,7 @@ function NavContents({ collapsed, english }: { collapsed: boolean; english: bool
       <nav aria-label="Mga bahagi ng parent dashboard" className="parent-sidebar-nav">
         {PRIMARY_TABS.map((tab) => <NavItem key={tab.to} {...tab} label={english ? englishLabels[tab.label] ?? tab.label : tab.label} collapsed={collapsed} />)}
       </nav>
+      {!collapsed && <PortalSidebarNote role="parent" />}
       <div className="parent-sidebar-profile"><ProfileMenu collapsed={collapsed} /></div>
     </>
   );
@@ -199,6 +201,7 @@ export default function ParentLayout() {
               <nav aria-label="Mga bahagi ng parent dashboard" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {PRIMARY_TABS.map((tab) => <NavItem key={tab.to} {...tab} label={english ? englishLabels[tab.label] ?? tab.label : tab.label} collapsed={false} onNavigate={() => setMobileOpen(false)} />)}
               </nav>
+              <PortalSidebarNote role="parent" />
             </div>
           )}
           <main className="parent-content"><Outlet key={english ? 'en' : 'fil'} /></main>

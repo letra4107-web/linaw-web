@@ -9,9 +9,9 @@ import { softSignOut } from '../../lib/auth/softSignOut';
 import { useNotifications } from '../../lib/useNotifications';
 import { cardStyle } from '../../lib/cardStyle';
 import { DashboardShell } from '../../components/DashboardShell';
+import { PortalSidebarNote } from '../../components/portal/PortalSidebarNote';
 import logo from '../../assets/Logo.jpg';
 import sidebarPlants from '../../assets/illustrations/owl-world/foliage.png';
-import { TeacherHomeArt } from './TeacherHomeArt';
 import { MessageAvatar } from '../../components/messages/MessageAvatar';
 import './home-reference.css';
 import './teacher-profile-menu.css';
@@ -138,7 +138,7 @@ function ProfileMenu({ collapsed, mobile = false }: { collapsed: boolean; mobile
   );
 }
 
-function NavContents({ collapsed }: { collapsed: boolean }) { return <><div className="teacher-sidebar-scroll"><nav aria-label="Mga bahagi ng teacher dashboard" className="teacher-sidebar-nav">{PRIMARY_TABS.map((tab) => <NavItem key={tab.to} {...tab} collapsed={collapsed} />)}</nav>{!collapsed && <div className="th-sidebar-scene" aria-hidden="true"><blockquote>“Bawat bata ay may kwento, at ikaw ang gumagawa nito ng mas maliwanag.”<span>♥</span></blockquote><TeacherHomeArt item={7} /></div>}</div><div className="teacher-sidebar-account border-t border-white/20 p-3"><ProfileMenu collapsed={collapsed} /></div></>; }
+function NavContents({ collapsed }: { collapsed: boolean }) { return <><div className="teacher-sidebar-scroll"><nav aria-label="Mga bahagi ng teacher dashboard" className="teacher-sidebar-nav">{PRIMARY_TABS.map((tab) => <NavItem key={tab.to} {...tab} collapsed={collapsed} />)}</nav>{!collapsed && <PortalSidebarNote role="teacher" />}</div><div className="teacher-sidebar-account border-t border-white/20 p-3"><ProfileMenu collapsed={collapsed} /></div></>; }
 
 export default function TeacherLayout() {
   useTeacherThemeSync();
@@ -164,8 +164,8 @@ export default function TeacherLayout() {
           <NavContents collapsed={collapsed} />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 shadow-sm backdrop-blur lg:hidden"><div className="flex items-center gap-2"><img src={logo} alt="LinawLetra" className="h-10 w-10 rounded-xl object-cover" /><span className="font-bold text-[var(--color-brand-sage)]">Tanggapan ng Guro</span></div><div className="flex items-center gap-2"><ProfileMenu collapsed mobile /><button type="button" onClick={() => setMobileOpen((value) => !value)} aria-expanded={mobileOpen} className="flex h-12 min-w-12 items-center justify-center rounded-2xl border border-[var(--color-border)] bg-white/75">{mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}<span className="sr-only">Menu</span></button></div></header>
-          {mobileOpen && <div className="sticky top-16 z-30 border-b border-white/15 bg-[var(--color-primary-hover)] p-3 shadow-card lg:hidden"><nav className="grid grid-cols-2 gap-2 sm:grid-cols-3">{PRIMARY_TABS.map((tab) => <NavItem key={tab.to} {...tab} collapsed={false} onNavigate={() => setMobileOpen(false)} />)}</nav></div>}
+          <header className="portal-mobile-header sticky top-0 z-40 flex h-16 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 shadow-sm backdrop-blur lg:hidden"><div className="flex items-center gap-2"><img src={logo} alt="LinawLetra" className="h-10 w-10 rounded-xl object-cover" /><span className="font-bold text-[var(--color-brand-sage)]">Tanggapan ng Guro</span></div><div className="flex items-center gap-2"><ProfileMenu collapsed mobile /><button type="button" onClick={() => setMobileOpen((value) => !value)} aria-expanded={mobileOpen} className="flex h-12 min-w-12 items-center justify-center rounded-2xl border border-[var(--color-border)] bg-white/75">{mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}<span className="sr-only">Menu</span></button></div></header>
+          {mobileOpen && <div className="portal-mobile-nav sticky top-16 z-30 border-b border-white/15 bg-[var(--color-primary-hover)] p-3 shadow-card lg:hidden"><nav className="grid grid-cols-2 gap-2 sm:grid-cols-3">{PRIMARY_TABS.map((tab) => <NavItem key={tab.to} {...tab} collapsed={false} onNavigate={() => setMobileOpen(false)} />)}</nav><PortalSidebarNote role="teacher" /></div>}
           <main className={`teacher-workspace ${collapsed ? 'th-workspace-collapsed' : ''} w-full min-w-0 flex-1 overflow-x-hidden px-4 py-5 sm:px-6 sm:py-7 lg:pr-6 lg:py-6 ${collapsed ? 'lg:pl-[6.25rem]' : 'lg:pl-[16.5rem]'} ${isHome ? `teacher-home-workspace ${collapsed ? 'is-collapsed' : ''}` : ''}`}><Outlet /></main>
         </div>
       </div>

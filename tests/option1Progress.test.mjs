@@ -43,3 +43,21 @@ test('practice conflicts never substitute an assessment receipt or retry a diffe
  const h=harness([ticket('event-a'),Object.assign(new Error('Conflict'),{status:409})]);
  await assert.rejects(h.recordVerifiedAnswer(input),{status:409});assert.equal(h.calls.length,2);assert.equal(h.rows.size,1);
 });
+
+test('an unconfirmed assessment draft from the old page can change before confirmation',async()=>{
+ const assessment={...input,source:'assessment',assessmentAttemptId:'assessment-run',assessmentItemId:'question'};
+ const h=harness([ticket('event-a'),new Error('offline'),{attempt_id:'assessment-run',answers:[]},receipt()]);
+ await assert.rejects(h.recordVerifiedAnswer(assessment),/offline/);
+ const result=await h.recordVerifiedAnswer({...assessment,transcript:'bagong pili'});
+ assert.equal(result.recordedTranscript,'bagong pili');assert.equal(h.calls.at(-1).options.body.transcript,'bagong pili');
+ assert.equal(h.calls.filter(call=>call.url.endsWith('/start')).length,1);assert.equal(h.rows.size,0);
+});
+
+test('a changed queued choice never overwrites a confirmed assessment receipt',async()=>{
+ const assessment={...input,source:'assessment',assessmentAttemptId:'assessment-run',assessmentItemId:'question'};
+ const recorded={event_id:'event-a',content_id:input.contentId,assessment_item_id:'question',content_attempt_id:'attempt-2',transcript:input.transcript,durationSeconds:5};
+ const h=harness([ticket('event-a'),new Error('timeout'),{attempt_id:'assessment-run',answers:[recorded]},receipt('not_applicable',true)]);
+ await assert.rejects(h.recordVerifiedAnswer(assessment));
+ const result=await h.recordVerifiedAnswer({...assessment,transcript:'bagong pili'});
+ assert.equal(result.recordedTranscript,input.transcript);assert.equal(result.xpAwarded,0);assert.equal(h.calls.at(-1).options.body.durationSeconds,5);
+});

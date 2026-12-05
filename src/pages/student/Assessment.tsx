@@ -49,7 +49,7 @@ interface AnswerInput { item: AssessmentItem; transcript: string; attemptId: str
 function messageFor(error: Error & { status?: number }, starting = false) {
   if (error.status === 503) return starting
     ? 'Hindi pa makapagsimula ang pagsusulit. Maaari kang bumalik muna sa mga modyul o subukan muli.'
-    : 'Hindi pa makumpirma ang pag-save ng sagot. Subukan muli ang parehong sagot.';
+    : 'Hindi pa makausad sa susunod na tanong. Subukan muli.';
   return tagalogError(error);
 }
 
@@ -73,9 +73,9 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, Answered>>({});
   const [selections, setSelections] = useState<Record<string, string | null>>({});
+  const [draftTranscripts, setDraftTranscripts] = useState<Record<string, string>>({});
   const [pendingRetry, setPendingRetry] = useState<AnswerInput | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [pendingAnswerId, setPendingAnswerId] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [phoneticPhase, setPhoneticPhase] = useState<'idle'|'preparing'|'recording'|'processing'>('idle');
   const [reading, setReading] = useState(false);
@@ -103,7 +103,6 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
       setSelections(restored.selections);
       setQuestionIndex(restored.questionIndex);
       setPendingRetry(null);
-      setPendingAnswerId(null);
       interactionLocked.current = false;
       setError(null);
       setStarted(data);
@@ -139,7 +138,6 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
       return { input, saved };
     },
     onMutate: (input) => {
-      setPendingAnswerId(input.item.assessment_item_id);
       setSelections((prev) => ({ ...prev, [input.item.assessment_item_id]: input.selection }));
       setError(null);
     },
@@ -149,11 +147,13 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
       setError(null);
       const transcript = saved.recordedTranscript ?? input.transcript;
       setSelections(prev => ({ ...prev, [input.item.assessment_item_id]: input.item.answer_options?.includes(transcript) ? transcript : null }));
-      setAnswers((prev) => ({ ...prev, [input.item.assessment_item_id]: {
+      const confirmed = { ...answers, [input.item.assessment_item_id]: {
         assessment_item_id: input.item.assessment_item_id, content_attempt_id: saved.result.attempt_id,
-      } }));
-      setPendingAnswerId(null);
+      } };
+      setAnswers(confirmed);
       interactionLocked.current = false;
+      if (questionIndex === (started?.items.length ?? 0) - 1) submitMutation.mutate(Object.values(confirmed));
+      else setQuestionIndex(index => index + 1);
     },
     onError: (err: Error & { status?: number; pendingTranscript?: string }, input) => {
       if (!live.current) return;
@@ -161,16 +161,15 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
       const selection = input.item.answer_options ? input.item.answer_options.find((option) => option === transcript) ?? null : null;
       setSelections((prev) => ({ ...prev, [input.item.assessment_item_id]: selection }));
       setPendingRetry({ ...input, transcript, selection });
-      setPendingAnswerId(null);
-      setError(messageFor(err));
+      setError(err.status === 409 || err.pendingTranscript ? 'Hindi pa makumpirma ang paglipat. Subukan muli upang maipagpatuloy ang pagsusulit.' : messageFor(err));
       // Keep other answers/navigation blocked until this same attempt is confirmed.
       interactionLocked.current = true;
     },
   });
 
   const submitMutation = useMutation({meta:{silentFeedback:true},
-    mutationFn: () => api<SubmitResult & { newlyUnlockedBadges?: string[] }>(`/student/learn/assessment/${started!.attempt_id}/submit`, {
-      method: 'POST', auth: true, body: { responses: Object.values(answers) },
+    mutationFn: (responses: Answered[]) => api<SubmitResult & { newlyUnlockedBadges?: string[] }>(`/student/learn/assessment/${started!.attempt_id}/submit`, {
+      method: 'POST', auth: true, body: { responses },
     }),
     onMutate: () => { interactionLocked.current = true; setError(null); },
     onSuccess: (data) => {
@@ -220,8 +219,9 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
 
   const answerChoice = (selection: string) => {
     if (!started || !item || isAnswered || interactionLocked.current || busy) return;
-    interactionLocked.current = true;
-    recordAnswer.mutate({ item, transcript: selection, attemptId: started.attempt_id, selection });
+    setError(null);
+    setSelections(previous => ({ ...previous, [item.assessment_item_id]: selection }));
+    setDraftTranscripts(previous => ({ ...previous, [item.assessment_item_id]: selection }));
   };
 
   const practiceSpeech = () => {
@@ -243,7 +243,8 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
         setPhoneticPhase('idle');
         const assessment = assessSpeech(item.content_text, transcript, confidence);
         if (assessment.outcome === 'retry') { interactionLocked.current = false; setError(assessment.message); return; }
-        recordAnswer.mutate({ item, transcript, attemptId: started.attempt_id, selection: null });
+        interactionLocked.current = false;
+        setDraftTranscripts(previous => ({ ...previous, [item.assessment_item_id]: transcript }));
       };
       const onError = (message:string) => {
         if (!live.current || consumed) return;
@@ -276,8 +277,8 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
 
   const total = started.items.length;
   const answeredCount = started.items.filter((question) => answers[question.assessment_item_id]).length;
-  const allAnswered = total > 0 && answeredCount === total;
   const lastQuestion = questionIndex === total - 1;
+  const hasDraft = Boolean(item && draftTranscripts[item.assessment_item_id]);
   const title = moduleDetails.data?.module.title || 'Pagsusulit sa Pagbasa';
   const moduleType = moduleDetails.data?.module.instructional_content_type;
   const preview = moduleType === 'phonetic' || moduleType === 'word'
@@ -332,13 +333,14 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
           {isAnswered && item.content_type === 'word' && <WordMeaning word={item.content_text} />}
         </div>}
 
-        <div className="assessment-answer-status" role="status" aria-live="polite">{pendingAnswerId === item.assessment_item_id ? <><LoaderCircle className="assessment-spinner" aria-hidden="true" size={17} />Sine-save ang sagot...</> : isAnswered ? <><CircleCheck aria-hidden="true" size={18} />Naitala ang sagot mo.</> : phoneticPhase==='preparing' ? 'Inihahanda ang mikropono...' : phoneticPhase==='processing' ? 'Sinusuri ang iyong bigkas...' : listening ? 'Nakikinig na. Bigkasin ang tunog.' : null}</div>
-        {error && <div className="assessment-error" role="alert"><AlertCircle aria-hidden="true" size={20} /><p>{error}</p>{pendingRetry && <button type="button" disabled={recordAnswer.isPending} onClick={() => recordAnswer.mutate(pendingRetry)}><RotateCcw aria-hidden="true" size={17} />I-save muli ang parehong sagot</button>}</div>}
+        <div className="assessment-answer-status" role="status" aria-live="polite">{recordAnswer.isPending ? 'Inihahanda ang susunod...' : isAnswered ? <><CircleCheck aria-hidden="true" size={18} />Nakumpirma na ang sagot sa tanong na ito.</> : phoneticPhase==='preparing' ? 'Inihahanda ang mikropono...' : phoneticPhase==='processing' ? 'Sinusuri ang iyong bigkas...' : listening ? 'Nakikinig na. Bigkasin ang tunog.' : hasDraft ? options ? 'Maaari mo pang palitan ang pinili bago magpatuloy.' : 'Maaari mong ulitin ang bigkas bago magpatuloy.' : options ? 'Pumili muna ng sagot, saka pindutin ang susunod.' : null}</div>
+        {error && <div className="assessment-error" role="alert"><AlertCircle aria-hidden="true" size={20} /><p>{error}</p>{pendingRetry && <button type="button" disabled={recordAnswer.isPending} onClick={() => recordAnswer.mutate(pendingRetry)}><RotateCcw aria-hidden="true" size={17} />Subukan muli</button>}</div>}
         <nav className="assessment-question-nav" aria-label="Mga tanong sa pagsusulit">
           <button type="button" className="assessment-secondary" disabled={questionIndex === 0 || busy} onClick={() => { if (interactionLocked.current) return; setError(null); setQuestionIndex(questionIndex - 1); }}><ArrowLeft aria-hidden="true" size={24} />Nakaraan</button>
-          <button type="button" className="assessment-primary" disabled={busy || !isAnswered || (lastQuestion && !allAnswered)} onClick={() => {
+          <button type="button" className="assessment-primary" disabled={busy || (!isAnswered && !hasDraft)} onClick={() => {
             if (interactionLocked.current) return;
-            if (lastQuestion) { interactionLocked.current = true; submitMutation.mutate(); }
+            if (!isAnswered) { interactionLocked.current = true; recordAnswer.mutate({ item, transcript: draftTranscripts[item.assessment_item_id], attemptId: started.attempt_id, selection: selections[item.assessment_item_id] ?? null }); }
+            else if (lastQuestion) { interactionLocked.current = true; submitMutation.mutate(Object.values(answers)); }
             else { setError(null); setQuestionIndex(questionIndex + 1); }
           }}>{submitMutation.isPending ? 'Isinusumite...' : lastQuestion ? 'Isumite ang Pagsusulit' : 'Susunod na Tanong'}<ArrowRight aria-hidden="true" size={24} /></button>
         </nav>
