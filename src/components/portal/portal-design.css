@@ -107,6 +107,8 @@
 /* Keep conversation states readable when the site theme overrides page colors. */
 :root[data-theme="dark"] :is(.role-parent .parent-shell-body,.role-teacher .teacher-workspace.teacher-workspace) { background:#111e2c !important; }
 :root[data-theme="dark"] .role-parent .parent-sidebar .parent-nav-item[aria-current="page"] { background:#254c51 !important; color:#eafff7 !important; border-color:#78b5aa; }
+:root[data-theme="dark"] .role-teacher .teacher-sidebar-art .teacher-sidebar-nav > a[aria-current="page"] { background:#30294c !important; color:#fff !important; border-color:#c5b3ef; }
+:root[data-theme="dark"] .role-teacher .teacher-sidebar-art .teacher-sidebar-nav > a[aria-current="page"] > span:last-child { color:#fff !important; }
 :root[data-theme="dark"] .role-parent .parent-content .parent-messages-reference { --messages-ink:#eef8ff; --messages-muted:#c0d8e8; --messages-border:#5a758c; --messages-surface:#1a3042; }
 :root[data-theme="dark"] .role-parent .parent-messages-reference .messages-thread.is-selected { background:#274b51 !important; color:#eefaff !important; }
 :root[data-theme="dark"] .role-parent .parent-messages-reference .messages-filter button[aria-selected="true"] { background:#b7e7da !important; color:#173d39 !important; }
