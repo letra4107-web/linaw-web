@@ -104,4 +104,33 @@
 :root[data-theme="high-contrast"] :is(.role-parent .parent-sidebar.parent-sidebar,.role-teacher .teacher-sidebar-art.dashboard-sidebar) { background:#151515 !important; }
 :root[data-theme="dark"] :is(.role-parent.role-parent .parent-mobile-header,.role-teacher header.portal-mobile-header) { background:#172536; color:#f0f7ff; }
 :root[data-theme="high-contrast"] :is(.role-parent.role-parent .parent-mobile-header,.role-teacher header.portal-mobile-header) { background:#fff; border-color:#000; color:#000; }
+/* Keep conversation states readable when the site theme overrides page colors. */
+:root[data-theme="dark"] :is(.role-parent .parent-shell-body,.role-teacher .teacher-workspace.teacher-workspace) { background:#111e2c !important; }
+:root[data-theme="dark"] .role-parent .parent-sidebar .parent-nav-item[aria-current="page"] { background:#254c51 !important; color:#eafff7 !important; border-color:#78b5aa; }
+:root[data-theme="dark"] .role-parent .parent-content .parent-messages-reference { --messages-ink:#eef8ff; --messages-muted:#c0d8e8; --messages-border:#5a758c; --messages-surface:#1a3042; }
+:root[data-theme="dark"] .role-parent .parent-messages-reference .messages-thread.is-selected { background:#274b51 !important; color:#eefaff !important; }
+:root[data-theme="dark"] .role-parent .parent-messages-reference .messages-filter button[aria-selected="true"] { background:#b7e7da !important; color:#173d39 !important; }
+:root[data-theme="dark"] .role-parent .parent-messages-reference :is(.messages-thread b,.messages-thread p,.messages-thread small,.messages-thread time,.messages-contact-copy p) { color:#d7eaf4 !important; }
+:root[data-theme="dark"] .role-parent .parent-messages-reference :is(.messages-contact-actions button,.messages-menu > button,.messages-emoji summary,.message-reaction-picker summary,.message-reaction-count) { background:#294b5c !important; color:#e2f3ff !important; border-color:#7b9cb1; }
+:root[data-theme="dark"] .role-parent .parent-messages-reference :is(.messages-contact-actions button,.messages-menu > button,.messages-emoji summary,.message-reaction-picker summary) svg { color:inherit !important; }
+:root[data-theme="dark"] :is(.role-parent .messages-hero-copy,.role-teacher .tm-hero-copy) { padding:20px; border:1px solid #7a94a8; border-radius:20px; background:#182f40ee !important; }
+:root[data-theme="dark"] :is(.role-parent .messages-hero-copy,.role-teacher .tm-hero-copy) :is(h1,p,span,em) { color:#edf8ff !important; }
+:root[data-theme="dark"] .role-teacher .teacher-messages-design { --tm-ink:#eff6ff; --tm-muted:#bed1e8; --tm-line:#536e8d; color:#eff6ff; }
+:root[data-theme="dark"] .role-teacher .teacher-messages-design :is(.tm-inbox,.tm-chat,.tm-chat-heading,.tm-composer,.tm-compose-field,.tm-contact-list > button,.tm-search,.tm-filters button,.tm-bubble,.tm-date time,.tm-chat-menu > div,.tm-emoji > div) { background:#1b3047 !important; color:#eff6ff !important; border-color:#536e8d; }
+:root[data-theme="dark"] .role-teacher .teacher-messages-design :is(h2,p,small,time,b,textarea,input,label,.tm-compose-foot,.tm-message-time) { color:#d9e9fa !important; }
+:root[data-theme="dark"] .role-teacher .teacher-messages-design :is(.tm-contact-list > button.is-selected,.tm-filters button[aria-pressed="true"],.tm-message.teacher .tm-bubble) { background:#413463 !important; color:#fff !important; border-color:#b5a3db; }
+:root[data-theme="dark"] .role-teacher .teacher-messages-design :is(.tm-icon-button,.tm-chat-menu summary,.tm-emoji summary,.message-reaction-picker summary,.message-reaction-count,.tm-attach) { background:#30415b !important; color:#eadfff !important; border-color:#8396af; }
+:root[data-theme="dark"] .role-teacher .teacher-messages-design :is(.tm-icon-button,.tm-chat-menu summary,.tm-emoji summary,.message-reaction-picker summary,.tm-attach) svg { color:inherit !important; }
+:root[data-theme="high-contrast"] :is(.role-parent .parent-shell-body,.role-teacher .teacher-workspace.teacher-workspace) { background:#fff !important; }
+:root[data-theme="high-contrast"] :is(.role-parent .parent-messages-reference,.role-teacher .teacher-messages-design) :is(h1,h2,p,small,time,b,label,input,textarea,em,blockquote) { color:#000 !important; }
+:root[data-theme="high-contrast"] .role-parent .parent-messages-reference :is(.messages-hero,.messages-hero-note,.messages-inbox,.messages-conversation,.messages-thread,.messages-bubble,.messages-filter,.messages-filter button,.messages-search,.messages-compose-field,.messages-conversation-heading,.messages-composer),
+:root[data-theme="high-contrast"] .role-teacher .teacher-messages-design :is(.tm-hero,.tm-hero blockquote,.tm-inbox,.tm-chat,.tm-chat-heading,.tm-contact-list > button,.tm-bubble,.tm-date time,.tm-composer,.tm-compose-field,.tm-filters button,.tm-search) { background:#fff !important; color:#000 !important; border-color:#000 !important; box-shadow:none; }
+:root[data-theme="high-contrast"] :is(.role-parent .parent-messages-reference,.role-teacher .teacher-messages-design) :is(button,summary) { background:#fff !important; color:#000 !important; border:1px solid #000 !important; }
+:root[data-theme="high-contrast"] :is(.role-parent .parent-messages-reference,.role-teacher .teacher-messages-design) :is(button,summary) svg { color:inherit !important; }
+:root[data-theme="high-contrast"] .role-parent .parent-messages-reference :is(.messages-send,.messages-filter button[aria-selected="true"]),
+:root[data-theme="high-contrast"] .role-teacher .teacher-messages-design :is(.tm-send,.tm-new,.tm-filters button[aria-pressed="true"]) { background:#000 !important; color:#fff !important; opacity:1; }
+:root[data-theme="high-contrast"] .role-parent .messages-banner-illustration,
+:root[data-theme="high-contrast"] .role-teacher :is(.tm-hero-background,.tm-hero-teacher) { display:none; }
+:root[data-theme="high-contrast"] :is(.role-parent .parent-sidebar .parent-nav-item,.role-teacher .teacher-sidebar-art .teacher-sidebar-nav > a)[aria-current="page"] { background:#fff !important; color:#000 !important; border-color:#000 !important; }
+:root[data-theme="high-contrast"] :is(.role-parent .parent-messages-reference,.role-teacher .teacher-messages-design) :is(input,textarea)::placeholder { color:#222 !important; opacity:1; }
 @media(prefers-reduced-motion:reduce) { .portal-note-art > svg:nth-child(2),.role-parent.role-parent .parent-sidebar.parent-sidebar > .parent-sidebar-illustration,.portal-sidebar-character { animation:none; } }
