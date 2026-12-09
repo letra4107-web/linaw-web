@@ -10,8 +10,14 @@ test('password verification isolates auth storage and leaves the main browser cl
  const f=fixture();await f.verifyAccountPassword('teacher@example.invalid','FakePassword!8','teacher-1');assert.equal(f.clients.length,2);assert.equal(f.clients[1].options.auth.persistSession,false);assert.equal(f.clients[1].options.auth.autoRefreshToken,false);assert.equal(f.clients[1].options.auth.detectSessionInUrl,false);assert.notEqual(f.clients[0].options.auth.storageKey,f.clients[1].options.auth.storageKey);assert.ok(f.calls.every(call=>call.index===1));assert.equal(f.calls[1].options.scope,'local');
 });
 test('invalid password and unexpected identity are rejected and ephemeral sessions cleaned up',async()=>{
- for(const options of [{error:new Error('invalid')},{id:'other-user'}]){const f=fixture(options);await assert.rejects(f.verifyAccountPassword('teacher@example.invalid','wrong','teacher-1'),/Hindi tama/);assert.equal(f.calls.at(-1).method,'logout');assert.equal(f.calls.at(-1).options.scope,'local');}
+ for(const [options,pattern] of [[{error:Object.assign(new Error('invalid'),{code:'invalid_credentials'})},/Mali ang kasalukuyang password/],[{id:'other-user'},/pahintulot/]]){const f=fixture(options);await assert.rejects(f.verifyAccountPassword('teacher@example.invalid','wrong','teacher-1'),pattern);assert.equal(f.calls.at(-1).method,'logout');assert.equal(f.calls.at(-1).options.scope,'local');}
 });
 test('network failure cannot leave the password-check client signed in or update the main account',async()=>{
  const f=fixture({throws:true});await assert.rejects(f.verifyAccountPassword('teacher@example.invalid','password','teacher-1'),/offline/);assert.deepEqual(f.calls.map(call=>call.method),['password','logout']);assert.ok(f.calls.every(call=>call.index===1));
+});
+
+test('a returned service error is preserved instead of blaming the current password',async()=>{
+ const error=Object.assign(new Error('Network request failed'),{status:503});
+ const f=fixture({error});await assert.rejects(f.verifyAccountPassword('teacher@example.invalid','password','teacher-1'),e=>e===error);
+ assert.equal(f.calls.at(-1).method,'logout');
 });

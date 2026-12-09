@@ -32,7 +32,7 @@ export function TeacherLessons() {
     <QueryErrorNotice error={error} onRetry={() => { void refetch(); }} message="Hindi ma-load ang mga aralin mula sa guro. Subukan muli." />
     {openError && <p role="alert" className="text-[var(--color-danger)]">{openError}</p>}
     {isLoading && <p role="status">Inihahanda ang mga aralin...</p>}
-    {data?.lessons.length === 0 && <p className="rounded-3xl border border-dashed p-6 text-center text-[var(--color-text-muted)]">Wala pang nailathalang aralin para sa iyong baitang.</p>}
+    {data?.lessons.length === 0 && <p className="rounded-3xl border border-dashed p-6 text-center text-[var(--color-text-muted)]">Wala pang nailathalang aralin para sa iyong klase.</p>}
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {data?.lessons.map((lesson, index) => <li key={lesson.id} className="flex min-w-0 flex-col gap-3 rounded-3xl border p-5 shadow-card" style={cardStyle(CARD_COLORS[index % CARD_COLORS.length])}>
         <FileText aria-hidden="true" size={28} />

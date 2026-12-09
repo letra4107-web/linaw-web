@@ -26,7 +26,13 @@ export async function verifyAccountPassword(email: string, password: string, exp
   } });
   try {
     const { data, error } = await verifier.auth.signInWithPassword({ email, password });
-    if (error || data.user?.id !== expectedUserId) throw new Error('Hindi tama ang kasalukuyang password.');
+    if (error) {
+      if (/^(invalid_credentials|invalid_password|current_password_invalid)$/.test(error.code || '')) {
+        throw Object.assign(new Error('Mali ang kasalukuyang password.'), { code: 'CURRENT_PASSWORD_INVALID', field: 'password' });
+      }
+      throw error;
+    }
+    if (data.user?.id !== expectedUserId) throw new Error('Wala kang pahintulot para rito.');
   } finally {
     await verifier.auth.signOut({ scope: 'local' }).catch(() => {});
   }

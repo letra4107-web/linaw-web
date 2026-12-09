@@ -48,7 +48,7 @@ for (const area of ['admin', 'teacher', 'parent', 'student', 'notifications']) {
       const url = endpoint.replace(/:[A-Za-z]+/g, USER) + (endpoint === '/monitoring/users' ? '?role=student' : '');
       const response = await fetch(apps.get(area).base + url);
       const body = await response.json();
-      assert.equal(response.status, 500);
+      assert.equal(response.status, area==='parent' && endpoint==='/enrollment-sections' ? 503 : 500);
       assert.equal(typeof body.error, 'string');
       assert.ok(!JSON.stringify(body).includes(diagnostic));
       assert.equal(body.success, undefined);

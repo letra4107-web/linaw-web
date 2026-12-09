@@ -9,6 +9,8 @@ export interface ResolvedIdentity {
   displayName: string;
   avatarUrl: string | null;
   emailVerified: boolean;
+  teacherPending?: boolean;
+  mustChangePassword?: boolean;
 }
 
 const KNOWN_ROLES: AppRole[] = ['admin', 'parent', 'student', 'teacher'];
@@ -71,6 +73,8 @@ export async function resolveRole(user: User): Promise<ResolvedIdentity | null> 
     displayName,
     avatarUrl: profile?.avatar_url ?? null,
     emailVerified,
+    teacherPending: role === 'teacher' && profile?.account_status === 'pending',
+    mustChangePassword: role === 'teacher' && profile?.must_change_password === true,
   };
 }
 

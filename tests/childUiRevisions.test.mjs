@@ -28,8 +28,9 @@ test('mark all read persists once and reconciles with the server without keeping
 });
 test('known authentication failures identify the actual account or password problem',()=>{
  const {tagalogError}=loadTs('src/lib/validationMessages.ts');
- assert.match(tagalogError({code:'user_not_found'}),/email/);
- assert.match(tagalogError({code:'invalid_password'}),/kasalukuyang password/);
+ assert.equal(tagalogError({code:'user_not_found'}),'Hindi mahanap ang account.');
+ assert.equal(tagalogError({code:'invalid_password'}),'Mali ang password.');
+ assert.equal(tagalogError({code:'current_password_invalid'}),'Mali ang kasalukuyang password.');
  assert.match(tagalogError({code:'account_disabled'}),/Naka-disable/);
- assert.match(tagalogError({code:'invalid_credentials'}),/email o password/);
+ assert.match(tagalogError({code:'invalid_credentials'}),/Suriin ang email at password/);
 });

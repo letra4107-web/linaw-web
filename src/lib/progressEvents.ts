@@ -4,7 +4,7 @@ import {supabase} from './supabaseClient';
 import type {AssessmentProgress} from './assessmentProgress';
 type Input={contentId:string;transcript:string;source:'practice'|'assessment';assessmentAttemptId?:string;assessmentItemId?:string};
 type Pending={eventId:string;body:{transcript:string;durationSeconds:number|null}};
-type Response={baseReward:BaseReward;attemptReward?:AttemptReward;success:boolean;result:{attempt_id:string;accuracy:number;correct:boolean};progress:{xp:number;total_attempts:number};xpAwarded:number;replayed:boolean;newlyPersistedAchievementIds:string[];recordedTranscript?:string};
+type Response={baseReward:BaseReward;attemptReward?:AttemptReward;success:boolean;result:{attempt_id:string;accuracy:number;correct:boolean;guidance?:{word:string;syllables:string[];kind:string}[]};progress:{xp:number;total_attempts:number};xpAwarded:number;replayed:boolean;newlyPersistedAchievementIds:string[];recordedTranscript?:string};
 const active=new Map<string,{answer:string;promise:Promise<Response>}>();
 
 // Keep the exact pending request through reloads and ambiguous network failures.

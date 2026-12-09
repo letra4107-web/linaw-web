@@ -273,7 +273,7 @@ router.delete('/monitoring/users/:id/notes/:noteId', validateUuidParam('id'), va
 const BAN_FOREVER = '876000h'; // ~100 years, matches Supabase's convention for an effectively permanent ban
 const BAN_LIFT = 'none';
 const USER_ROLES = new Set(['admin', 'teacher', 'parent', 'student']);
-const ACCOUNT_STATUSES = new Set(['active', 'disabled', 'archived']);
+const ACCOUNT_STATUSES = new Set(['active', 'pending', 'disabled', 'archived']);
 
 async function notifyUser(userId, title, body, type) {
   await supabaseAdmin.from('notifications').insert({
@@ -401,6 +401,10 @@ router.post('/users/:id/disable', validateUuidParam('id'), async (req, res) => {
 router.post('/users/:id/restore', validateUuidParam('id'), async (req, res) => {
   try {
     const { id } = req.params;
+    const account = await supabaseAdmin.from('users').select('role,must_change_password,password_changed_at,account_status').eq('id',id).single();
+    if(account.error)throw account.error;
+    const restorePending=account.data.role==='teacher' && (account.data.must_change_password || account.data.account_status==='pending');
+
 
     const { error: authErr } = await supabaseAdmin.auth.admin.updateUserById(id, {
       ban_duration: BAN_LIFT,
@@ -410,7 +414,7 @@ router.post('/users/:id/restore', validateUuidParam('id'), async (req, res) => {
     const { error } = await supabaseAdmin
       .from('users')
       .update({
-        account_status: 'active',
+        account_status: restorePending ? 'pending' : 'active',
         is_active: true,
         archived_at: null,
         archived_reason: null,
@@ -533,8 +537,9 @@ router.post('/teachers', async (req, res) => {
       name: cleanName,
       role: 'teacher',
       email_verified: false,
-      account_status: 'active',
+      account_status: 'pending',
       is_active: true,
+      must_change_password: true,
     });
     if (profileErr) throw profileErr;
 
@@ -544,28 +549,13 @@ router.post('/teachers', async (req, res) => {
     });
     if (teacherProfileErr) throw teacherProfileErr;
 
-    // Auto-roster: every existing student in the teacher's assigned grade levels is
-    // linked immediately, so "Mag-aaral Ko" is populated without a manual add step.
-    if (cleanGradeLevels.length > 0) {
-      const { data: matchingStudents, error: studentsErr } = await supabaseAdmin
-        .from('children')
-        .select('id')
-        .in('grade_level', cleanGradeLevels);
-      if (studentsErr) throw studentsErr;
-      if (matchingStudents && matchingStudents.length > 0) {
-        const { error: linkErr } = await supabaseAdmin.from('teacher_student_links').upsert(
-          matchingStudents.map((s) => ({ teacher_id: teacherId, student_id: s.id, assigned_by: req.user.id })),
-          { onConflict: 'teacher_id,student_id', ignoreDuplicates: true },
-        );
-        if (linkErr) throw linkErr;
-      }
-    }
+    // Roster assignment is explicit through class_sections.
 
     await sendMail({
       to: cleanEmail,
       subject: 'LinawLetra — I-verify ang Inyong Teacher Account',
       html: teacherAccountEmail({ name: cleanName, email: cleanEmail, password, verificationCode }),
-      text: `Magandang araw, ${cleanName}!\n\nNakagawa na ang inyong teacher account sa LinawLetra.\n\nEmail: ${cleanEmail}\nTemporary password: ${password}\nVerification code: ${verificationCode}\n\nMag-login gamit ang email at temporary password, pagkatapos ay ilagay ang verification code para ma-activate ang account. Mangyaring palitan agad ang password para sa seguridad. Itago ang detalyeng ito nang lihim.`,
+      text: `Magandang araw, ${cleanName}!\n\nNakagawa na ang inyong teacher account sa LinawLetra.\n\nEmail: ${cleanEmail}\nTemporary password: ${password}\nVerification code: ${verificationCode}\n\nMag-login gamit ang email at temporary password, pagkatapos ay ilagay ang verification code upang makumpirma ang email. Palitan ang pansamantalang password at mag-login muli para ma-activate ang account. Itago ang detalyeng ito nang lihim.`,
     });
 
     res.json({ success: true, teacherId });
@@ -590,7 +580,9 @@ router.get('/sections', async (_req, res) => {
     ]);
     if (sectionsError || teachersError || membershipsError) throw sectionsError || teachersError || membershipsError;
     const counts = (memberships || []).reduce((result, row) => ({ ...result, [row.section_id]: (result[row.section_id] || 0) + 1 }), {});
-    res.json({ sections: (sections || []).map((section) => ({ ...section, studentCount: counts[section.id] || 0 })), teachers: teachers || [] });
+    const profiles=await supabaseAdmin.from('teacher_profiles').select('user_id,grade_levels');
+    if(profiles.error)throw profiles.error;
+    res.json({ sections: (sections || []).map((section) => ({ ...section, studentCount: counts[section.id] || 0 })), teachers: (teachers || []).map(teacher=>({...teacher,gradeLevels:profiles.data?.find(profile=>profile.user_id===teacher.id)?.grade_levels || []})) });
   } catch (err) { console.error('[admin/sections]', err); res.status(500).json({ error: "Hindi makuha ang listahan ng mga seksyon." }); }
 });
 
@@ -600,6 +592,10 @@ router.post('/sections', async (req, res) => {
     const cleanName = String(name || '').trim(); const grade = Number(gradeLevel);
     if (!isBoundedString(cleanName, 80, { allowEmpty: false }) || !isGrade(gradeLevel)) return res.status(400).json({ error: "Kailangan ang pangalan, baitang, at guro." });
     if (typeof adviserId !== 'string' || !/^[0-9a-f-]{36}$/i.test(adviserId)) return res.status(400).json({ error: "Pumili ng wastong guro." });
+    const teacher = await supabaseAdmin.from('users').select('id').eq('id',adviserId).eq('role','teacher').not('account_status','in','(disabled,archived)').maybeSingle();
+    const profile = await supabaseAdmin.from('teacher_profiles').select('grade_levels').eq('user_id',adviserId).maybeSingle();
+    if(teacher.error || profile.error)throw teacher.error || profile.error;
+    if(!teacher.data || !profile.data?.grade_levels?.includes(grade))return res.status(400).json({error:'Pumili ng gurong nakatalaga sa baitang na ito.'});
     const support = Boolean(isReadingSupport);
     const { data, error } = await supabaseAdmin.from('class_sections').insert({ name: cleanName, grade_level: grade, adviser_id: adviserId, is_reading_support: support, capacity: support ? 12 : 30 }).select().single();
     if (error) throw error;
@@ -764,7 +760,7 @@ router.get('/analytics', async (req, res) => {
 });
 
 const SYSTEM_SETTINGS_DEFAULTS = {
-  defaultReadingRate: 0.5, slowReadingRate: 0.4, feedbackAutoPlay: true,
+  defaultReadingRate: 1, slowReadingRate: 0.75, feedbackAutoPlay: true,
   systemName: 'LinawLetra', organizationName: '', defaultLanguage: 'fil', timezone: 'Asia/Manila',
   sequentialModules: true, passingScore: 75, completionRequirement: 80, allowActivityRetry: true, autoSaveProgress: true,
   xpPerActivity: 10, xpPerModule: 50, enableBadges: true, enableDailyStreak: true, enableAchievementRewards: true,
@@ -784,7 +780,7 @@ function validatedSystemSettings(value) {
   for (const key of ['passingScore', 'completionRequirement']) if (!Number.isFinite(settings[key]) || settings[key] < 0 || settings[key] > 100) throw new Error("Ang mga marka ay dapat mula 0 hanggang 100.");
   for (const key of ['xpPerActivity', 'xpPerModule']) if (!Number.isFinite(settings[key]) || settings[key] < 0) throw new Error("Hindi maaaring mas mababa sa 0 ang XP.");
   if (!Number.isInteger(settings.failedLoginLimit) || settings.failedLoginLimit < 1 || settings.failedLoginLimit > 100) throw new Error("Ang limitasyon ng maling pag-login ay dapat buong bilang mula 1 hanggang 100.");
-  if (![0.4,0.5,0.8,1].includes(settings.defaultReadingRate) || ![0.4,0.5].includes(settings.slowReadingRate)) throw new Error('Hindi wasto ang bilis ng reading assistant.');
+  if (![0.4,0.5,0.75,0.8,1,1.2].includes(settings.defaultReadingRate) || ![0.4,0.5,0.75].includes(settings.slowReadingRate)) throw new Error('Hindi wasto ang bilis ng reading assistant.');
   return settings;
 }
 

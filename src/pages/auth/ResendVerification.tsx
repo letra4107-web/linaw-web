@@ -23,7 +23,7 @@ export default function ResendVerification() {
     setError(null);
     const cleanEmail = email.trim().toLowerCase();
     if (!isValidEmail(cleanEmail)) {
-      setError("Ilagay ang wastong email address.");
+      setError("Hindi wastong email.");
       return;
     }
 

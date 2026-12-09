@@ -1,4 +1,6 @@
-import { tagalogError } from '../../lib/validationMessages';
+import { api } from '../../lib/api';
+import { useAuth } from '../../lib/auth/AuthContext';
+import { tagalogError, validationErrorField } from '../../lib/validationMessages';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
@@ -133,6 +135,7 @@ function ProfilePicker({
 }
 
 export default function Login() {
+  const { refreshIdentity } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -152,9 +155,9 @@ export default function Login() {
 
   const validate = (cleanEmail: string): FieldErrors => {
     const errors: FieldErrors = {};
-    if (!cleanEmail) errors.email = 'Kailangan ang email.';
-    else if (!isValidEmail(cleanEmail)) errors.email = "Hindi wasto ang email address.";
-    if (!password) errors.password = 'Kailangan ang password.';
+    if (!cleanEmail) errors.email = 'Kailangang punan ang patlang na ito.';
+    else if (!isValidEmail(cleanEmail)) errors.email = "Hindi wastong email.";
+    if (!password) errors.password = 'Kailangang punan ang patlang na ito.';
     else if (/\s/.test(password)) errors.password = 'Hindi maaaring may espasyo ang password.';
     return errors;
   };
@@ -186,6 +189,15 @@ export default function Login() {
         return;
       }
 
+      if (identity?.teacherPending) {
+        if (identity.mustChangePassword) {
+          navigate('/teacher-first-password', { replace: true });
+          return;
+        }
+        await api('/auth/teacher-onboarding/activate', { method: 'POST', auth: true });
+        await refreshIdentity();
+      }
+
       // Store a one-tap ticket only after authentication and role resolution
       // succeed. Student saves replace any prior student ticket in this browser.
       if (identity && identity.role !== 'admin' && data.session?.refresh_token) {
@@ -206,7 +218,12 @@ export default function Login() {
         navigate('/verify-email', { state: { email: cleanEmail } });
         return;
       }
-      setError(err instanceof Error ? tagalogError(err) : 'Hindi matagumpay ang pag-login.');
+      const field = validationErrorField(err);
+      const message = tagalogError(err, 'Hindi makapag-login ngayon. Subukan muli.');
+      if (field === 'email' || field === 'password') {
+        setFieldErrors({ [field]: message });
+        document.getElementById(field)?.focus();
+      } else setError(message);
     } finally {
       setSubmitting(false);
     }

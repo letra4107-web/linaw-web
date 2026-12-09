@@ -8,6 +8,7 @@ import { stopReadingSequence } from '../../lib/useReadingSequence';
 
 interface TTSButtonProps {
   text: string;
+  disabled?: boolean;
   lang?: string;
   /** Use for explanatory sentences that should not inherit the learner's slow word-reading speed. */
   rate?: number;
@@ -25,7 +26,7 @@ interface TTSButtonProps {
 
 /** Reads `text` aloud through the server-side Filipino Cloud TTS voice. Acts as a toggle --
  *  clicking again while speaking stops playback instead of restarting it. */
-export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, className, publicAccess = false, ariaLabel, label = 'Basahin nang malakas', mode = 'auto' }: TTSButtonProps) {
+export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, className, publicAccess = false, ariaLabel, label = 'Basahin nang malakas', mode = 'auto', disabled = false }: TTSButtonProps) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'speaking'>('idle');
   const [error, setError] = useState('');
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -142,7 +143,7 @@ export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, classNam
     <><button
       type="button"
       onClick={speak}
-      disabled={status === 'loading'}
+      disabled={disabled || status === 'loading'}
       aria-pressed={status === 'speaking'}
       aria-label={status === 'idle' ? ariaLabel : undefined}
       className={

@@ -9,7 +9,7 @@ import { api } from '../../lib/api';
 import { resolveTtsAudio, stopTtsPlayback } from '../../lib/ttsPlayer';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce, recognitionOptionsForText, type RecognitionHandle } from '../../lib/speech';
 import { canRecordPhonetic, listenPhonetic } from '../../lib/phoneticRecognition';
-import { readingFeedbackMessage } from '../../lib/feedbackMessages';
+import { readingFeedbackForLevel } from '../../lib/feedbackMessages';
 import { ReadingSequenceButton } from '../../components/student/ReadingSequenceButton';
 import { stopReadingSequence } from '../../lib/useReadingSequence';
 import { SlowTTSButton } from '../../components/a11y/SlowTTSButton';
@@ -46,7 +46,7 @@ export default function Module() {
   const [listeningFor, setListeningFor] = useState<string | null>(null);
   const [phoneticPhase, setPhoneticPhase] = useState<'idle'|'preparing'|'recording'|'processing'>('idle');
   const [lastResult, setLastResult] = useState<
-    { attemptId: string; contentId: string; transcript: string; accuracy: number; correct: boolean; message: string; rewardMessage: string } | null
+    { attemptId: string; contentId: string; transcript: string; accuracy: number; correct: boolean; message: string; rewardMessage: string; detail?:string } | null
   >(null);
   const [error, setError] = useState<string | null>(null);
   const [pendingRetry,setPendingRetry]=useState<{item:ModuleItem;transcript:string;moduleId:string}|null>(null);
@@ -88,6 +88,7 @@ export default function Module() {
     for (const vowel of vowels) void resolveTtsAudio(vowel.content_text, 1, { mode: 'auto' });
   }, [data]);
 
+  const { data: path } = useQuery({ queryKey: ['student-learn-path'], queryFn: () => api<{effective_level:string}>('/student/learn/path', {auth:true}) });
   const submitAttempt = useMutation({meta:{silentFeedback:true},
     mutationFn: async ({ item, transcript, moduleId: attemptModuleId }: { item: ModuleItem; transcript: string; moduleId:string }) => {
       const saved=await recordVerifiedAnswer({contentId:item.content_id,transcript,source:'practice'});
@@ -107,7 +108,8 @@ export default function Module() {
         accuracy: res.accuracy,
         rewardMessage: res.rewardMessage,
         correct: res.correct,
-        message: readingFeedbackMessage(res.accuracy),
+        message: readingFeedbackForLevel(res.accuracy, path?.effective_level || 'Beginner'),
+        detail: res.guidance?.length ? 'Balikan: '+res.guidance.map(guide=>guide.syllables.join('-')).join(', ') : undefined,
       });
       trackEvent('reading_attempt_completed', { surface: 'lesson' });
       if (res.levelAdvancedTo) navigate('/student/learn');
@@ -240,6 +242,7 @@ export default function Module() {
                     </div>
                     {lastResult?.contentId === item.content_id && (
                       <PronunciationFeedback
+          detail={lastResult.detail}
                         attemptId={lastResult.attemptId}
                         className="mt-4"
                         correct={lastResult.correct}
@@ -264,6 +267,7 @@ export default function Module() {
 
       {lastResult && data.module.instructional_content_type !== 'paragraph' && data.items.some((item) => item.content_id === lastResult.contentId) && (
         <PronunciationFeedback
+          detail={lastResult.detail}
           attemptId={lastResult.attemptId}
           correct={lastResult.correct}
           message={lastResult.message}

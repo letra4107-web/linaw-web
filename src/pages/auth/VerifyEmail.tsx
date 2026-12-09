@@ -3,7 +3,7 @@ import './email-verification.css';
 import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Lightbulb, MailCheck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { api } from '../../lib/api';
 import { isValidEmail } from '../../components/auth/AuthShell';
 import leftImage from '../../assets/illustrations/owl-world/auth-reading-scene.png';
@@ -154,10 +154,6 @@ export default function VerifyEmail() {
           <div className="verify-email-resend"><span /> <p>Hindi natanggap ang code? <button type="button" onClick={resendCode} disabled={resending}><b>{resending ? 'Ipinapadala...' : 'Ipadala muli'}</b></button></p> <span /></div>
           {resendMessage && <p role="status" className="verify-email-resend-status">{resendMessage}</p>}
 
-          <section className="verify-email-help" aria-label="Verification help">
-            <div><span className="verify-email-help-icon"><MailCheck aria-hidden="true" /></span><article><h2>Tingnan ang iyong:</h2><ul><li><CheckCircle2 />Inbox</li><li><CheckCircle2 />Spam / Junk</li><li><CheckCircle2 />Promotions</li></ul></article></div>
-            <div><span className="verify-email-help-icon tip"><Lightbulb aria-hidden="true" /></span><article><h2>Tip:</h2><p>Minsan napupunta ang email sa Spam o Promotions. Pakisuri din doon kung hindi mo makita.</p></article></div>
-          </section>
         </div>
       </section>
     </main>

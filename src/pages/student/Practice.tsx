@@ -9,7 +9,7 @@ import { api } from '../../lib/api';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce, type RecognitionHandle } from '../../lib/speech';
 import { getSyllableParts } from '../../lib/practiceSyllables';
 import { getReadingAssistantSettings } from '../../lib/readingAssistantSettings';
-import { readingFeedbackMessage } from '../../lib/feedbackMessages';
+import { readingFeedbackForLevel } from '../../lib/feedbackMessages';
 import { SyllableKaraokeText } from '../../components/SyllableKaraokeText';
 import { PronunciationFeedback } from '../../components/PronunciationFeedback';
 import { IconLabel } from '../../components/a11y/IconLabel';
@@ -67,7 +67,7 @@ export default function Practice() {
   const [correctWords, setCorrectWords] = useState<Set<string>>(() => new Set());
   const [listening, setListening] = useState(false);
   const [savingAttempt, setSavingAttempt] = useState(false);
-  const [lastResult, setLastResult] = useState<{ attemptId: string; transcript: string; accuracy: number; correct: boolean; message: string; rewardMessage: string } | null>(
+  const [lastResult, setLastResult] = useState<{ attemptId: string; transcript: string; accuracy: number; correct: boolean; message: string; rewardMessage: string; detail?:string } | null>(
     null,
   );
   const [error, setError] = useState<string | null>(null);
@@ -177,7 +177,7 @@ export default function Practice() {
     saveInFlight.current=true;setSavingAttempt(true);
     try{const saved=await recordVerifiedAnswer({...input,source:'practice'});const result=saved.result;
       setPendingRetry(null);setError(null);
-      setLastResult({attemptId:crypto.randomUUID(),transcript:input.transcript,accuracy:result.accuracy,correct:result.correct,message:readingFeedbackMessage(result.accuracy),rewardMessage:practiceRewardMessage(saved)});
+      setLastResult({attemptId:crypto.randomUUID(),transcript:input.transcript,accuracy:result.accuracy,correct:result.correct,message:readingFeedbackForLevel(result.accuracy,path?.effective_level || 'Beginner'),detail:result.guidance?.length ? 'Balikan: '+result.guidance.map(guide=>guide.syllables.join('-')).join(', ') : undefined,rewardMessage:practiceRewardMessage(saved)});
       if (result.correct) setCorrectWords(previous => new Set(previous).add(input.contentId));
       if(!saved.replayed)setStreak(s=>result.correct?s+1:0);
       trackEvent('reading_attempt_completed',{surface:'practice',mode,correct:result.correct});
@@ -356,6 +356,7 @@ export default function Practice() {
 
             {lastResult && (
               <PronunciationFeedback
+                detail={lastResult.detail}
                 attemptId={lastResult.attemptId}
                 className="w-full"
                 correct={lastResult.correct}

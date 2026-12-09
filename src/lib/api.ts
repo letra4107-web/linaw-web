@@ -51,7 +51,9 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
     const detail = typeof payload === 'object' && payload && 'detail' in payload
       ? String((payload as { detail: unknown }).detail)
       : '';
-    throw Object.assign(new Error(tagalogError(message)), { status: res.status, detail });
+    const data = typeof payload === 'object' && payload ? payload as Record<string, unknown> : {};
+    const original = { message: data.message || message, code: data.code, field: data.field, status: res.status, data };
+    throw Object.assign(new Error(tagalogError(original)), { status: res.status, detail, code: data.code, field: data.field, data, rawMessage: message });
   }
 
   return payload as T;

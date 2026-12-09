@@ -123,7 +123,7 @@ export function PronunciationFeedback({ correct, message, accuracy, transcript, 
     </div>}
     {(word || transcript || detail) && <dl className="reading-feedback-details">
       {word && <div><dt>Babasahin</dt><dd>{word}</dd></div>}
-      {transcript ? <div><dt>Narinig na bigkas</dt><dd>{transcript}</dd></div> : detail && <div><dt>Detalye ng pagsubok</dt><dd>{detail}</dd></div>}
+      {transcript && <div><dt>Narinig na bigkas</dt><dd>{transcript}</dd></div>}{detail && <div><dt>Gabay sa pagbasa</dt><dd>{detail}</dd></div>}
     </dl>}
   </div>;
   if (!autoPlay) return <div role="status" aria-live="polite" className={`reading-feedback-inline ${className}`}>

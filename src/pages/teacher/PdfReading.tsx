@@ -1,3 +1,5 @@
+import { DateInput } from '../../components/forms/DateInput';
+import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { tagalogError } from '../../lib/validationMessages';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -98,7 +100,7 @@ function EditForm({ material, onSaved, onCancel }: { material: PdfMaterial; onSa
         className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm"
       />
       <div className="grid grid-cols-2 gap-3">
-        <select
+        <SearchableDropdown
           aria-label="Baguhin ang baitang ng PDF" disabled={save.isPending}
           value={gradeLevel}
           onChange={(e) => setGradeLevel(e.target.value)}
@@ -110,8 +112,8 @@ function EditForm({ material, onSaved, onCancel }: { material: PdfMaterial; onSa
               Grade {g}
             </option>
           ))}
-        </select>
-        <select
+        </SearchableDropdown>
+        <SearchableDropdown
           aria-label="Baguhin ang reading level ng PDF" disabled={save.isPending}
           value={level}
           onChange={(e) => setLevel(e.target.value)}
@@ -121,7 +123,7 @@ function EditForm({ material, onSaved, onCancel }: { material: PdfMaterial; onSa
           <option value="Beginner">Beginner</option>
           <option value="Intermediate">Intermediate</option>
           <option value="Advanced">Advanced</option>
-        </select>
+        </SearchableDropdown>
       </div>
       {error && <p className="text-sm text-[var(--color-danger)]">{error}</p>}
       <div className="flex gap-2">
@@ -331,7 +333,7 @@ export default function PdfReading() {
           className="min-h-12 w-full rounded-2xl border border-[var(--color-border)] bg-white/80 px-4"
         />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <select
+          <SearchableDropdown
             aria-label="Baitang ng PDF" disabled={upload.isPending}
             value={gradeLevel}
             onChange={(e) => setGradeLevel(e.target.value)}
@@ -343,8 +345,8 @@ export default function PdfReading() {
                 Grade {g}
               </option>
             ))}
-          </select>
-          <select
+          </SearchableDropdown>
+          <SearchableDropdown
             aria-label="Reading Level ng PDF" disabled={upload.isPending}
             value={level}
             onChange={(e) => setLevel(e.target.value)}
@@ -354,7 +356,7 @@ export default function PdfReading() {
             <option value="Beginner">Beginner</option>
             <option value="Intermediate">Intermediate</option>
             <option value="Advanced">Advanced</option>
-          </select>
+          </SearchableDropdown>
         </div>
         <input
           ref={fileInput} aria-label="Pumili ng PDF" disabled={upload.isPending}
@@ -552,7 +554,7 @@ export default function PdfReading() {
                   <li className="w-full">
                     <label className="flex max-w-xs flex-col gap-1 text-sm font-medium">
                       Takdang araw <span className="font-normal text-[var(--color-text-muted)]">(optional)</span>
-                      <input type="date" value={assignmentDueDate} onChange={(event) => setAssignmentDueDate(event.target.value)} className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2" />
+                      <DateInput type="date" value={assignmentDueDate} onChange={(event) => setAssignmentDueDate(event.target.value)} className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2" />
                     </label>
                     <p className="mt-1 text-xs text-[var(--color-text-muted)]">Kapag may takdang araw, lalabas ito sa Mga Deadline ng mag-aaral.</p>
                   </li>

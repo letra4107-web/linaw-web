@@ -1,3 +1,5 @@
+import { DateInput } from '../../components/forms/DateInput';
+import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Award, BookOpen, CalendarDays, ClipboardCheck, CheckCircle2, FileText, LogIn, Monitor, Pencil, ShieldAlert, Smartphone, UserPlus, UsersRound, XCircle } from 'lucide-react';
@@ -69,18 +71,18 @@ export default function AuditLogs() {
       <AdminHero title="Audit Trail" icon={<ClipboardCheck />} eyebrow="Monitoring and security" description="Track and review important activities in your system. Your records remain clear, secure, and easy to manage." />
       <AdminStats items={[{ value: total.toLocaleString(), label: 'Total Records', detail: 'All recorded activities', icon: <FileText /> }, { value: activeUsers, label: 'Active Users', detail: 'On this page of records', icon: <UsersRound /> }, { value: failed, label: 'Needs Attention', detail: 'Unsuccessful activities', icon: <ShieldAlert />, color: 'mint' }, { value: day(latest), label: 'Latest Activity', detail: 'Most recent record in the system', icon: <CalendarDays />, color: 'violet' }]} />
 
-      <section className="audit-filterbar rounded-2xl border p-3 shadow-card"><label><span>Search user or action</span><input type="search" value={search} maxLength={160} placeholder="Name or action…" onChange={event => { setSearch(event.target.value); setPage(1); }} /></label><label><span>From date</span><input type="date" aria-label="From date" value={from} max={to || undefined} onChange={event => { setFrom(event.target.value); setPage(1); }} /></label><label><span>To date</span><input type="date" aria-label="To date" value={to} min={from || undefined} onChange={event => { setTo(event.target.value); setPage(1); }} /></label>
+      <section className="audit-filterbar rounded-2xl border p-3 shadow-card"><label><span>Search user or action</span><input type="search" value={search} maxLength={160} placeholder="Name or action…" onChange={event => { setSearch(event.target.value); setPage(1); }} /></label><label><span>From date</span><DateInput type="date" aria-label="From date" value={from} max={to || undefined} onChange={event => { setFrom(event.target.value); setPage(1); }} /></label><label><span>To date</span><DateInput type="date" aria-label="To date" value={to} min={from || undefined} onChange={event => { setTo(event.target.value); setPage(1); }} /></label>
         <label>
           <span>Role</span>
-          <select value={role} onChange={(event) => { setRole(event.target.value); setPage(1); }}>
+          <SearchableDropdown value={role} onChange={(event) => { setRole(event.target.value); setPage(1); }}>
             <option value="">All users</option><option value="student">Students</option><option value="parent">Parents</option><option value="teacher">Teachers</option><option value="admin">Admin</option>
-          </select>
+          </SearchableDropdown>
         </label>
         <label>
           <span>Status</span>
-          <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
+          <SearchableDropdown value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
             <option value="">All activities</option><option value="successful">Successful</option><option value="failed">Failed</option>
-          </select>
+          </SearchableDropdown>
         </label>
         <button type="button" onClick={resetFilters}>Reset</button>
       </section>

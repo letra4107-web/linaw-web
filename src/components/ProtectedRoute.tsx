@@ -28,5 +28,7 @@ export function ProtectedRoute({ role, children }: ProtectedRouteProps) {
     return <Navigate to={dashboardPathForRole(identity.role)} replace />;
   }
 
+  if (identity.teacherPending) return <Navigate to="/teacher-first-password" replace />;
+
   return <>{children}</>;
 }

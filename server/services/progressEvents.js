@@ -1,3 +1,4 @@
+const {readingGuidance}=require('../lib/readingGuidance');
 const { compareReading } = require('../lib/readingAccuracy');
 const { scorePronunciation, PRACTICE_PASSING_SCORE } = require('./mobileSpeechScoring');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -90,6 +91,7 @@ async function recordProgressEvent(client, studentId, eventId, body) {
     || (attemptXp>0 && (!['mobile','web'].includes(event.channel) || event.source!=='practice' || score.accuracy>=PRACTICE_PASSING_SCORE))
     || (data.baseReward.xpAwarded>0 && (!['mobile','web'].includes(event.channel) || event.source!=='practice' || score.accuracy<PRACTICE_PASSING_SCORE))
     || (data.replayed && data.xpAwarded !== 0)) throw rpcFailure();
+  if(event.channel==='web' && event.source==='practice' && !score.correct) data.result.guidance=readingGuidance(event.expected_text,score);
   data.attemptReward = { xpAwarded: attemptXp };
   // A verified-day trigger runs at commit. Refresh its fields rather than
   // returning the v2 function's snapshot taken before that trigger.

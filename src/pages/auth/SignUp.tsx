@@ -47,18 +47,20 @@ export default function SignUp() {
 
   const validate = (cleanEmail: string): FieldErrors => {
     const errors: FieldErrors = {};
-    if (firstName.trim().length < 2) errors.firstName = 'Ilagay ang iyong pangalan.';
-    if (lastName.trim().length < 2) errors.lastName = 'Ilagay ang iyong apelyido.';
-    if (!cleanEmail) errors.email = 'Kailangan ang email.';
-    else if (!isValidEmail(cleanEmail)) errors.email = "Hindi wasto ang email address.";
-    if (!password) errors.password = 'Kailangan ang password.';
+    if (!firstName.trim()) errors.firstName = 'Kailangang punan ang patlang na ito.';
+    else if (firstName.trim().length < 2) errors.firstName = 'Kailangang may 2 o higit pang letra ang pangalan.';
+    if (!lastName.trim()) errors.lastName = 'Kailangang punan ang patlang na ito.';
+    else if (lastName.trim().length < 2) errors.lastName = 'Kailangang may 2 o higit pang letra ang apelyido.';
+    if (!cleanEmail) errors.email = 'Kailangang punan ang patlang na ito.';
+    else if (!isValidEmail(cleanEmail)) errors.email = "Hindi wastong email.";
+    if (!password) errors.password = 'Kailangang punan ang patlang na ito.';
     else if (/\s/.test(password)) errors.password = 'Hindi maaaring may espasyo ang password.';
     else if (password.length < 8) errors.password = "Kailangang may hindi bababa sa 8 karakter ang password.";
-    else if (!/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
-      errors.password = 'Kailangan ng malaking letra at numero ang password.';
-    }
-    if (!confirmPassword) errors.confirmPassword = 'Kumpirmahin ang password.';
-    else if (password !== confirmPassword) errors.confirmPassword = 'Hindi magkatugma ang password.';
+    else if (password.length > 128) errors.password = 'Hanggang 128 karakter lamang ang password.';
+    else if (!/[A-Z]/.test(password)) errors.password = 'Lagyan ng malaking letra ang password.';
+    else if (!/[0-9]/.test(password)) errors.password = 'Lagyan ng numero ang password.';
+    if (!confirmPassword) errors.confirmPassword = 'Kailangang punan ang patlang na ito.';
+    else if (password !== confirmPassword) errors.confirmPassword = 'Hindi magkatugma ang mga password.';
     if (!agreedToTerms) errors.agreedToTerms = 'Kailangan mong sumang-ayon sa Mga Tuntunin at Kundisyon.';
     return errors;
   };

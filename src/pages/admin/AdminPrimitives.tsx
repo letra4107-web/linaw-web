@@ -1,3 +1,4 @@
+import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, UsersRound, X } from 'lucide-react';
@@ -26,10 +27,10 @@ export function ProgressRing({ value, label = 'Overall Progress' }: { value: num
 }
 export function ProgressBar({ value }: { value: number }) { return <span className="admin-progress-bar"><i style={{ width: `${Math.min(100, Math.max(0, value))}%` }} /></span>; }
 export function Pagination({ page, pages, onChange, label }: { page: number; pages: number; onChange: (page: number) => void; label?: string }) {
-  return <footer className="admin-pagination">{label && <span>{label}</span>}<nav aria-label="Pagination"><button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)}><ArrowLeft />Previous</button><label className="admin-page-jump"><span className="sr-only">Go to page</span><select aria-label="Go to page" value={page} onChange={event => onChange(Number(event.target.value))}>{Array.from({ length: pages }, (_, index) => <option key={index + 1} value={index + 1}>Page {index + 1} / {pages}</option>)}</select></label><button type="button" disabled={page >= pages} onClick={() => onChange(page + 1)}>Next<ArrowRight /></button></nav></footer>;
+  return <footer className="admin-pagination">{label && <span>{label}</span>}<nav aria-label="Pagination"><button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)}><ArrowLeft />Previous</button><label className="admin-page-jump"><span className="sr-only">Go to page</span><SearchableDropdown aria-label="Go to page" value={page} onChange={event => onChange(Number(event.target.value))}>{Array.from({ length: pages }, (_, index) => <option key={index + 1} value={index + 1}>Page {index + 1} / {pages}</option>)}</SearchableDropdown></label><button type="button" disabled={page >= pages} onClick={() => onChange(page + 1)}>Next<ArrowRight /></button></nav></footer>;
 }
 export function EmptyState({ children }: { children: ReactNode }) { return <div className="admin-empty"><BookOpen /><p>{children}</p></div>; }
-export function StatusBadge({ state }: { state?: string }) { const label = state === 'completed' ? 'Completed' : state === 'in_progress' ? 'In Progress' : state === 'locked' ? 'Locked' : state === 'active' ? 'Active' : state === 'disabled' ? 'Disabled' : 'Not Started'; return <span className={`admin-status state-${state || 'not_started'}`}>{state === 'completed' && <Check />}{label}</span>; }
+export function StatusBadge({ state }: { state?: string }) { const label = state === 'completed' ? 'Completed' : state === 'in_progress' ? 'In Progress' : state === 'locked' ? 'Locked' : state === 'pending' ? 'Pending' : state === 'active' ? 'Active' : state === 'disabled' ? 'Disabled' : 'Not Started'; return <span className={`admin-status state-${state || 'not_started'}`}>{state === 'completed' && <Check />}{label}</span>; }
 export function AdminModal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLElement>(null);
   const close = useRef(onClose);

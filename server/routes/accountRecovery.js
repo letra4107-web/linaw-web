@@ -1,3 +1,4 @@
+const {otpRejection}=require('../lib/authValidation');
 const express=require('express');
 const rateLimit=require('express-rate-limit');
 const {createClient}=require('@supabase/supabase-js');
@@ -48,16 +49,16 @@ function createAccountRecoveryRouter({client=supabaseAdmin,mail=sendMail,verifie
  });
  router.post('/complete-password-reset',async(req,res)=>{
   const email=String(req.body?.email||'').trim().toLowerCase(),code=String(req.body?.code||''),password=req.body?.password;
-  if(!validEmail(email))return res.status(400).json({error:'Ilagay ang wastong email address.'});
+  if(!validEmail(email))return res.status(400).json({code:'INVALID_EMAIL',field:'email',error:'Hindi wastong email.'});
   if(!/^(?:\d{6}|\d{8})$/.test(code))return res.status(400).json({error:'Ilagay ang 6 o 8 digit na reset code mula sa email.'});
-  if(typeof password!=='string'||!password)return res.status(400).json({error:'Kailangan ang bagong password.'});
+  if(typeof password!=='string'||!password)return res.status(400).json({code:'REQUIRED_FIELD',field:'password',error:'Kailangang punan ang patlang na ito.'});
   if(/\s/.test(password))return res.status(400).json({error:'Hindi maaaring may espasyo ang password.'});
   if(password.length<8||password.length>128)return res.status(400).json({error:'Kailangang may 8 hanggang 128 karakter ang password.'});
   if(!/[A-Z]/.test(password)||!/[0-9]/.test(password))return res.status(400).json({error:'Kailangan ng malaking letra at numero ang password.'});
   const auth=verifier();
   try{
    const checked=await auth.auth.verifyOtp({email,token:code,type:'recovery'});
-   if(checked.error||!checked.data?.user?.id||checked.data.user.email?.toLowerCase()!==email||!checked.data.session)return res.status(400).json({error:'Mali o paso na ang reset code. Humiling ng panibago.'});
+   if(checked.error||!checked.data?.user?.id||checked.data.user.email?.toLowerCase()!==email||!checked.data.session){const failure=otpRejection(checked.error);return res.status(failure.status).json(failure.body);}
    const changed=await auth.auth.updateUser({password});if(changed.error)throw changed.error;
    return res.json({success:true});
   }catch(error){console.error('[password reset]',{code:error?.code||error?.name});return res.status(503).json({error:'Hindi na-reset ang password. Humiling ng bagong code at subukan muli.'});}
@@ -69,7 +70,11 @@ function createAccountRecoveryRouter({client=supabaseAdmin,mail=sendMail,verifie
   const auth=verifier();
   try{
    const checked=await auth.auth.signInWithPassword({email:current,password});
-   if(checked.error||checked.data?.user?.id!==req.user.id)return res.status(400).json({error:'Hindi tama ang kasalukuyang password.'});
+   if(checked.error){
+    if(/^(invalid_credentials|invalid_password|current_password_invalid)$/.test(checked.error.code||''))return res.status(400).json({code:'CURRENT_PASSWORD_INVALID',field:'password',error:'Mali ang kasalukuyang password.'});
+    throw checked.error;
+   }
+   if(checked.data?.user?.id!==req.user.id)return res.status(403).json({error:'Wala kang pahintulot para rito.'});
    if(canonicalAccountEmail(email)===canonicalAccountEmail(current)||await accountEmailInUse(client,email,req.user.id))return res.status(409).json({error:duplicateEmailMessage});
    // Reauthenticate the current account, then prove control of the new inbox.
    // Use the actual action-link token: Auth's hashed_token field can differ.

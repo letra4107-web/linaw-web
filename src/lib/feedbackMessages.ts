@@ -69,12 +69,22 @@ export function randomFrom(list: string[]): string {
   return list[Math.floor(Math.random() * list.length)];
 }
 export function readingFeedbackBand(accuracy: number): string {
-  if (accuracy >= 90) return 'Excellent';
-  if (accuracy >= 75) return 'Very Good';
-  if (accuracy >= 50) return 'Good Effort';
-  if (accuracy >= 25) return 'Keep Practicing';
-  return 'Encouragement';
+  if (accuracy >= 90) return 'Napakahusay';
+  if (accuracy >= 75) return 'Mahusay';
+  if (accuracy >= 50) return 'Magandang pagsisikap';
+  if (accuracy >= 25) return 'Ipagpatuloy ang pagsasanay';
+  return 'Kaya mo ito';
 }
 export function readingFeedbackMessage(accuracy: number): string {
   return randomFrom(accuracy >= 90 ? CORRECT_MESSAGES : accuracy >= 75 ? MINOR_MISTAKE_MESSAGES : MANY_MISTAKE_MESSAGES);
+}
+
+
+export function readingFeedbackForLevel(accuracy: number, level: string): string {
+ const messages: Record<string, string[]> = {
+  Beginner: ['Magaling! Tama at buo ang iyong pagbasa.','Magandang pagsubok! Makinig at ulitin natin.','Kaya mo ito! Bigkasin natin nang dahan-dahan.'],
+  Intermediate: ['Mahusay! Naibasa mo nang buo ang babasahin.','Mahusay ang pagsisikap! Balikan natin ang ilang salita.','Tuloy lang! Pakinggan at basahin natin nang paisa-isa.'],
+  Advanced: ['Napakahusay! Nakumpleto mo ang lahat ng salita sa babasahin.','Magandang pagbasa! Balikan ang mga salitang kailangang sanayin.','Salamat sa pagsisikap! Hatiin natin sa mas maiikling bahagi ang babasahin.'],
+ };
+ return (messages[level] || messages.Beginner)[accuracy === 100 ? 0 : accuracy >= 75 ? 1 : 2];
 }

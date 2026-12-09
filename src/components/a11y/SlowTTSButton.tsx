@@ -6,7 +6,7 @@ import { playTtsSequence } from '../../lib/ttsPlayer';
 import { stopReadingSequence } from '../../lib/useReadingSequence';
 import { IconLabel } from './IconLabel';
 
-export function SlowTTSButton({ text, label = 'Bigkasin nang mabagal' }: { text: string; label?: string }) {
+export function SlowTTSButton({ text, label = 'Bigkasin nang mabagal', disabled = false }: { text: string; label?: string; disabled?: boolean }) {
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState('');
   const controller = useRef<AbortController | null>(null);
@@ -16,7 +16,7 @@ export function SlowTTSButton({ text, label = 'Bigkasin nang mabagal' }: { text:
     return () => { controller.current?.abort(); controller.current = null; };
   }, [text]);
   if (!needsSlowFilipinoPronunciation(text)) return null;
-  return <><button type="button" disabled={playing} onClick={async () => {
+  return <><button type="button" disabled={disabled || playing} onClick={async () => {
     if (controller.current) return;
     stopReadingSequence();
     const request = new AbortController(); controller.current = request;

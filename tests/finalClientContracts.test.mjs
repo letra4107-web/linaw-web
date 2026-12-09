@@ -41,8 +41,8 @@ test('final frontend API handles expired/missing sessions without inventing an a
 });
 test('final frontend API distinguishes JSON service failures and non-JSON gateway failures', async () => {
   const h = apiHarness([response({ error: 'Isolated unavailable', detail: 'Retry later' }, { status: 503 }), response('Unavailable', { status: 502, json: false })]);
-  await assert.rejects(h.api('/admin/users'), error => error.status === 503 && error.detail === 'Retry later' && /Hindi makumpleto/.test(error.message) && !error.message.includes('Isolated'));
-  await assert.rejects(h.api('/admin/users'), error => error.status === 502 && /Hindi makumpleto/.test(error.message));
+  await assert.rejects(h.api('/admin/users'), error => error.status === 503 && error.detail === 'Retry later' && /Hindi magamit ang serbisyo/.test(error.message) && !error.message.includes('Isolated'));
+  await assert.rejects(h.api('/admin/users'), error => error.status === 502 && /Hindi magamit ang serbisyo/.test(error.message));
 });
 test('final frontend API warns once for version drift and handles non-JSON success', async () => {
   const h = apiHarness([response('ready', { version: null, json: false }), response({ ok: true }, { version: '2' })]);

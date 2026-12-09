@@ -1,3 +1,5 @@
+import { DateInput } from '../../components/forms/DateInput';
+import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Plus, UsersRound, X } from 'lucide-react';
@@ -76,8 +78,8 @@ export default function TeacherCalendar() {
     {!query.isLoading && !query.error && !students.length && <p className="teacher-calendar-notice">Mag-link muna ng mag-aaral sa Mga Mag-aaral upang makapagtakda ng iskedyul.</p>}
 
     <section className="teacher-calendar-toolbar" aria-label="Mga filter ng kalendaryo">
-      <label>Mag-aaral<select value={studentId} onChange={event => setStudentId(event.target.value)}><option value="">Lahat ng mag-aaral</option>{students.map(student => <option value={student.id} key={student.id}>{student.name} · Grade {student.grade_level}</option>)}</select></label>
-      <label>Buwan<input aria-label="Buwan ng iskedyul" type="month" min="1900-01" max="2200-12" required value={month} onChange={event => chooseMonth(event.target.value)} /></label>
+      <label>Mag-aaral<SearchableDropdown value={studentId} onChange={event => setStudentId(event.target.value)}><option value="">Lahat ng mag-aaral</option>{students.map(student => <option value={student.id} key={student.id}>{student.name} · Grade {student.grade_level}</option>)}</SearchableDropdown></label>
+      <label>Buwan<DateInput aria-label="Buwan ng iskedyul" type="month" min="1900-01" max="2200-12" required value={month} onChange={event => chooseMonth(event.target.value)} /></label>
       <button className="teacher-calendar-primary" type="button" onClick={start} disabled={!canCreate}><Plus aria-hidden="true" />Magdagdag ng Iskedyul</button>
     </section>
 
@@ -111,12 +113,12 @@ export default function TeacherCalendar() {
     {open && <dialog ref={dialog} className="teacher-calendar-dialog" aria-labelledby="teacher-calendar-form-title" onCancel={event => { if (pending) event.preventDefault(); else setOpen(false); }}>
       <form className="teacher-calendar-form" onSubmit={event => { event.preventDefault(); if (busy.current || !dirty || invalidTime) return; busy.current = true; change.mutate(); }}>
         <header><div><p>KALENDARYO NG GURO</p><h2 id="teacher-calendar-form-title">{editing ? 'I-edit ang Iskedyul' : 'Bagong Iskedyul'}</h2></div><button type="button" className="teacher-calendar-icon" disabled={pending} aria-label="Isara ang form" onClick={() => setOpen(false)}><X aria-hidden="true" /></button></header>
-        <label>Mag-aaral<select required value={form.child_id} disabled={pending || Boolean(editing)} onChange={event => setForm({ ...form, child_id: event.target.value })}><option value="">Pumili ng mag-aaral</option>{students.map(student => <option key={student.id} value={student.id}>{student.name}</option>)}</select></label>
+        <label>Mag-aaral<SearchableDropdown required value={form.child_id} disabled={pending || Boolean(editing)} onChange={event => setForm({ ...form, child_id: event.target.value })}><option value="">Pumili ng mag-aaral</option>{students.map(student => <option key={student.id} value={student.id}>{student.name}</option>)}</SearchableDropdown></label>
         <label>Pamagat<input autoFocus required maxLength={150} value={form.title} disabled={pending} placeholder="Hal. Pagsasanay sa pagbasa" onChange={event => setForm({ ...form, title: event.target.value })} /></label>
-        <label>Uri<select value={form.activity_type} disabled={pending} onChange={event => setForm({ ...form, activity_type: event.target.value })}>{types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label>Petsa<input type="date" required min="1900-01-01" max="2200-12-31" value={form.scheduled_date} disabled={pending} onChange={event => setForm({ ...form, scheduled_date: event.target.value })} /></label>
-        <label>Oras ng Simula (opsyonal)<input type="time" value={form.start_time} disabled={pending} onChange={event => setForm({ ...form, start_time: event.target.value })} /></label>
-        <label>Oras ng Pagtatapos (opsyonal)<input type="time" value={form.end_time} disabled={pending} aria-invalid={invalidTime || undefined} aria-describedby={invalidTime ? 'teacher-calendar-time-error' : undefined} onChange={event => setForm({ ...form, end_time: event.target.value })} /></label>
+        <label>Uri<SearchableDropdown value={form.activity_type} disabled={pending} onChange={event => setForm({ ...form, activity_type: event.target.value })}>{types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</SearchableDropdown></label>
+        <label>Petsa<DateInput type="date" required min="1900-01-01" max="2200-12-31" value={form.scheduled_date} disabled={pending} onChange={event => setForm({ ...form, scheduled_date: event.target.value })} /></label>
+        <label>Oras ng Simula (opsyonal)<DateInput type="time" value={form.start_time} disabled={pending} onChange={event => setForm({ ...form, start_time: event.target.value })} /></label>
+        <label>Oras ng Pagtatapos (opsyonal)<DateInput type="time" value={form.end_time} disabled={pending} aria-invalid={invalidTime || undefined} aria-describedby={invalidTime ? 'teacher-calendar-time-error' : undefined} onChange={event => setForm({ ...form, end_time: event.target.value })} /></label>
         {invalidTime && <p className="full" id="teacher-calendar-time-error" role="alert">Dapat mas huli ang oras ng pagtatapos kaysa sa simula.</p>}
         <label className="full">Mga Detalye (opsyonal)<textarea maxLength={1000} rows={3} value={form.description} disabled={pending} onChange={event => setForm({ ...form, description: event.target.value })} /></label>
         <p className="full teacher-calendar-form-note">Lahat ng oras ay oras sa Pilipinas. Makikita ng magulang ang iskedyul; guro lamang ang makakapag-edit nito.</p>

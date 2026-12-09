@@ -1,3 +1,4 @@
+import { tagalogError } from './validationMessages';
 let activeToast: HTMLElement | null = null;
 let dismissTimer: number | undefined;
 let countdownTimer: number | undefined;
@@ -28,7 +29,7 @@ export function showFormFeedback(message: string, success = true) {
   const title = document.createElement('strong');
   title.textContent = success ? 'Matagumpay!' : 'May problema';
   const body = document.createElement('span');
-  body.textContent = message;
+  body.textContent = success ? message : tagalogError(message);
   const countdown=document.createElement('small');
   countdown.className='form-feedback-countdown';
   countdown.setAttribute('aria-hidden','true');

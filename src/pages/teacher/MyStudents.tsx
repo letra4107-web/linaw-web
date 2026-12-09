@@ -1,3 +1,4 @@
+import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { SpriteArtwork } from '../../components/illustrations/SpriteArtwork';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -33,6 +34,8 @@ export default function MyStudents() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [sectionFilter,setSectionFilter]=useState('all');
+  const sectionsQuery=useQuery({queryKey:['teacher-sections',user?.id],enabled:Boolean(user),queryFn:async()=>{const sections=await supabase.from('class_sections').select('id,name,grade_level,section_students(student_id)').eq('adviser_id',user!.id).order('grade_level').order('name');if(sections.error)throw sections.error;return sections.data as {id:string;name:string;grade_level:number;section_students:{student_id:string}[]}[];}});
   const [gradeFilter, setGradeFilter] = useState('all');
   const [levelFilter, setLevelFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -74,6 +77,7 @@ export default function MyStudents() {
   const validSelected = selectedIds.filter((id) => rosterIds.includes(id));
   const normalized = query.trim().toLowerCase();
   const filtered = studentRows.filter((row) => (gradeFilter === 'all' || String(row.children?.grade_level) === gradeFilter)
+    && (sectionFilter === 'all' || sectionsQuery.data?.find(section=>section.id===sectionFilter)?.section_students.some(student=>student.student_id===row.student_id))
     && (levelFilter === 'all' || (row.item?.level ?? 'Beginner').toLowerCase() === levelFilter)
     && (statusFilter === 'all' || (statusFilter === 'attention' ? row.needsAttention : !row.needsAttention))
     && (!normalized || [row.children?.name, row.children?.username, row.student_id].some((value) => value?.toLowerCase().includes(normalized)))
@@ -106,13 +110,13 @@ export default function MyStudents() {
       </div>
       <div className="ts-hero-visual" aria-hidden="true"><span className="ts-hero-books"><SpriteArtwork source={studentHeaderArtwork} columns={4} rows={2} index={1} /></span><span className="ts-hero-readers"><SpriteArtwork source={studentHeaderArtwork} columns={4} rows={2} index={0} /></span></div>
     </header>
-    <QueryErrorNotice error={dataError || recentQuery.error} onRetry={() => { void rosterQuery.refetch(); if (rosterIds.length) { void progressQuery.refetch(); void recentQuery.refetch(); } }} />
+    <label className="tra-class-filter">Klase<SearchableDropdown aria-label="Klase" value={sectionFilter} onChange={event=>{setSectionFilter(event.target.value);setPage(1);}}><option value="all">Lahat ng aking klase</option>{sectionsQuery.data?.map(section=><option value={section.id} key={section.id}>Baitang {section.grade_level} · {section.name}</option>)}</SearchableDropdown></label><QueryErrorNotice error={dataError || recentQuery.error || sectionsQuery.error} onRetry={() => { void rosterQuery.refetch(); void sectionsQuery.refetch(); if (rosterIds.length) { void progressQuery.refetch(); void recentQuery.refetch(); } }} />
     <section className="ts-metrics" aria-label="Buod ng mga mag-aaral">{metrics.map(({ Icon, value, title, detail, tone, action, decoration: Decoration }) => <button type="button" className={`ts-metric ${tone}`} key={title} onClick={() => { action(); setPage(1); document.getElementById('ts-student-list')?.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }} disabled={pending || Boolean(dataError) || !studentRows.length}><span className="ts-metric-icon"><Icon aria-hidden /></span><span className="ts-metric-copy"><b>{value}</b><strong>{title}</strong><small>{detail}</small></span><ChevronRight className="ts-metric-chevron" aria-hidden /><Decoration className="ts-metric-decoration" aria-hidden /></button>)}</section>
     <section className="ts-filters" aria-label="Hanapin at i-filter ang mga mag-aaral">
       <label className="ts-search"><Search aria-hidden /><span className="sr-only">Maghanap ng mag-aaral</span><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Maghanap ng mag-aaral (pangalan, username, o ID)..." /></label>
-      <label><GraduationCap aria-hidden /><span className="sr-only">Baitang</span><select aria-label="Baitang" value={gradeFilter} onChange={(event) => { setGradeFilter(event.target.value); setPage(1); }}><option value="all">Lahat ng Baitang</option>{gradeLevels.map((grade) => <option key={grade} value={grade}>{grade === 0 ? 'Kindergarten' : `Grade ${grade}`}</option>)}</select></label>
-      <label><BookOpen aria-hidden /><span className="sr-only">Reading Level</span><select aria-label="Reading Level" value={levelFilter} onChange={(event) => { setLevelFilter(event.target.value); setPage(1); }}><option value="all">Lahat ng Reading Level</option>{levels.map((level) => <option key={level} value={level.toLowerCase()}>{level}</option>)}</select></label>
-      <label><Filter aria-hidden /><span className="sr-only">Status</span><select aria-label="Status" value={statusFilter} disabled={Boolean(progressQuery.error)} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}><option value="all">Lahat ng Status</option><option value="active">Active</option><option value="attention">Needs attention</option></select></label>
+      <label><GraduationCap aria-hidden /><span className="sr-only">Baitang</span><SearchableDropdown aria-label="Baitang" value={gradeFilter} onChange={(event) => { setGradeFilter(event.target.value); setPage(1); }}><option value="all">Lahat ng Baitang</option>{gradeLevels.map((grade) => <option key={grade} value={grade}>{grade === 0 ? 'Kindergarten' : `Grade ${grade}`}</option>)}</SearchableDropdown></label>
+      <label><BookOpen aria-hidden /><span className="sr-only">Reading Level</span><SearchableDropdown aria-label="Reading Level" value={levelFilter} onChange={(event) => { setLevelFilter(event.target.value); setPage(1); }}><option value="all">Lahat ng Reading Level</option>{levels.map((level) => <option key={level} value={level.toLowerCase()}>{level}</option>)}</SearchableDropdown></label>
+      <label><Filter aria-hidden /><span className="sr-only">Status</span><SearchableDropdown aria-label="Status" value={statusFilter} disabled={Boolean(progressQuery.error)} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}><option value="all">Lahat ng Status</option><option value="active">Active</option><option value="attention">Needs attention</option></SearchableDropdown></label>
     </section>
     {validSelected.length > 0 && <div className="ts-selection" role="status"><span>{validSelected.length} mag-aaral ang napili</span><button type="button" onClick={() => { setOnlySelected((value) => !value); setPage(1); }} aria-pressed={onlySelected}>{onlySelected ? 'Ipakita ang lahat' : 'Tingnan ang napili'}</button><button type="button" onClick={() => { setSelectedIds([]); setOnlySelected(false); }}>Alisin ang pagpili <X aria-hidden /></button></div>}
     <section id="ts-student-list" className="ts-table-card" aria-label="Listahan ng mga mag-aaral">

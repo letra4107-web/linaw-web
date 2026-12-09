@@ -1,3 +1,5 @@
+import { READING_LEVEL_OPTIONS } from '../../lib/teacherReading';
+import { TeacherReadingActivities } from '../../components/student/TeacherReadingActivities';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -111,7 +113,7 @@ function ModulesTab() {
     {isPending && <div className="learn-ref-empty" role="status"><span aria-hidden="true">📚</span><p>Inihahanda ang iyong mga aralin…</p></div>}
     {data && <section className="learn-ref-path" aria-labelledby="learn-ref-path-title">
       <span className="learn-ref-path-icon"><Target size={35} aria-hidden="true" /></span>
-      <div className="learn-ref-path-content"><div className="learn-ref-path-heading"><div><h2 id="learn-ref-path-title">Iyong Landas</h2><p>Antas: <strong>{data.effective_level}</strong></p></div><span>{completed}/{modules.length} modyul</span></div>
+      <div className="learn-ref-path-content"><div className="learn-ref-path-heading"><div><h2 id="learn-ref-path-title">Iyong Landas</h2><p>Antas: <strong>{READING_LEVEL_OPTIONS.find(option=>option.value===data.effective_level)?.label || data.effective_level}</strong></p></div><span>{completed}/{modules.length} modyul</span></div>
         <div className="learn-ref-path-progress" role="progressbar" aria-label="Kabuuang progreso sa mga modyul" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span><i style={{ width: `${percent}%` }} /></span><strong>{percent}%</strong></div>
         <p className="learn-ref-path-note">{modules.length > 0 && completed === modules.length ? 'Ang galing! Natapos mo ang lahat ng modyul sa antas na ito.' : 'Magandang simula! Ipagpatuloy lang.'}</p>
       </div><img src={lessonBooks} alt="" aria-hidden="true" />
@@ -212,10 +214,10 @@ export default function Learn() {
   return <div className="student-learn-reference student-learn-course-list">
     <header className="learn-ref-hero"><div className="learn-ref-hero-illustration"><OwlCompanion /></div><div className="learn-ref-hero-copy"><p>Ipagpatuloy ang pagkatuto</p><h1>Aralin</h1><p>Piliin ang modyul at simulan ang iyong paglalakbay sa pagbasa!</p></div><blockquote className="learn-ref-quote">Bawat aralin, isang hakbang patungo sa mas malaking tagumpay! <Heart size={18} fill="currentColor" aria-hidden="true" /></blockquote></header>
     <div ref={tabsRef} className="learn-ref-tabs" role="tablist" aria-label="Uri ng aralin">
-      {([{ value: 'modules' as const, icon: BookOpen, label: 'Mga Modyul' }, { value: 'pdf' as const, icon: FileText, label: 'Mga Aralin' }, { value: 'homework' as const, icon: FileText, label: 'Takdang-Aralin' }]).map(({ value, icon: Icon, label }) => <button key={value} id={`learn-tab-${value}`} data-tab={value} type="button" role="tab" aria-controls={`learn-panel-${value}`} aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)} onKeyDown={onTabKeyDown}><Icon size={20} aria-hidden="true" />{label}</button>)}
+      {([{ value: 'modules' as const, icon: BookOpen, label: 'Mga Modyul' }, { value: 'pdf' as const, icon: FileText, label: 'Mga Gawain' }, { value: 'homework' as const, icon: FileText, label: 'Takdang-Aralin' }]).map(({ value, icon: Icon, label }) => <button key={value} id={`learn-tab-${value}`} data-tab={value} type="button" role="tab" aria-controls={`learn-panel-${value}`} aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)} onKeyDown={onTabKeyDown}><Icon size={20} aria-hidden="true" />{label}</button>)}
     </div>
     <div id="learn-panel-modules" role="tabpanel" aria-labelledby="learn-tab-modules" tabIndex={0} hidden={tab !== 'modules'}>{tab === 'modules' && <ModulesTab />}</div>
-    <div id="learn-panel-pdf" role="tabpanel" aria-labelledby="learn-tab-pdf" tabIndex={0} hidden={tab !== 'pdf'} className="learn-ref-teacher">{tab === 'pdf' && <PdfTab />}</div>
-    <div id="learn-panel-homework" role="tabpanel" aria-labelledby="learn-tab-homework" tabIndex={0} hidden={tab !== 'homework'}>{tab === 'homework' && <StudentHomework />}</div>
+    <div id="learn-panel-pdf" role="tabpanel" aria-labelledby="learn-tab-pdf" tabIndex={0} hidden={tab !== 'pdf'} className="learn-ref-teacher">{tab === 'pdf' && <div className="flex flex-col gap-8"><TeacherReadingActivities delivery="practice" /><PdfTab /></div>}</div>
+    <div id="learn-panel-homework" role="tabpanel" aria-labelledby="learn-tab-homework" tabIndex={0} hidden={tab !== 'homework'}>{tab === 'homework' && <div className="flex flex-col gap-8"><TeacherReadingActivities delivery="homework" /><StudentHomework /></div>}</div>
   </div>;
 }

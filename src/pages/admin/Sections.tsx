@@ -1,3 +1,4 @@
+import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,7 +8,7 @@ import { AdminHero, AdminStats } from './AdminPrimitives';
 
 import books from '../../assets/illustrations/owl-world/books.png';
 
-type Teacher = { id: string; name: string | null; email: string };
+type Teacher = { id: string; name: string | null; email: string; gradeLevels:number[] };
 type Section = { id: string; name: string; grade_level: number; adviser_id: string; capacity: number; is_reading_support: boolean; studentCount: number };
 type SectionStudent = { id: string; name: string; grade_level: number; assigned: boolean };
 type SectionRoster = { section: Pick<Section, 'id' | 'name' | 'grade_level' | 'capacity'>; students: SectionStudent[]; assignedCount: number };
@@ -62,13 +63,13 @@ export default function Sections() {
       <form onSubmit={(event) => { event.preventDefault(); setError(null); create.mutate(); }} className="sections-create">
         <header><b><Plus /></b><div><h2>Create Section</h2><p>Add a new section for your students.</p></div><img src={books} alt="" /></header>
         <label>Name <em>*</em><span className="sections-field"><BookOpen /><input required value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Grade 3-A" /></span></label>
-        <label>Grade <em>*</em><span className="sections-field"><GraduationCap /><select value={grade} onChange={(event) => setGrade(event.target.value)}>{[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={level}>Grade {level}</option>)}</select></span></label>
-        <label>Adviser <em>*</em><span className="sections-field"><UserRound /><select required value={teacher} onChange={(event) => setTeacher(event.target.value)}><option value="">Select a teacher/adviser</option>{teachers.map((item) => <option key={item.id} value={item.id}>{item.name || item.email}</option>)}</select></span></label>
+        <label>Grade <em>*</em><span className="sections-field"><GraduationCap /><SearchableDropdown value={grade} onChange={(event) => {setGrade(event.target.value);setTeacher('');}}>{[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={level}>Grade {level}</option>)}</SearchableDropdown></span></label>
+        <label>Adviser <em>*</em><span className="sections-field"><UserRound /><SearchableDropdown required value={teacher} onChange={(event) => setTeacher(event.target.value)}><option value="">Select a teacher/adviser</option>{teachers.filter(item=>item.gradeLevels.includes(Number(grade))).map((item) => <option key={item.id} value={item.id}>{item.name || item.email}</option>)}</SearchableDropdown></span></label>
         {error && <p className="sections-error">{error}</p>}
         <footer><button type="button" onClick={resetForm}><RotateCcw />Clear</button><button disabled={create.isPending}><Plus />{create.isPending ? 'Saving...' : 'Create Section'}</button></footer>
       </form>
       <section className="sections-list" aria-labelledby="sections-list-title">
-        <header><span><BookOpen /></span><div><h2 id="sections-list-title">Sections</h2><p>List of all created sections.</p></div><div className="sections-controls"><label><Search /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search sections..." aria-label="Search sections" /></label><select value={gradeFilter} onChange={(event) => setGradeFilter(event.target.value)} aria-label="Filter by grade"><option value="all">All Grades</option>{[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={level}>Grade {level}</option>)}</select></div></header>
+        <header><span><BookOpen /></span><div><h2 id="sections-list-title">Sections</h2><p>List of all created sections.</p></div><div className="sections-controls"><label><Search /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search sections..." aria-label="Search sections" /></label><SearchableDropdown value={gradeFilter} onChange={(event) => setGradeFilter(event.target.value)} aria-label="Filter by grade"><option value="all">All Grades</option>{[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={level}>Grade {level}</option>)}</SearchableDropdown></div></header>
         {isLoading ? <p className="sections-loading">Loading sections...</p> : <>
           <div className="sections-table" role="table" aria-label="Section list">
             <div className="head" role="row"><b>SECTION NAME</b><b>GRADE</b><b>ADVISER</b><b>STUDENTS</b></div>

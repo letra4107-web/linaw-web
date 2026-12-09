@@ -1,3 +1,4 @@
+import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { useId, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Eye, Pencil, Search, Trash2 } from 'lucide-react';
 
@@ -46,7 +47,7 @@ export function LessonLibraryTable({ lessons, busy, onPreview, onEdit, onPublish
       {!rows.length && <p className="tl-no-results" role="status">Walang araling tumugma sa iyong hinahanap.</p>}
     </div>
     <div className="tl-table-footer">
-      <label className="tl-page-size">Aralin bawat pahina<select aria-label="Aralin bawat pahina" value={pageSize} onChange={event => { setPageSize(Number(event.target.value)); setPage(1); }}>{[5, 10, 20].map(size => <option key={size} value={size}>{size}</option>)}</select></label>
+      <label className="tl-page-size">Aralin bawat pahina<SearchableDropdown aria-label="Aralin bawat pahina" value={pageSize} onChange={event => { setPageSize(Number(event.target.value)); setPage(1); }}>{[5, 10, 20].map(size => <option key={size} value={size}>{size}</option>)}</SearchableDropdown></label>
       <p role="status" aria-live="polite">{filtered.length ? `${start + 1}–${start + rows.length}` : '0'} sa {filtered.length} aralin</p>
       <nav className="tl-library-pagination" aria-label="Mga pahina ng Lesson Library">
         <button type="button" aria-label="Nakaraang pahina ng aralin" disabled={current === 1} onClick={() => setPage(current - 1)}><ChevronLeft aria-hidden /></button>

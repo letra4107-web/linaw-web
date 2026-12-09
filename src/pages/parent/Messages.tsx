@@ -1,3 +1,4 @@
+import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -270,7 +271,7 @@ export default function ParentMessages() {
               </div>
               <TypingIndicator name={selectedTeacher} active={typing.isTyping} />
               <form className="messages-composer" onSubmit={(event) => { event.preventDefault(); handleReply(); }}>
-                {(selectedConversation?.children.length ?? 0) > 1 && <label className="messages-child-choice">Tungkol kay<select aria-label="Anak na tinutukoy sa reply" disabled={sendReply.isPending} value={selectedChildId} onChange={event => setChildChoices(values => ({ ...values, [selectedTeacherId!]: event.target.value }))}>{selectedConversation!.children.map(child => <option key={child.id} value={child.id}>{child.name}</option>)}</select></label>}
+                {(selectedConversation?.children.length ?? 0) > 1 && <label className="messages-child-choice">Tungkol kay<SearchableDropdown aria-label="Anak na tinutukoy sa reply" disabled={sendReply.isPending} value={selectedChildId} onChange={event => setChildChoices(values => ({ ...values, [selectedTeacherId!]: event.target.value }))}>{selectedConversation!.children.map(child => <option key={child.id} value={child.id}>{child.name}</option>)}</SearchableDropdown></label>}
                 <input ref={attachmentRef} disabled={sendReply.isPending || !attachmentsAvailable} className="messages-file-input" type="file" accept=".pdf,.doc,.docx,image/*" onChange={(event) => chooseAttachment(event.target.files?.[0])} />
                 <div className="messages-compose-row">
                   <button type="button" disabled={sendReply.isPending || !attachmentsAvailable} className="messages-attach" aria-label="Mag-attach ng file (PDF, image, o document; hanggang 5 MB)" title={attachmentsAvailable ? 'Mag-attach ng file' : 'Hindi pa available ang attachments; maaari kang magpadala ng text'} onClick={() => attachmentRef.current?.click()}><Paperclip size={25} /></button>

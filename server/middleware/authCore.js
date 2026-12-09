@@ -34,6 +34,7 @@ function createAuthMiddleware(client) {
           return res.status(403).json({ error: "Walang pahintulot ang tungkulin o katayuan ng account na ito." });
         }
         if (role !== 'student' && (!req.user.email_confirmed_at || profile?.email_verified !== true)) return res.status(403).json({code:'EMAIL_VERIFICATION_REQUIRED',error:'Kumpirmahin muna ang iyong email. Please verify your email first.'});
+        if (role === 'teacher' && profile?.account_status === 'pending') return res.status(403).json({ code: 'TEACHER_ACTIVATION_REQUIRED', error: 'Palitan muna ang pansamantalang password at mag-login muli.' });
         req.userRole = role;
         return next();
       } catch {

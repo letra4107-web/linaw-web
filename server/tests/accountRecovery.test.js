@@ -8,7 +8,7 @@ const stub=(name,exports)=>{const file=require.resolve(name);require.cache[file]
 stub('../config/supabase',{supabaseAdmin:client});stub('../config/mailer',{sendMail:async()=>{},smtpConfigured:true});stub('../middleware/auth',createAuthMiddleware(client));
 process.env.SUPABASE_URL='https://qa.supabase.test';
 const {createAccountRecoveryRouter}=require('../routes/accountRecovery');
-const verifier=()=>({auth:{verifyOtp:async input=>({error:state.verifyError?{code:'invalid'}:null,data:{user:{id:id(1),email:input.email},session:{access_token:'fake'}}}),signInWithPassword:async()=>({error:state.badPassword?{}:null,data:{user:state.authUsers[id(1)]}}),updateUser:async change=>{state.updates.push(change);return{};},signOut:async options=>{state.signOut.push(options);return{};}}});
+const verifier=()=>({auth:{verifyOtp:async input=>({error:state.verifyError?{code:'otp_expired',status:403,message:'Token has expired or is invalid'}:null,data:{user:{id:id(1),email:input.email},session:{access_token:'fake'}}}),signInWithPassword:async()=>({error:state.badPassword?{code:'invalid_credentials',status:400}:null,data:{user:state.authUsers[id(1)]}}),updateUser:async change=>{state.updates.push(change);return{};},signOut:async options=>{state.signOut.push(options);return{};}}});
 async function withApi(run){const app=express();app.use(express.json());app.use('/auth',createAccountRecoveryRouter({client,verifier,configured:()=>state.configured,mail:async mail=>{if(state.mailError)throw Object.assign(Error('private provider diagnostic'),{code:'MAIL_UNAVAILABLE'});state.mails.push(mail);}}));const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
  try{await run((path,body,auth)=>new Promise((resolve,reject)=>{const payload=JSON.stringify(body),req=http.request({host:'127.0.0.1',port:server.address().port,path:'/auth'+path,method:'POST',headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(payload),...(auth?{Authorization:'Bearer '+auth}:{})}},res=>{let text='';res.on('data',x=>text+=x);res.on('end',()=>resolve({status:res.statusCode,body:JSON.parse(text)}));});req.on('error',reject);req.end(payload);}));}finally{await new Promise(r=>server.close(r));}}
 test.beforeEach(reset);
@@ -57,7 +57,7 @@ test('email change refuses an inbox belonging to another account before generati
 
 test('reset rejects password whitespace and returns feedback for the actual invalid field',()=>withApi(async request=>{
  const valid={email:'parent@example.test',code:'12345678',password:'ValidReset123'};
- for(const [body,pattern] of [[{password:'Valid Reset123'},/espasyo/],[{email:'not-email'},/email address/],[{code:'12x'},/reset code/],[{password:'Short1'},/8 hanggang 128/],[{password:'lowercase123'},/malaking letra/]]){
+ for(const [body,pattern] of [[{password:'Valid Reset123'},/espasyo/],[{email:'not-email'},/Hindi wastong email/],[{code:'12x'},/reset code/],[{password:'Short1'},/8 hanggang 128/],[{password:'lowercase123'},/malaking letra/]]){
   const result=await request('/complete-password-reset',{...valid,...body});assert.equal(result.status,400);assert.match(result.body.error,pattern);
  }
  assert.equal(state.updates.length,0);

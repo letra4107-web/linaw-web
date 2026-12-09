@@ -84,9 +84,11 @@ app.get('/api/health', (_req, res) => res.json({
   apiCompatibilityVersion,
 }));
 app.use('/api/auth',require('./routes/accountEmail'));
+app.use('/api/auth/teacher-onboarding', require('./routes/teacherOnboarding'));
 app.use('/api/admin', adminRoutes);
 app.use('/api/learning-history', require('./routes/learningHistory'));
 app.use('/api/teacher', teacherRoutes);
+app.use('/api/reading-activities', require('./routes/teacherReading'));
 app.use('/api/parent', parentRoutes);
 app.use('/api/messages', require('./routes/messageTyping'));
 app.use('/api/student', studentRoutes);

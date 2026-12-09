@@ -9,7 +9,7 @@ const { requireAuth, requireRole } = require('../middleware/auth');
 const { buildReadingProfile } = require('../services/readingInsights');
 const { loadCompletedContentIds } = require('../services/readingProfileData');
 const { createSupabaseAuthorizationService } = require('../services/authorization');
-const { validateUuidParam, isBoundedString, isGrade } = require('../lib/validation');
+const { isUuid, validateUuidParam, isBoundedString, isGrade } = require('../lib/validation');
 const { credentialLimiter } = require('../lib/rateLimiters');
 const { safeCredentialStatus } = require('../services/credentialSecurity');
 const { createMaterialAccessService } = require('../services/materialAccess');
@@ -138,14 +138,22 @@ router.patch('/children/:id',validateUuidParam('id'),async(req,res)=>{
   }catch(error){console.error('[parent child profile]',{code:error?.code});return res.status(503).json({error:'Hindi na-save ang detalye. Subukan muli.'});}
 });
 
-// POST /parent/children  { childName, gradeLevel }
+router.get('/enrollment-sections', async (_req,res) => {
+  try {
+    const result = await supabaseAdmin.from('class_sections').select('id, name, grade_level').eq('is_reading_support',false).order('grade_level').order('name');
+    if(result.error)throw result.error;
+    return res.json({sections:result.data || []});
+  } catch { return res.status(503).json({error:'Hindi makuha ang mga seksyon.'}); }
+});
+
+// POST /parent/children  { childName, gradeLevel, sectionId? }
 router.post('/children', async (req, res) => {
   let createdAuthUid = null;
   let enrollmentKey=null;
   try {
     const parentId = req.user.id;
     const parentEmail = req.user.email;
-    const { childName, gradeLevel } = req.body || {};
+    const { childName, gradeLevel, sectionId } = req.body || {};
     const cleanName = normalizeChildName(childName);
     const finalGradeLevel = Number(gradeLevel);
 
@@ -153,6 +161,12 @@ router.post('/children', async (req, res) => {
       return res.status(400).json({ error: "Kailangan ang pangalan at baitang mula 1 hanggang 6." });
     }
 
+    if (sectionId) {
+      if (!isUuid(sectionId)) return res.status(400).json({error:'Pumili ng wastong seksyon.'});
+      const section = await supabaseAdmin.from('class_sections').select('id, grade_level').eq('id',sectionId).maybeSingle();
+      if (section.error) throw section.error;
+      if (!section.data || section.data.grade_level !== finalGradeLevel) return res.status(400).json({error:'Dapat tumugma ang seksyon sa napiling baitang.'});
+    }
     const key=JSON.stringify([parentId,finalGradeLevel,enrollmentNameKey(cleanName)]);
     if(pendingEnrollments.has(key))return res.status(409).json({success:false,code:'ENROLLMENT_IN_PROGRESS',error:'Ini-enroll na ang anak na ito. Hintaying matapos ang kasalukuyang kahilingan.'});
     pendingEnrollments.add(key);enrollmentKey=key;
@@ -222,18 +236,10 @@ router.post('/children', async (req, res) => {
     });
     if (credentialsErr) throw credentialsErr;
 
-    // Auto-roster: link this new student to every teacher already assigned to this grade level.
-    const { data: matchingTeachers, error: teachersErr } = await supabaseAdmin
-      .from('teacher_profiles')
-      .select('user_id')
-      .contains('grade_levels', [finalGradeLevel]);
-    if (teachersErr) throw teachersErr;
-    if (matchingTeachers && matchingTeachers.length > 0) {
-      const { error: linkErr } = await supabaseAdmin.from('teacher_student_links').upsert(
-        matchingTeachers.map((t) => ({ teacher_id: t.user_id, student_id: childRow.id, assigned_by: parentId })),
-        { onConflict: 'teacher_id,student_id', ignoreDuplicates: true },
-      );
-      if (linkErr) throw linkErr;
+    // Class membership controls the teacher roster.
+    if (sectionId) {
+      const assigned = await supabaseAdmin.rpc('assign_section_students', { p_section_id: sectionId, p_student_ids: [childRow.id], p_assigned_by: parentId });
+      if (assigned.error) throw assigned.error;
     }
 
     // A sent email is useful, but the on-screen one-time credential is enough

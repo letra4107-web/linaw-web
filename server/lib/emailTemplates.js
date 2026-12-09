@@ -820,7 +820,7 @@ function teacherAccountEmail({
         'Mag-login gamit ang iyong teacher credentials.',
         'Kumpirmahin ang iyong email gamit ang verification code.',
         'Palitan ang pansamantalang password.',
-        'Simulan ang paggamit ng iyong teacher account.',
+        'Mag-login muli gamit ang bagong password upang ma-activate ang iyong account.',
       ])}
 
       ${securityCard(

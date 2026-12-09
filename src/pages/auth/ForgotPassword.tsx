@@ -21,7 +21,7 @@ export default function ForgotPassword() {
     const cleanEmail = email.trim().toLowerCase();
 
     if (!isValidEmail(cleanEmail)) {
-      setError("Ilagay ang wastong email address.");
+      setError(cleanEmail ? 'Hindi wastong email.' : 'Kailangang punan ang patlang na ito.');
       return;
     }
 
@@ -77,14 +77,16 @@ export default function ForgotPassword() {
                   required
                   value={email}
                   onChange={(event) => { setEmail(event.target.value); setError(null); }}
+                  aria-invalid={error === 'Hindi wastong email.' || error === 'Kailangang punan ang patlang na ito.' || undefined}
+                  aria-describedby={error ? 'forgot-email-error' : undefined}
                   autoComplete="email"
                   placeholder="Ilagay ang iyong nakarehistrong email"
                   className="auth-forgot-input min-h-14 w-full py-3 pr-4 pl-12 text-[var(--color-text)] placeholder:text-sm"
                 />
               </div>
             </div>
-            <FieldError message={error ?? undefined} />
-            <button type="submit" disabled={submitting || !isValidEmail(email.trim())} className="auth-forgot-button flex min-h-14 w-full items-center justify-center gap-2 px-5 py-3 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+            <FieldError id="forgot-email-error" message={error ?? undefined} />
+            <button type="submit" disabled={submitting} className="auth-forgot-button flex min-h-14 w-full items-center justify-center gap-2 px-5 py-3 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
               {submitting && <ButtonSpinner />}
               <span>{submitting ? 'Ipinapadala...' : 'Ipadala ang Code'}</span>
             </button>

@@ -25,6 +25,7 @@ export function SpeechAction({ state, onClick, disabled = false, onStopLabel = '
         onClick={onClick}
         disabled={disabled || processing}
         aria-describedby={helpId}
+        aria-label={label}
         className={`relative flex h-24 w-24 items-center justify-center rounded-full text-3xl text-white shadow-raised transition-transform hover:scale-105 active:scale-95 disabled:scale-100 disabled:opacity-70 motion-reduce:transition-none ${listening ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-primary)]'}`}
       >
         {listening && <span aria-hidden="true" className="absolute inset-2 rounded-full border-2 border-white/70 motion-safe:animate-pulse" />}
