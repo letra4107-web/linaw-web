@@ -1,10 +1,11 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { Link } from 'react-router-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownUp, BarChart3, Bell, BookOpen, CalendarDays, CheckCheck, ChevronDown, ChevronRight, GraduationCap, Heart, Mail, MessageSquare, Play, Search, Settings, ShieldPlus, Star, Trophy, X } from 'lucide-react';
+import { ArrowDownUp, BarChart3, Bell, BookOpen, CalendarDays, CheckCheck, ChevronDown, ChevronRight, GraduationCap, Mail, MessageSquare, Play, Search, Settings, ShieldPlus, Star, Trophy, X } from 'lucide-react';
 import { useNotifications, type NotificationRow } from '../../lib/useNotifications';
 import { matchesNoticeFilter, notificationPresentation, type NoticeFilter, type NoticeIcon } from './notificationPresentation';
-import notificationHeroArt from '../../assets/illustrations/role-themes/family-banner.png';
+
 import noActivitiesArt from '../../assets/illustrations/owl-world/clock-calendar.png';
 import './notifications-reference.css';
 
@@ -67,11 +68,7 @@ export default function ParentNotifications() {
   };
   const busy = markAsRead.isPending || markAllAsRead.isPending;
   return <div className="parent-notice-reference">
-    <header className="notice-hero">
-      <img className="notice-hero-art" src={notificationHeroArt} alt="" aria-hidden="true" fetchPriority="high" decoding="sync" />
-      <div className="notice-hero-copy"><p>NOTIFICATIONS</p><h1>Mga <em>Abiso</em> <Bell aria-hidden="true" /></h1><span>Manatiling updated sa mahahalagang impormasyon tungkol sa iyong mga anak.</span></div>
-      <aside className="notice-hero-note">Sama-sama sa bawat pag-unlad! <Heart fill="currentColor" aria-hidden="true" /></aside>
-    </header>
+    <DashboardHeader theme="parent" name="notice-hero" ><p>NOTIFICATIONS</p><h1>Mga <em>Abiso</em> <Bell aria-hidden="true" /></h1><span>Manatiling updated sa mahahalagang impormasyon tungkol sa iyong mga anak.</span></DashboardHeader>
     <div className="notice-footer notice-read-toolbar"><button type="button" onClick={() => void markEverythingRead().catch(() => {})} disabled={isLoading || Boolean(error) || busy}><CheckCheck size={19} aria-hidden="true" />{markAllAsRead.isPending ? 'Ina-update...' : 'Markahan lahat bilang nabasa'}</button><span role="status">{!isLoading && !error && !unreadCount ? 'Lahat ay nabasa na.' : readNotice}</span></div>
     <nav className="notice-filters" aria-label="Salain ang mga abiso">{tabs.map(({ value, label, count: total, Icon, tone }) => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)} className={`notice-filter-${tone}`}><Icon aria-hidden="true" /><span>{label} ({total})</span></button>)}</nav>
     <div className="notice-tools"><label className="notice-search"><Search size={21} aria-hidden="true" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Maghanap ng abiso..." aria-label="Maghanap ng abiso" /></label><label className="notice-sort"><ArrowDownUp size={22} aria-hidden="true" /><SearchableDropdown value={newestFirst ? 'newest' : 'oldest'} onChange={(event) => setNewestFirst(event.target.value === 'newest')} aria-label="Ayos ng mga abiso"><option value="newest">Pinakabagong Una</option><option value="oldest">Pinakaluma Una</option></SearchableDropdown><ChevronDown size={18} aria-hidden="true" /></label></div>

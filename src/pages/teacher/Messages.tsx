@@ -1,8 +1,9 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, CheckCheck, ChevronRight, Download, FileText, Heart, Mail, MoreHorizontal, Paperclip, Plus, Search, Send, SlidersHorizontal, Smile, X } from 'lucide-react';
+import { ArrowLeft, Check, CheckCheck, ChevronRight, Download, FileText, Mail, MoreHorizontal, Paperclip, Plus, Search, Send, SlidersHorizontal, Smile, X } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/auth/AuthContext';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
@@ -16,8 +17,8 @@ import { loadTeacherParentReplies, teacherConversation } from '../../lib/message
 import type { TeacherMessage } from '../../lib/messages/teacherMessages';
 import { loadTeacherMessages, MESSAGE_FILE_ACCEPT, validateMessageAttachment } from '../../lib/messages/teacherAttachments';
 import { MessageText } from '../../components/messages/MessageText';
-import classroom from '../../assets/illustrations/owl-world/classroom-banner.png';
-import teacher from '../../assets/illustrations/role-themes/teacher-guide.png';
+
+
 import { MessageAvatar } from '../../components/messages/MessageAvatar';
 import { useMessageProfilePhotos } from '../../lib/messages/useMessageProfilePhotos';
 import './messages-reference.css';
@@ -152,7 +153,7 @@ export default function TeacherMessages() {
   function retry() { void roster.refetch(); if (parentIds.length) void names.refetch(); void sent.refetch(); void replies.refetch(); }
 
   return <div className={`teacher-messages-design${mobileChat ? ' tm-mobile-chat' : ''}`}>
-    <header className="tm-hero"><img className="tm-hero-background" src={classroom} alt="" aria-hidden /><div className="tm-hero-copy"><p>FAMILY COMMUNICATION</p><h1>Mga Mensahe <Send aria-hidden /></h1><p>Makipag-ugnayan at makipagtulungan sa mga magulang<br className="tm-wide-break" /> para sa mas mahusay na pag-unlad ng bata.</p></div><img className="tm-hero-teacher" src={teacher} alt="" aria-hidden /><blockquote>Mas bukas na<br /> komunikasyon,<br /> mas malinaw na<br /> pag-unlad! <Heart aria-hidden /><Send aria-hidden /></blockquote></header>
+    <DashboardHeader theme="teacher" name="tm-hero" ><p>FAMILY COMMUNICATION</p><h1>Mga Mensahe <Send aria-hidden /></h1><p>Makipag-ugnayan at makipagtulungan sa mga magulang<br className="tm-wide-break" /> para sa mas mahusay na pag-unlad ng bata.</p></DashboardHeader>
     {photos.error && <p className="tm-notice" role="status">Hindi ma-load ang profile photos. <button type="button" onClick={() => void photos.refetch()}>Subukan muli ang photos</button></p>}
     <QueryErrorNotice error={dataError} onRetry={retry} message="Hindi ma-load ang ilang bahagi ng mga pag-uusap. Subukan muli." />
     <section className="tm-workspace" aria-label="Mga pag-uusap">

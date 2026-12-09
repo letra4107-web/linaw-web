@@ -1,11 +1,12 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BarChart3, Bell, BookOpen, Check, CheckCircle2, ChevronRight, Clock3, FileText, Heart, Leaf, Mic, Plus, Star, Sun, Target, Trophy, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, Bell, BookOpen, Check, CheckCircle2, ChevronRight, Clock3, FileText, Leaf, Mic, Plus, Star, Sun, Target, Trophy, Users } from 'lucide-react';
 import { useAuth } from '../../lib/auth/AuthContext';
 import { BADGE_CATALOG } from '../../lib/badges';
 import { AchievementArtwork } from '../../components/student/AchievementArtwork';
 import { ParentHomeArtwork } from './ParentHomeArtwork';
-import readingBanner from '../../assets/illustrations/role-themes/family-banner.png';
+
 import booksArt from '../../assets/illustrations/owl-world/books.png';
 import lessonArt from '../../assets/illustrations/role-themes/young-reader.png';
 import noEnrolledChildArt from '../../assets/illustrations/role-themes/parent-family.png';
@@ -71,11 +72,7 @@ export default function Dashboard() {
   if (!children.length) return <div className="parent-home-reference"><section className="ref-welcome-empty"><img src={noEnrolledChildArt} alt="" /><h1>Maligayang pagdating sa LinawLetra!</h1><p>Idagdag ang iyong anak para masubaybayan ang kanyang paglalakbay sa pagbabasa.</p><Link to="/parent/children?enroll=1"><Plus size={18} /> Magdagdag ng Anak</Link></section></div>;
 
   return <div className="parent-home-reference">
-    <header className="parent-ref-hero" style={{ backgroundImage: `url("${readingBanner}")` }}>
-      <div className="ref-hero-copy"><Leaf className="ref-hero-leaf" aria-hidden="true" /><p>Magandang araw,</p><h1>{parentName}! <Sun className="ref-hero-sun" aria-hidden="true" /></h1><span>Salamat sa patuloy na pagsuporta<br className="ref-desktop-break" /> sa paglalakbay sa pagbasa ng inyong anak.</span></div>
-      <aside className="ref-hero-note">Kaya natin ’to<br />para sa mas<br />maliwanag na<br />bukas! <Heart size={25} fill="currentColor" aria-hidden="true" /></aside>
-      <div className="ref-hero-signpost" aria-hidden="true"><span>BASA</span><span>TIWALA</span><span>PAG-UNLAD</span><span>MAS MAGANDANG<br />BUKAS <Heart size={14} fill="currentColor" /></span></div>
-    </header>
+    <DashboardHeader theme="parent" name="parent-ref-hero" ><Leaf className="ref-hero-leaf" aria-hidden="true" /><p>Magandang araw,</p><h1>{parentName}! <Sun className="ref-hero-sun" aria-hidden="true" /></h1><span>Salamat sa patuloy na pagsuporta<br className="ref-desktop-break" /> sa paglalakbay sa pagbasa ng inyong anak.</span></DashboardHeader>
 
     <section className="parent-ref-child" aria-label="Mga anak">
       <div className="ref-children-group"><h2><Users size={24} aria-hidden="true" /> Aking mga Anak</h2><div className="ref-child-options">{children.map((item, index) => <button key={item.id} type="button" className={`ref-child-option ${item.id === activeId ? 'selected' : ''}`} aria-pressed={item.id === activeId} onClick={() => { const next = new URLSearchParams(params); next.set('child', item.id); setParams(next, { replace: true }); }}><span className={`ref-child-avatar avatar-${index % 3}`} aria-hidden="true"><ParentHomeArtwork kind={index % 2 ? 'girl' : 'boy'} />{item.id === activeId && <Check size={16} />}</span><span><strong>{item.name}</strong><small>{item.grade_level === 0 ? 'Kindergarten' : `Grade ${item.grade_level}`} · {item.id === activeId ? level : item.level}</small></span></button>)}<Link className="ref-add-child" to="/parent/children?enroll=1"><span><Plus size={30} /></span>Magdagdag<br />ng Anak</Link></div></div>

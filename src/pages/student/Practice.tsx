@@ -1,10 +1,11 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabaseClient';
 import { practiceRewardMessage } from '../../lib/progressReward';
-import {recordVerifiedAnswer} from '../../lib/progressEvents';
+import { recordVerifiedAnswer } from '../../lib/progressEvents';
 import { api } from '../../lib/api';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce, type RecognitionHandle } from '../../lib/speech';
 import { getSyllableParts } from '../../lib/practiceSyllables';
@@ -13,7 +14,7 @@ import { readingFeedbackForLevel } from '../../lib/feedbackMessages';
 import { SyllableKaraokeText } from '../../components/SyllableKaraokeText';
 import { PronunciationFeedback } from '../../components/PronunciationFeedback';
 import { IconLabel } from '../../components/a11y/IconLabel';
-import {ReadingListenButton} from '../../components/student/ReadingListenButton';
+import { ReadingListenButton } from '../../components/student/ReadingListenButton';
 import { ReadingTarget } from '../../components/student/ReadingTarget';
 import { WordMeaning } from '../../components/student/WordMeaning';
 import { cardStyle } from '../../lib/cardStyle';
@@ -216,12 +217,8 @@ export default function Practice() {
   return (
     <div className={`practice-reference ${mode === 'listen' ? 'practice-reference-listen' : ''} mx-auto flex w-full max-w-5xl flex-col gap-4 pb-4 sm:gap-5`}>
       <Link to="/student" className="student-back-button"><span aria-hidden="true">←</span> Bumalik sa Simula</Link>
-      <div
-        className="practice-reference-hero overflow-hidden rounded-3xl px-5 py-2 text-white shadow-card sm:px-8 sm:py-2"
-        style={{ backgroundColor: `var(${theme.brand})` }}
-      >
-        <div className="practice-reference-hero-content flex flex-wrap items-center justify-center gap-3 text-center">
-          <div>
+      <DashboardHeader theme="student" name="practice-reference-hero" >
+          <p>Pagsasanay sa pagbasa</p>
             <h1 className="text-2xl font-bold sm:text-3xl">
               {mode === 'say' ? '🎙️ Sabihin ang Salita' : '🔊 Pakinggan at Basahin'}
             </h1>
@@ -230,14 +227,12 @@ export default function Practice() {
                 ? 'Basahin nang malakas ang salita sa ibaba.'
                 : "Sundan ng mata ang bawat pantig habang binabasa ito para sa iyo."}
             </p>
-          </div>
           {streak >= 2 && (
             <span className="flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur">
               🔥 Sunod-sunod!
             </span>
           )}
-        </div>
-      </div>
+        </DashboardHeader>
 
       <div className="practice-reference-tabs grid grid-cols-1 gap-3 sm:grid-cols-2">
         <button

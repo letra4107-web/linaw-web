@@ -1,3 +1,4 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -13,8 +14,8 @@ import { playTtsSequence } from '../../lib/ttsPlayer';
 import { BadgeUnlockToast } from '../../components/BadgeUnlockToast';
 import { WordMeaning } from '../../components/student/WordMeaning';
 import { trackEvent } from '../../lib/analytics';
-import assessmentGarden from '../../assets/illustrations/owl-world/student-banner.png';
-import gardenFallback from '../../assets/illustrations/owl-world/student-banner.png';
+
+
 import owlMascot from '../../assets/illustrations/owl-world/owl-mascot.png';
 import './assessment-reference.css';
 
@@ -288,11 +289,7 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
 
   return <div className="student-assessment-reference">
     {back}
-    <header className="assessment-hero">
-      <img className="assessment-hero-art" src={assessmentGarden} alt="" aria-hidden="true" fetchPriority="high" loading="eager" onError={(event) => { if (event.currentTarget.getAttribute('src') !== gardenFallback) event.currentTarget.src = gardenFallback; }} />
-      <div className="assessment-hero-copy"><p>Pagsusulit</p><h1>{title}</h1>{preview && <p className="assessment-hero-preview">{preview}</p>}</div>
-      <div className={`assessment-hero-card-print ${bannerSounds?.some((sound) => sound.length > 1) ? 'is-syllables' : ''}`} aria-hidden="true">{bannerSounds ? bannerSounds.map((sound,index) => <span key={index} className={`tone-${index % 5}`}>{sound}</span>) : <BookOpen size={30} />}</div>
-    </header>
+    <DashboardHeader theme="student" name="assessment-hero"  accessory={<> <div className={`assessment-hero-card-print ${bannerSounds?.some((sound) => sound.length > 1) ? 'is-syllables' : ''}`} aria-hidden="true">{bannerSounds ? bannerSounds.map((sound,index) => <span key={index} className={`tone-${index % 5}`}>{sound}</span>) : <BookOpen size={30} />}</div> </>}><p>Pagsusulit</p><h1>{title}</h1>{preview && <p className="assessment-hero-preview">{preview}</p>}</DashboardHeader>
     {moduleDetails.isError && <p className="assessment-metadata-notice">Hindi ma-load ang pamagat ng modyul. <button type="button" onClick={() => void moduleDetails.refetch()}>Subukan muli</button></p>}
 
     {result ? <section className={`assessment-result ${result.passed ? 'is-passed' : ''}`} aria-labelledby="assessment-result-title">

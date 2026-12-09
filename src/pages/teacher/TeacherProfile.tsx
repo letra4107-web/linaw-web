@@ -1,16 +1,17 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { EmailChangeForm } from '../../components/EmailChangeForm';
 import { tagalogError } from '../../lib/validationMessages';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, BriefcaseBusiness, Camera, Check, CheckCircle2, Copy, Download, Eye, EyeOff, FileText, Heart, LockKeyhole, Mail, Save, Settings2, ShieldCheck, UserRound } from 'lucide-react';
+import { BookOpen, BriefcaseBusiness, Camera, Check, CheckCircle2, Copy, Download, Eye, EyeOff, FileText, LockKeyhole, Mail, Save, Settings2, ShieldCheck, UserRound } from 'lucide-react';
 import { supabase, verifyAccountPassword } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/auth/AuthContext';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { TeacherProfileSecurity } from './TeacherProfileSecurity';
 import { loadTeacherParentReplies } from '../../lib/messages/teacherMessages';
-import classroom from '../../assets/illustrations/owl-world/classroom-banner.png';
+
 import teacher from '../../assets/illustrations/role-themes/teacher-guide.png';
 import './profile-reference.css';
 
@@ -57,7 +58,7 @@ export default function TeacherProfile() {
   async function copyId(){try{await navigator.clipboard.writeText(user!.id);setCopyNotice('Nakopya ang account ID.');}catch{setCopyNotice('Hindi makopya. Piliin ang ID upang kopyahin ito.');}}
 
   return <div className="teacher-profile-design">
-    <header className="tp-hero"><img className="tp-background" src={classroom} alt="" aria-hidden /><div className="tp-hero-copy"><p>MAGANDANG ARAW,</p><h1>Aking Detalye <span aria-hidden>👋</span></h1><p>Pamahalaan ang iyong account at mga kagustuhan<br className="tp-wide-break" /> sa LinawLetra.</p></div><img className="tp-teacher" src={teacher} alt="" aria-hidden /><blockquote>Patuloy na<br /> magbigay ng mas<br /> maliwanag na<br /> kinabukasan<br /> para sa bawat<br /> bata. <Heart aria-hidden /></blockquote></header>
+    <DashboardHeader theme="teacher" name="tp-hero" ><p>MAGANDANG ARAW,</p><h1>Aking Detalye <span aria-hidden>👋</span></h1><p>Pamahalaan ang iyong account at mga kagustuhan<br className="tp-wide-break" /> sa LinawLetra.</p></DashboardHeader>
     <QueryErrorNotice error={profile.error} onRetry={()=>void profile.refetch()} message="Hindi makuha ang teaching profile. Subukan muli." />
     <div className="tp-grid"><div className="tp-left">
       <section className="tp-identity"><div className="tp-avatar-wrap" id="profile-photo"><span className="tp-avatar-image"><img className={profile.data?.avatar_url ? '':'is-default'} src={profile.data?.avatar_url || teacher} alt="Profile photo" /></span><button type="button" onClick={()=>fileInput.current?.click()} disabled={upload.isPending || !profile.data} aria-label="Palitan ang profile photo"><Camera aria-hidden /></button><input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Piliin ang profile photo" onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file && !photoGuard.current){photoGuard.current=true;setPhotoError('');upload.mutate(file);}}} /></div><div className="tp-identity-copy"><div><h2>{identity?.displayName ?? 'Guro'}</h2><span className="tp-active"><CheckCircle2 aria-hidden /> Aktibong Guro</span></div><div className="tp-identity-tags"><span><BriefcaseBusiness aria-hidden /> Guro</span><span><BookOpen aria-hidden /> {profile.error ? 'Hindi makuha ang baitang':profile.isLoading ? 'Kinukuha ang baitang…':grades.length ? grades.map(value=>value===0?'Kindergarten':`Grade ${value}`).join(', '):'Wala pang assigned grade'}</span><span className="tp-id" title={user?.id}>ID: <b>{user?.id}</b><button type="button" aria-label="Kopyahin ang account ID" onClick={()=>void copyId()}><Copy aria-hidden /></button></span></div>{copyNotice && <p className="tp-small-notice" role="status">{copyNotice}</p>}</div></section>

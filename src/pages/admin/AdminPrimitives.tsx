@@ -1,19 +1,14 @@
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, UsersRound, X } from 'lucide-react';
-import scene from '../../assets/illustrations/owl-world/school-banner.png';
-import emblem from '../../assets/illustrations/role-themes/school-management.png';
-
-export { emblem as adminEmblem };
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, UsersRound, X, Pause, Play } from 'lucide-react';
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 export function AdminHero({ title, description, icon, eyebrow, home = false, children }: { title: string; description: string; icon?: ReactNode; eyebrow?: string; home?: boolean; children?: ReactNode }) {
-  return <header className={`admin-reference-hero ${home ? 'is-home' : ''}`}>
-    <img className="admin-reference-hero__scene" src={scene} alt="" />
-    <div className="admin-reference-hero__blue" />
-    <img className="admin-reference-hero__emblem" src={emblem} alt="" />
-    <div className="admin-reference-hero__copy">{eyebrow && <p>{eyebrow}</p>}{home && <p className="admin-greeting">Good morning,</p>}<h1>{icon}{title}{home && <span className="admin-wave" aria-hidden="true">✋</span>}</h1><span>{description}</span>{children}</div>
-    <svg className="admin-hero-wave" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffbf00" d="M0 8C140 130 280-50 440 35S700 65 840 38S1060 66 1200 4V70H0Z"/><path fill="#ffde22" d="M0 27C140 136 280-26 440 49S700 72 840 49S1060 77 1200 20V70H0Z"/><path fill="#00a883" d="M190 70C310 15 370 49 460 70ZM920 70C1020 12 1110 62 1200 49V70Z"/></svg>
-  </header>;
+  const [motionOn, setMotionOn] = useState(true);
+  return <DashboardHeader theme="admin" data-motion={motionOn ? 'on' : 'off'} name={home ? 'admin-home' : 'admin-page'} overlay={<button className="admin-art-motion" type="button" aria-label={motionOn ? 'I-pause ang galaw' : 'Ipatuloy ang galaw'} aria-pressed={!motionOn} onClick={() => setMotionOn(value => !value)}>{motionOn ? <Pause /> : <Play />}</button>}>
+    {!home && <p>{eyebrow || 'ADMIN CONSOLE'}</p>}{home && <p className="admin-greeting">Good morning,</p>}<h1>{icon}{title}</h1><span>{description}</span>{children}
+
+  </DashboardHeader>;
 }
 export type Stat = { value: ReactNode; label: string; detail?: string; icon?: ReactNode; color?: string };
 export function AdminStats({ items, tall = false }: { items: Stat[]; tall?: boolean }) {

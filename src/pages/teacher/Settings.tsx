@@ -1,9 +1,10 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
-import {Toggle as SwitchControl} from '../../components/a11y/Toggle';
+import { Toggle as SwitchControl } from '../../components/a11y/Toggle';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { BarChart3, Bell, BookOpen, Camera, CalendarDays, Check, ChevronRight, Database, Download, GraduationCap, Heart, LockKeyhole, LogOut, Mail, Megaphone, Monitor, Moon, Palette, Pencil, Settings as GearIcon, Sun, UserRound } from 'lucide-react';
+import { BarChart3, Bell, BookOpen, Camera, CalendarDays, Check, ChevronRight, Database, Download, GraduationCap, LockKeyhole, LogOut, Mail, Megaphone, Monitor, Moon, Palette, Pencil, Settings as GearIcon, Sun, UserRound } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/auth/AuthContext';
 import { useAccessibility } from '../../lib/a11y/AccessibilityContext';
@@ -13,7 +14,7 @@ import { softSignOut } from '../../lib/auth/softSignOut';
 import { loadTeacherParentReplies } from '../../lib/messages/teacherMessages';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { ProfileDialog, TeacherProfileSecurity } from './TeacherProfileSecurity';
-import classroom from '../../assets/illustrations/owl-world/classroom-banner.png';
+
 import teacher from '../../assets/illustrations/role-themes/teacher-guide.png';
 import './profile-reference.css';
 import './settings-reference.css';
@@ -47,7 +48,7 @@ export default function Settings() {
   const logout=useMutation({ meta:{saveFeedback:"Matagumpay kang naka-log out."},mutationFn:()=>softSignOut({userId:user!.id,role:'teacher',displayName:identity?.displayName??'Guro',email:user?.email??''})});
 
   return <div className="teacher-settings-design">
-    <header className="tsg-hero"><img className="tsg-background" src={classroom} alt="" aria-hidden/><div className="tsg-hero-copy"><p>MGA SETTING</p><h1>Mga Setting <GearIcon aria-hidden/></h1><p>Pamahalaan ang iyong account at mga kagustuhan<br className="tsg-wide-break"/> sa LinawLetra.</p></div><img className="tsg-teacher" src={teacher} alt="" aria-hidden/><blockquote>I-customize ang iyong<br/> karanasan para mas<br/> maging produktibo at<br/> komportable sa<br/> pagtuturo. <Heart aria-hidden/></blockquote></header>
+    <DashboardHeader theme="teacher" name="tsg-hero" ><p>MGA SETTING</p><h1>Mga Setting <GearIcon aria-hidden/></h1><p>Pamahalaan ang iyong account at mga kagustuhan<br className="tsg-wide-break"/> sa LinawLetra.</p></DashboardHeader>
     <QueryErrorNotice error={profile.error} onRetry={()=>void profile.refetch()} message="Hindi makuha ang profile summary. Subukan muli."/>
     <div className="tsg-top-grid">
       <section className="tsg-card tsg-profile"><header className="tsg-heading"><span className="tsg-icon purple"><UserRound aria-hidden/></span><div><h2>Profile Ko</h2><p>I-edit ang iyong personal na impormasyon.</p></div><Link className="tsg-edit" to="/teacher/profile"><Pencil aria-hidden/>I-edit ang Profile</Link></header><div className="tsg-profile-content"><div className="tsg-portrait"><span><img className={profile.data?.avatar_url?'':'is-default'} src={profile.data?.avatar_url||teacher} alt="Larawan ng guro"/></span><Link to="/teacher/profile#profile-photo" aria-label="Palitan ang profile photo"><Camera aria-hidden/></Link></div><div className="tsg-fields"><label>Pangalan<input readOnly aria-label="Pangalan" value={identity?.displayName??'Guro'}/></label><label>Email<input readOnly aria-label="Email" value={user?.email??''}/></label><div><label>Tungkulin<span><GraduationCap aria-hidden/><SearchableDropdown aria-label="Tungkulin" disabled value="teacher"><option value="teacher">Guro</option></SearchableDropdown></span></label><label>Baitang<span><BookOpen aria-hidden/><SearchableDropdown aria-label="Baitang" disabled value="assigned"><option value="assigned">{profile.isLoading?'Kinukuha…':profile.error?'Hindi makuha':grades.length?grades.map(grade=>grade===0?'Kindergarten':`Grade ${grade}`).join(', '):'Walang assigned grade'}</option></SearchableDropdown></span></label></div></div></div></section>

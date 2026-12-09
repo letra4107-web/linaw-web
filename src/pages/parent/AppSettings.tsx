@@ -1,15 +1,16 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
-import {Toggle as SwitchControl} from '../../components/a11y/Toggle';
+import { Toggle as SwitchControl } from '../../components/a11y/Toggle';
 import { tagalogError } from '../../lib/validationMessages';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BarChart3, Bell, CalendarDays, Check, ChevronDown, Cloud, Database, Download, Globe2, Heart, Lightbulb, LockKeyhole, Megaphone, MessageSquare, Monitor, Moon, Palette, Settings, ShieldCheck, Smartphone, Sparkles, Star, Sun, X } from 'lucide-react';
+import { ArrowRight, BarChart3, Bell, CalendarDays, Check, ChevronDown, Cloud, Database, Download, Globe2, Lightbulb, LockKeyhole, Megaphone, MessageSquare, Monitor, Moon, Palette, Settings, ShieldCheck, Smartphone, Sparkles, Star, Sun, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/auth/AuthContext';
 import { useAccessibility, type ThemeMode } from '../../lib/a11y/AccessibilityContext';
 import { missingAttachmentColumns } from '../../lib/messages/replies';
-import familySettingsArt from '../../assets/illustrations/role-themes/family-banner.png';
+
 import settingsFamilyArt from '../../assets/illustrations/role-themes/parent-family.png';
 import './app-settings-overview-reference.css';
 
@@ -149,11 +150,7 @@ export default function ParentAppSettings() {
   };
   const preference = settings?.notification_preferences ?? DEFAULT_PREFERENCES; const english = language === 'en'; const controlsDisabled = !settings || settingsQuery.isLoading || update.isPending;
   return <div className="parent-app-preferences">
-    <header className="ap-hero">
-      <img src={familySettingsArt} className="ap-hero-art" alt="" aria-hidden="true" decoding="sync" fetchPriority="high" />
-      <div className="ap-hero-copy"><p>ACCOUNT SETTINGS</p><h1>{english ? 'Your' : 'Mga'} <em>{english ? 'Settings' : 'Setting'}</em> <Settings aria-hidden="true" /></h1><span>{english ? 'Make LinawLetra feel right for your family.' : 'Ayusin ang mga abiso, tema, at seguridad para sa inyong pamilya.'}</span></div>
-      <aside className="ap-hero-note">{english ? 'Safe, happy, and meaningful learning for your child!' : 'Ligtas, masaya, at mas epektibong pag-aaral para sa inyong anak!'} <Heart fill="currentColor" aria-hidden="true" /></aside>
-    </header>
+    <DashboardHeader theme="parent" name="ap-hero" ><p>ACCOUNT SETTINGS</p><h1>{english ? 'Your' : 'Mga'} <em>{english ? 'Settings' : 'Setting'}</em> <Settings aria-hidden="true" /></h1><span>{english ? 'Make LinawLetra feel right for your family.' : 'Ayusin ang mga abiso, tema, at seguridad para sa inyong pamilya.'}</span></DashboardHeader>
     {settingsQuery.isLoading && <p className="ap-state" role="status">Kinukuha ang iyong settings...</p>}
     {settingsQuery.error && <div className="ap-error" role="alert">Hindi ma-load ang iyong settings. <button type="button" onClick={() => void settingsQuery.refetch()}>Subukan muli</button></div>}
     {update.error && <p className="ap-error" role="alert">Hindi na-save ang setting. Subukan ulit mamaya.</p>}

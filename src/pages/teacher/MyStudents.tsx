@@ -1,3 +1,4 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { SpriteArtwork } from '../../components/illustrations/SpriteArtwork';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -9,7 +10,7 @@ import { useAuth } from '../../lib/auth/AuthContext';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { TeacherStudentDetails } from './TeacherStudentDetails';
 import studentPortraits from '../../assets/illustrations/role-themes/family-icons.png';
-import studentHeaderArtwork from '../../assets/illustrations/role-themes/educator-icons.png';
+
 import './students-reference.css';
 
 interface ChildRow { id: string; name: string; grade_level: number; username: string; }
@@ -102,14 +103,11 @@ export default function MyStudents() {
   ];
 
   return <div className="teacher-students-design">
-    <header className="ts-hero" aria-labelledby="ts-page-title">
-      <div className="ts-hero-copy">
+    <DashboardHeader theme="teacher" name="ts-hero" aria-labelledby="ts-page-title">
         <p><UsersRound aria-hidden="true" /> AKING KLASE</p>
         <h1 id="ts-page-title">Mga Mag-aaral</h1>
         <p>Subaybayan ang pag-unlad at gabayan ang bawat mag-aaral sa kanilang pagkatuto.</p>
-      </div>
-      <div className="ts-hero-visual" aria-hidden="true"><span className="ts-hero-books"><SpriteArtwork source={studentHeaderArtwork} columns={4} rows={2} index={1} /></span><span className="ts-hero-readers"><SpriteArtwork source={studentHeaderArtwork} columns={4} rows={2} index={0} /></span></div>
-    </header>
+      </DashboardHeader>
     <label className="tra-class-filter">Klase<SearchableDropdown aria-label="Klase" value={sectionFilter} onChange={event=>{setSectionFilter(event.target.value);setPage(1);}}><option value="all">Lahat ng aking klase</option>{sectionsQuery.data?.map(section=><option value={section.id} key={section.id}>Baitang {section.grade_level} · {section.name}</option>)}</SearchableDropdown></label><QueryErrorNotice error={dataError || recentQuery.error || sectionsQuery.error} onRetry={() => { void rosterQuery.refetch(); void sectionsQuery.refetch(); if (rosterIds.length) { void progressQuery.refetch(); void recentQuery.refetch(); } }} />
     <section className="ts-metrics" aria-label="Buod ng mga mag-aaral">{metrics.map(({ Icon, value, title, detail, tone, action, decoration: Decoration }) => <button type="button" className={`ts-metric ${tone}`} key={title} onClick={() => { action(); setPage(1); document.getElementById('ts-student-list')?.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }} disabled={pending || Boolean(dataError) || !studentRows.length}><span className="ts-metric-icon"><Icon aria-hidden /></span><span className="ts-metric-copy"><b>{value}</b><strong>{title}</strong><small>{detail}</small></span><ChevronRight className="ts-metric-chevron" aria-hidden /><Decoration className="ts-metric-decoration" aria-hidden /></button>)}</section>
     <section className="ts-filters" aria-label="Hanapin at i-filter ang mga mag-aaral">

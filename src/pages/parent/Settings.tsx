@@ -1,3 +1,4 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { EmailChangeForm } from '../../components/EmailChangeForm';
 import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useRef, useState } from 'react';
@@ -10,7 +11,7 @@ import { api } from '../../lib/api';
 import type { ParentLearningPath } from './parentLearningData';
 import type { ReadingProfile } from '../../components/ReadingInsightsPanel';
 import { ParentHomeArtwork } from './ParentHomeArtwork';
-import accountHeroArt from '../../assets/illustrations/role-themes/family-banner.png';
+
 import accountQuoteArt from '../../assets/illustrations/role-themes/parent-family.png';
 import './settings-overview-reference.css';
 
@@ -94,11 +95,7 @@ export default function Settings() {
   const verified = Boolean(user?.email_confirmed_at);
   return (
     <div className="parent-account-reference">
-      <header className="account-hero">
-        <img src={accountHeroArt} className="account-hero-art" alt="" aria-hidden="true" fetchPriority="high" decoding="sync" />
-        <div className="account-hero-copy"><p>PARENT PROFILE</p><h1>Aking <em>Detalye</em> <Sun aria-hidden="true" /></h1><span>Ang iyong account at mga anak, magkakasama sa isang lugar.</span></div>
-        <aside className="account-hero-note">Mas maganda ang bukas para sa inyong anak, sama-sama! <Heart fill="currentColor" aria-hidden="true" /></aside>
-      </header>
+      <DashboardHeader theme="parent" name="account-hero" ><p>PARENT PROFILE</p><h1>Aking <em>Detalye</em> <Sun aria-hidden="true" /></h1><span>Ang iyong account at mga anak, magkakasama sa isang lugar.</span></DashboardHeader>
       {message && <p role="status" className="account-message">{message}</p>}
       <div className="account-primary-grid">
       <section className="account-card account-personal" aria-labelledby="account-personal-title">

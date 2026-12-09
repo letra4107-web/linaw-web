@@ -1,12 +1,13 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, CheckCircle2, ChevronDown, Download, FileText, Heart, Lightbulb, LoaderCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronDown, Download, FileText, Lightbulb, LoaderCircle } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth/AuthContext';
-import parentBackground from '../../assets/illustrations/owl-world/garden.png';
+
 import readingArt from '../../assets/illustrations/role-themes/parent-family.png';
 import './materials-reference.css';
 
@@ -69,10 +70,7 @@ export default function Materials() {
   }
 
   return <div className="parent-materials-reference">
-    <header className="materials-hero" style={{ backgroundImage: `linear-gradient(90deg,#f5fcfa 0%,#f5fcfae8 34%,#f5fcfa00 65%),url("${parentBackground}")` }}>
-      <div><p>SUPORTA SA PAGKATUTO</p><h1>Mga Materyales <BookOpen aria-hidden="true" /></h1><span>Mga aralin at reading materials mula sa guro. Sama-sama tayong magbasa at matuto sa bahay!</span></div>
-      <aside><Heart size={17} fill="currentColor" /><b>Bawat pahina, bagong kaalaman!</b></aside>
-    </header>
+    <DashboardHeader theme="parent" name="materials-hero" ><p>SUPORTA SA PAGKATUTO</p><h1>Mga Materyales <BookOpen aria-hidden="true" /></h1><span>Mga aralin at reading materials mula sa guro. Sama-sama tayong magbasa at matuto sa bahay!</span></DashboardHeader>
     <section className="materials-child-picker"><div><b>Piliin ang Anak</b><label><i>{selected?.name.charAt(0) ?? 'A'}</i><span><strong>{selected?.name ?? 'Piliin ang Anak'}</strong><small>{selected ? `Grade ${selected.grade_level}` : 'Magdagdag ng anak upang magsimula'}</small></span><ChevronDown size={18} /><SearchableDropdown aria-label="Piliin ang anak" value={selected?.id ?? ''} onChange={(event) => { setChildId(event.target.value); setMaterialLink(null); }}>{children.map((child) => <option key={child.id} value={child.id}>{child.name}</option>)}</SearchableDropdown></label></div><Link to="/parent/children">Tingnan ang Mga Anak</Link></section>
     <section className="materials-metrics"><article><i><BookOpen /></i><div><b>{assignments.length}</b><span>Mga Materyales</span></div></article><article><i><FileText /></i><div><b>{assignments.filter((item) => item.status === 'assigned' || item.status === 'in_progress').length}</b><span>Ipagpapatuloy</span></div></article><article><i><CheckCircle2 /></i><div><b>{assignments.filter((item) => item.status === 'reviewed' || item.status === 'completed').length}</b><span>Nasuri / Nakumpleto</span></div></article></section>
     <div className="materials-grid"><section className="materials-library"><header><h2><BookOpen size={22} /> Aking Reading Materials</h2><nav aria-label="I-filter ang mga materyales">{[['all', 'Lahat'], ...Object.entries(statuses)].map(([value, label]) => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</nav></header>

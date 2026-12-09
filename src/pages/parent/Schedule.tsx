@@ -1,3 +1,4 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { DateInput } from '../../components/forms/DateInput';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { tagalogError } from '../../lib/validationMessages';
@@ -10,7 +11,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/auth/AuthContext';
 import noActivitiesArt from '../../assets/illustrations/owl-world/clock-calendar.png';
 import scheduleMotivationArt from '../../assets/illustrations/role-themes/young-reader.png';
-import calendarBanner from '../../assets/illustrations/role-themes/family-banner.png';
+
 import { ParentHomeArtwork } from './ParentHomeArtwork';
 import reminderFoliage from '../../assets/illustrations/owl-world/foliage.png';
 import './calendar-reference.css';
@@ -231,10 +232,7 @@ export default function Schedule() {
   }
 
   return <div className="calendar-reference">
-    <header className="calendar-reference-hero" style={{ backgroundImage: `url("${calendarBanner}")` }}>
-      <div><p>PLANO NG PAMILYA</p><div className="calendar-hero-heading"><h1>Kalendaryo at<br />Iskedyul</h1><CalendarDays aria-hidden="true" /></div><span>Tingnan ang mga aktibidad, takdang-aralin, at mahahalagang petsa ng inyong anak. Sama-sama tayo sa kanyang pagkatuto!</span></div>
-      <aside className="calendar-hero-note" aria-label="Paalala"><Heart size={23} fill="currentColor" aria-hidden="true" /><span>Bawat munting hakbang ngayon, malaking pag-unlad bukas!</span></aside>
-    </header>
+    <DashboardHeader theme="parent" name="calendar-reference-hero" ><p>PLANO NG PAMILYA</p><div className="calendar-hero-heading"><h1>Kalendaryo at<br />Iskedyul</h1><CalendarDays aria-hidden="true" /></div><span>Tingnan ang mga aktibidad, takdang-aralin, at mahahalagang petsa ng inyong anak. Sama-sama tayo sa kanyang pagkatuto!</span></DashboardHeader>
     {(childrenQuery.error || scheduleQuery.error) && <p className="calendar-error" role="alert">Hindi makuha ang iskedyul ngayon. {tagalogError((childrenQuery.error ?? scheduleQuery.error))}<button type="button" onClick={() => { void childrenQuery.refetch(); void scheduleQuery.refetch(); }}>Subukan muli</button></p>}
     <div className="calendar-reference-grid">
       <div className="calendar-reference-left">

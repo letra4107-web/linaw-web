@@ -1,3 +1,4 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { xpTier, XP_TIERS } from '../../lib/xpTiers';
@@ -9,8 +10,8 @@ import { BADGE_CATALOG, BADGE_CATEGORY_LABEL, type BadgeCategory } from '../../l
 import { earnedStudentBadges } from '../../lib/studentProfile';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { AchievementArtwork } from '../../components/student/AchievementArtwork';
-import celebrationGarden from '../../assets/illustrations/owl-world/student-banner.png';
-import celebrationFallback from '../../assets/illustrations/owl-world/student-banner.png';
+
+
 import './achievements-reference.css';
 
 interface ChildProgress {
@@ -74,35 +75,19 @@ export default function Achievements() {
 
   return (
     <div className="student-achievements-reference">
-      <header className="achievements-hero">
-        <img
-          className="achievements-hero-art"
-          src={celebrationGarden}
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          onError={(event) => {
-            const image = event.currentTarget;
-            if (image.getAttribute('src') !== celebrationFallback) image.src = celebrationFallback;
-          }}
-        />
-        <div className="achievements-hero-copy">
-          <p>Iyong koleksyon</p>
-          <h1>Parangal</h1>
-          <p>Bawat badge ay tanda ng iyong<br className="achievements-desktop-break" /> pagsisikap at tagumpay!</p>
-        </div>
-        <div className="achievements-total" aria-label={ready ? `${unlockedCount} sa ${BADGE_CATALOG.length} badge ang nakuha na` : 'Kinukuha ang koleksyon'}>
+      <DashboardHeader theme="student" name="achievements-hero"  accessory={<> <div className="achievements-total" aria-label={ready ? `${unlockedCount} sa ${BADGE_CATALOG.length} badge ang nakuha na` : 'Kinukuha ang koleksyon'}>
           <Star aria-hidden="true" className="achievements-total-star" />
           <strong>{ready ? `${unlockedCount}/${BADGE_CATALOG.length}` : '—'}</strong>
           <span>Nakuha na</span>
         </div>
-        <div className="achievements-collection-progress" role="progressbar" aria-label="Progreso sa koleksyon ng badge" aria-valuemin={0} aria-valuemax={100} aria-valuenow={ready ? collectionPct : undefined} aria-valuetext={ready ? `${collectionPct}% — ${unlockedCount} sa ${BADGE_CATALOG.length} badge` : 'Kinukuha ang koleksyon'}>
+<div className="achievements-collection-progress" role="progressbar" aria-label="Progreso sa koleksyon ng badge" aria-valuemin={0} aria-valuemax={100} aria-valuenow={ready ? collectionPct : undefined} aria-valuetext={ready ? `${collectionPct}% — ${unlockedCount} sa ${BADGE_CATALOG.length} badge` : 'Kinukuha ang koleksyon'}>
           <span><i style={{ width: ready ? `${collectionPct}%` : '0%' }} /></span>
           <strong>{ready ? `${collectionPct}%` : '—'}</strong>
-        </div>
-      </header>
+        </div> </>}>
+          <p>Iyong koleksyon</p>
+          <h1>Parangal</h1>
+          <p>Bawat badge ay tanda ng iyong<br className="achievements-desktop-break" /> pagsisikap at tagumpay!</p>
+        </DashboardHeader>
       <section className="achievements-summary" aria-label="Progreso at mga parangal">
         <button type="button" disabled={!ready} onClick={() => setDetail('xp')}><Star aria-hidden="true" /><span>Kabuuang XP<strong>{ready ? progress?.xp ?? 0 : '—'}</strong></span><small>Tingnan ang XP at tier</small></button>
         <button type="button" disabled={!ready} onClick={() => setDetail('xp')}><ChartNoAxesColumnIncreasing aria-hidden="true" /><span>XP Tier<strong>{ready ? tier.name : '—'}</strong></span><small>{tier.next ? tier.xpToNext + ' XP pa sa susunod na tier' : 'Pinakamataas na tier!'}</small></button>

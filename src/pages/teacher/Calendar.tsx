@@ -1,3 +1,4 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { DateInput } from '../../components/forms/DateInput';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { useEffect, useRef, useState } from 'react';
@@ -7,8 +8,8 @@ import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/auth/AuthContext';
 import { tagalogError } from '../../lib/validationMessages';
 import { calendarDateLabel, calendarMonthDays, shiftCalendarMonth } from './teacherCalendarDates';
-import classroom from '../../assets/illustrations/owl-world/classroom-banner.png';
-import teacher from '../../assets/illustrations/role-themes/teacher-guide.png';
+
+
 import './calendar.css';
 
 type Student = { id: string; name: string; grade_level: number };
@@ -67,12 +68,7 @@ export default function TeacherCalendar() {
   const monthLabel = calendarDateLabel(month + '-01', { month: 'long', year: 'numeric' });
 
   return <div className="teacher-calendar">
-    <header className="teacher-calendar-hero">
-      <img className="teacher-calendar-background" src={classroom} alt="" aria-hidden="true" />
-      <div className="teacher-calendar-hero-copy"><p>ISKEDYUL NG KLASE</p><h1>Kalendaryo <CalendarDays aria-hidden="true" /></h1><p>Ayusin ang mga aralin, pagsasanay, at pagpupulong. Makikita rin ng magulang ang mga iskedyul ng kanilang anak.</p></div>
-      <img className="teacher-calendar-guide" src={teacher} alt="" aria-hidden="true" />
-      <span className="teacher-calendar-hero-note"><Clock3 aria-hidden="true" />Oras sa Pilipinas</span>
-    </header>
+    <DashboardHeader theme="teacher" name="teacher-calendar-hero" ><p>ISKEDYUL NG KLASE</p><h1>Kalendaryo <CalendarDays aria-hidden="true" /></h1><p>Ayusin ang mga aralin, pagsasanay, at pagpupulong. Makikita rin ng magulang ang mga iskedyul ng kanilang anak.</p></DashboardHeader>
 
     {query.error && <div className="teacher-calendar-error" role="alert"><p>Hindi makuha ang iskedyul. Subukan muli.</p><button type="button" onClick={() => void query.refetch()}>Subukan muli</button></div>}
     {!query.isLoading && !query.error && !students.length && <p className="teacher-calendar-notice">Mag-link muna ng mag-aaral sa Mga Mag-aaral upang makapagtakda ng iskedyul.</p>}

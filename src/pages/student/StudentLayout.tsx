@@ -13,6 +13,7 @@ import logo from '../../assets/Logo.jpg';
 import './student-dashboard.css';
 import './student-sidebar.css';
 import './student-storybook.css';
+import '../../components/illustrations/cartoon-dashboard.css';
 
 const PRIMARY_TABS = [
   { to: '/student', end: true, icon: House, label: 'Simula' },

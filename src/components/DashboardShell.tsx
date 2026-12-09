@@ -1,3 +1,4 @@
+import './dashboard/dashboard-header.css';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { signOutWithAudit } from '../lib/auth/authEvents';

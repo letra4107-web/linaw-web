@@ -1,12 +1,13 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { DateInput } from '../../components/forms/DateInput';
 import { AchievementArtwork } from '../../components/student/AchievementArtwork';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BarChart3, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardPlus, Clock3, FileText, Heart, Leaf, Lightbulb, List, Lock, Mic, PlayCircle, Plus, Star, Sun, Trophy, TrendingUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BarChart3, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardPlus, Clock3, FileText, Leaf, Lightbulb, List, Lock, Mic, PlayCircle, Plus, Star, Sun, Trophy, TrendingUp } from 'lucide-react';
 import { useAuth } from '../../lib/auth/AuthContext';
 import { StudentBadgeSummary } from '../../components/StudentBadgeSummary';
 import { BADGE_CATALOG } from '../../lib/badges';
-import parentBackground from '../../assets/illustrations/role-themes/family-banner.png';
+
 import booksArt from '../../assets/illustrations/owl-world/books.png';
 import clockArt from '../../assets/illustrations/owl-world/clock-calendar.png';
 import { ParentHomeArtwork } from './ParentHomeArtwork';
@@ -123,7 +124,7 @@ export default function ProgressReference() {
   if (!children.length) return <div className="progress-ref"><div className="progress-ref-empty"><BookOpen size={48} /><h1>Simulan ang inyong paglalakbay</h1><p>Magdagdag muna ng anak para makita ang kanyang progreso.</p><Link to="/parent/children?enroll=1">Magdagdag ng Anak <ArrowRight size={16} /></Link></div></div>;
 
   return <div className="progress-ref">
-    <header className="progress-ref-hero" style={{ backgroundImage: `url("${parentBackground}")` }}><div><b><BarChart3 size={26} aria-hidden="true" /> PROGRESS</b><div className="progress-hero-title"><Leaf aria-hidden="true" /><h1 aria-label={`Pag-unlad ni ${child?.name}`}><span>Pag-unlad ni</span><strong>{child?.name.trim().split(/\s+/)[0]}!</strong></h1><Sun className="progress-hero-sun" aria-hidden="true" /></div><p>Masayang makita ang bawat pag-unlad<br />ng kanyang paglalakbay sa pagbasa!</p></div><aside><Heart size={24} fill="currentColor" aria-hidden="true" />Patuloy lang,<br />{child?.name.trim().split(/\s+/)[0]}!<br />Kaya mo ’yan!<span aria-hidden="true">💛</span></aside></header>
+    <DashboardHeader theme="parent" name="progress-ref-hero" ><b><BarChart3 size={26} aria-hidden="true" /> PROGRESS</b><div className="progress-hero-title"><Leaf aria-hidden="true" /><h1 aria-label={`Pag-unlad ni ${child?.name}`}><span>Pag-unlad ni</span><strong>{child?.name.trim().split(/\s+/)[0]}!</strong></h1><Sun className="progress-hero-sun" aria-hidden="true" /></div><p>Masayang makita ang bawat pag-unlad<br />ng kanyang paglalakbay sa pagbasa!</p></DashboardHeader>
 
     <section className="progress-ref-picker" aria-label="Anak at panahon ng ulat"><div className="progress-children-group"><h2><ClipboardPlus size={18} aria-hidden="true" /> Piliin ang Anak</h2><div className="progress-child-options">{children.map((item,index) => <button key={item.id} type="button" className={`progress-child-option ${item.id === childId ? 'selected' : ''}`} aria-pressed={item.id === childId} onClick={() => { setShowAllModules(false); setShowAllSessions(false); setParams(progressNavigation(params, activeTab, undefined, item.id), { replace: true }); }}><span className="progress-child-avatar" aria-hidden="true"><ParentHomeArtwork kind={index % 2 ? 'girl' : 'boy'} />{item.id === childId && <Check size={16} />}</span><span><strong>{item.name}</strong><small>{item.grade_level === 0 ? 'Kindergarten' : `Grade ${item.grade_level}`} · {item.id === childId ? level : item.level}</small></span></button>)}<Link className="progress-add-child" to="/parent/children?enroll=1"><span><Plus size={30} /></span>Magdagdag<br />ng Anak</Link></div></div><label className="progress-ref-date"><CalendarDays size={20} /><span>{rangeStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} – {new Date(year, monthNumber, 0).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span><ChevronDown size={17} /><DateInput type="month" aria-label="Buwan ng mga practice record" value={month} onChange={(event) => { if (event.target.value) { const next = new URLSearchParams(params); next.set('month', event.target.value); next.delete('session'); setShowAllSessions(false); setParams(next, { replace: true }); } }} /></label></section>
 

@@ -1,3 +1,4 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Check, Flame, Heart, Lightbulb, Play, Star, Target, Trophy } from 'lucide-react';
@@ -6,7 +7,7 @@ import { useAuth } from '../../lib/auth/AuthContext';
 import { api } from '../../lib/api';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { WordOfDayCard } from '../../components/WordOfDayCard';
-import { OwlCompanion } from '../../components/student/OwlCompanion';
+
 import { xpTier } from '../../lib/xpTiers';
 import './home-reference.css';
 
@@ -64,16 +65,12 @@ export default function Dashboard() {
 
   return <div className="student-home-reference">
     <QueryErrorNotice error={childError || progressError || pathError || assignmentsError} onRetry={() => { void refetchChild(); void refetchProgress(); void refetchPath(); void refetchAssignments(); }} />
-    <section className="home-welcome" aria-labelledby="home-title">
-      <OwlCompanion className="home-welcome-character" />
-      <div className="home-welcome-copy">
+    <DashboardHeader theme="student" name="home-welcome" aria-labelledby="home-title">
         <p>Magandang araw,</p>
         <h1 id="home-title">{firstName}! <span aria-hidden="true">🌟</span></h1>
-        <div className="home-welcome-description">Handa ka na bang matuto today?<br /><span aria-hidden="true">⭐</span> Kaya mo ito!</div>
+        <div className="home-welcome-description">Handa ka na bang matuto ngayon?<br /><span aria-hidden="true">⭐</span> Kaya mo ito!</div>
         <Link to="/student/practice" className="home-purple-button home-welcome-button"><span className="home-play-icon"><Play size={13} fill="currentColor" aria-hidden="true" /></span> Simulan ang Pagsasanay <ArrowRight size={17} aria-hidden="true" /></Link>
-      </div>
-      <blockquote className="home-quote-board">“Bawat maliit<br />na hakbang<br />ay malaking<br />tagumpay!”<Heart aria-hidden="true" size={21} fill="currentColor" /></blockquote>
-    </section>
+      </DashboardHeader>
     <section className="home-number-grid" aria-label="Aking mga numero">
       {stats.map(({ label, value, icon: Icon, tone }) => <article key={label} className={`home-number-card home-tone-${tone}${label === 'XP Tier' ? ' home-xp-tier-card' : ''}`}><span className="home-number-icon"><Icon size={32} strokeWidth={2.3} aria-hidden="true" /></span><h2>{label}</h2><strong>{value}</strong>{label === 'XP Tier' && !progressPending && !progressError && <small>{tier.next ? `${tier.xpToNext} XP pa sa ${tier.next.name}` : 'Pinakamataas na tier!'}</small>}</article>)}
     </section>

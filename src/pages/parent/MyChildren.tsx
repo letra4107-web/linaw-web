@@ -1,7 +1,8 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { rememberChildCredential, credentialEmailNotice, type TemporaryChildCredential } from '../../lib/parentCredentials';
-import {hasDuplicateChildEnrollment,normalizeChildEnrollmentName} from '../../lib/childEnrollment';
-import {ChildDetailsForm} from './ChildDetailsForm';
+import { hasDuplicateChildEnrollment, normalizeChildEnrollmentName } from '../../lib/childEnrollment';
+import { ChildDetailsForm } from './ChildDetailsForm';
 import { tagalogError } from '../../lib/validationMessages';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +14,7 @@ import { useAuth } from '../../lib/auth/AuthContext';
 import { Toggle } from '../../components/a11y/Toggle';
 import type { ReadingProfile } from '../../components/ReadingInsightsPanel';
 import { paginateModules } from './parentModulePagination';
-import parentBackground from '../../assets/illustrations/role-themes/family-banner.png';
+
 import childArtwork from '../../assets/illustrations/role-themes/young-reader.png';
 import familyArtwork from '../../assets/illustrations/role-themes/parent-family.png';
 import { ParentHomeArtwork } from './ParentHomeArtwork';
@@ -219,10 +220,7 @@ export default function MyChildren() {
   const sessionLink = (session: PracticeSession) => { const date = new Date(session.created_at); return `${progressLink}&tab=activities&session=${encodeURIComponent(session.id)}&month=${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`; };
 
   return <div className="children-portal">
-    <header className="kid-hero" style={{ backgroundImage: `url(${parentBackground})` }}>
-      <div className="kid-hero-copy"><span className="kid-hero-eyebrow"><Home size={24} aria-hidden="true" />ATING PAMILYA</span><h1>Mga Anak Ko<Sun aria-hidden="true" /></h1><p>Tingnan ang progreso, aktibidad, at reading support ng bawat anak. Sama-sama tayo sa kanilang paglalakbay sa pagbasa!</p></div>
-      <div className="kid-hero-note">Bawat maliit<br />na progreso ay<br />malaking panalo!<Heart size={22} fill="currentColor" aria-hidden="true" /></div>
-    </header>
+    <DashboardHeader theme="parent" name="kid-hero" ><span className="kid-hero-eyebrow"><Home size={24} aria-hidden="true" />ATING PAMILYA</span><h1>Mga Anak Ko<Sun aria-hidden="true" /></h1><p>Tingnan ang progreso, aktibidad, at reading support ng bawat anak. Sama-sama tayo sa kanilang paglalakbay sa pagbasa!</p></DashboardHeader>
 
     {error && <div className="kid-feedback kid-feedback-error" role="alert">{error}<button type="button" onClick={() => setError(null)} aria-label="Isara ang mensahe"><X size={17} /></button></div>}
     {childrenError && <div className="kid-feedback kid-feedback-error" role="alert">Hindi makuha ang mga account. {tagalogError(childrenError)}<button type="button" disabled={childrenFetching} style={{ width: 'auto', height: 'auto', padding: '7px 10px', flexShrink: 0, whiteSpace: 'nowrap' }} onClick={() => void refetchChildren()}>{childrenFetching ? 'Kinukuha...' : 'Subukan muli'}</button></div>}

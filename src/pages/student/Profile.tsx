@@ -1,3 +1,4 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { AchievementArtwork } from '../../components/student/AchievementArtwork';
 import { showFormFeedback } from '../../lib/formFeedback';
 import { tagalogError } from '../../lib/validationMessages';
@@ -131,17 +132,11 @@ export default function Profile() {
     <div className="student-profile-reference">
       <QueryErrorNotice error={childError || progressError || insightsError || pathError} onRetry={() => { void refetchChild(); void refetchProgress(); void refetchInsights(); void refetchPath(); }} />
       {saveMessage && <p className="profile-save-message" role="status"><CircleCheck size={18} aria-hidden="true" />{saveMessage}</p>}
-      <header className="profile-reference-hero">
-        <img src={wavingStudent} alt="" aria-hidden="true" className="profile-waving-student" />
-        <Star className="profile-hero-star profile-hero-star-one" aria-hidden="true" />
-        <Star className="profile-hero-star profile-hero-star-two" aria-hidden="true" />
-        <div className="profile-hero-copy">
+      <DashboardHeader theme="student" name="profile-reference-hero"  accessory={<> <button type="button" className="profile-edit-button" onClick={openEdit} disabled={!child?.id}><Pencil size={15} aria-hidden="true" /> I-edit ang Profile</button> </>}>
           <p>Aking profile</p>
           <h1>{displayName}</h1>
           <div className="profile-hero-chips"><span>{child?.grade_level ? `Grade ${child.grade_level}` : 'Baitang: —'}</span><span>Mag-aaral</span><span>{studentLevelLabel(progress?.level)}</span></div>
-        </div>
-        <button type="button" className="profile-edit-button" onClick={openEdit} disabled={!child?.id}><Pencil size={15} aria-hidden="true" /> I-edit ang Profile</button>
-      </header>
+        </DashboardHeader>
 
       <section className="profile-numbers-section" aria-labelledby="profile-numbers-title">
         <header className="profile-numbers-heading">

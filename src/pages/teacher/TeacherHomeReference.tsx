@@ -1,3 +1,4 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { useState } from 'react';
 import type { ComponentType, CSSProperties } from 'react';
@@ -8,7 +9,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/auth/AuthContext';
 import { useNotifications } from '../../lib/useNotifications';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
-import teacherBanner from '../../assets/illustrations/owl-world/classroom-banner.png';
+
 import teacherIllustration from '../../assets/illustrations/role-themes/teacher-guide.png';
 import { TeacherHomeArt } from './TeacherHomeArt';
 import './home-reference.css';
@@ -90,19 +91,14 @@ export default function TeacherHomeReference({ roster, progress, recent, pending
   ];
 
   return <div className="teacher-home-design">
-    <section className="th-hero" aria-labelledby="th-welcome">
-      <img className="th-hero-background" src={teacherBanner} alt="" aria-hidden="true" />
-      <div className={`th-welcome ${teacherName.length > 16 ? 'is-long-name' : ''}`}><p><Sun aria-hidden />{greeting}</p><h1 id="th-welcome">{teacherTitle} <span>{teacherName}!</span></h1><p>Patuloy na gumagawa ng malaking pagkakaiba<br className="th-desktop-break" /> sa buhay ng iyong mga mag-aaral. <Heart aria-hidden /></p></div>
-      <blockquote className="th-hero-note">“A clear lesson today can make a brighter reader tomorrow.” <Heart aria-hidden /></blockquote>
-      <div className="th-hero-tools">
+    <DashboardHeader theme="teacher" name="th-hero" aria-labelledby="th-welcome"><p><Sun aria-hidden />{greeting}</p><h1 id="th-welcome">{teacherTitle} <span>{teacherName}!</span></h1><p>Patuloy na gumagawa ng malaking pagkakaiba<br className="th-desktop-break" /> sa buhay ng iyong mga mag-aaral. <Heart aria-hidden /></p></DashboardHeader><div className="dashboard-header-toolbar"><div className="th-hero-tools">
         <form className="th-search" role="search" onSubmit={(event) => { event.preventDefault(); navigate(`/teacher/students${search.trim() ? `?search=${encodeURIComponent(search.trim())}` : ''}`); }}>
           <Search aria-hidden /><label className="sr-only" htmlFor="th-search">Maghanap ng mag-aaral</label><input id="th-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Maghanap dito..." /><button type="submit" aria-label="Hanapin ang mag-aaral"><ChevronRight aria-hidden /></button>
         </form>
         <Link className="th-bell" to="/teacher/notifications" aria-label={`Mga Abiso${unreadCount ? `, ${unreadCount} hindi pa nababasa` : ''}`}><Bell aria-hidden />{unreadCount > 0 && <span>{unreadCount > 9 ? '9+' : unreadCount}</span>}</Link>
         <Link className="th-profile" to="/teacher/profile" aria-label="Aking Detalye"><img src={profile?.avatar_url || teacherIllustration} alt="" onError={(event) => { if (event.currentTarget.src !== new URL(teacherIllustration, window.location.href).href) event.currentTarget.src = teacherIllustration; }} /></Link>
       </div>
-      <aside className="th-date"><div><span className="th-icon purple"><CalendarDays aria-hidden /></span><div><time dateTime={new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(today)}>{new Intl.DateTimeFormat('fil-PH', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila' }).format(today)}</time><p>{new Intl.DateTimeFormat('fil-PH', { weekday: 'long', timeZone: 'Asia/Manila' }).format(today)}</p></div></div><p>“Gandang araw para<br /> maghasik ng kaalaman!”</p><span className="th-date-leaf" aria-hidden>🌱</span></aside>
-    </section>
+<aside className="th-date"><div><span className="th-icon purple"><CalendarDays aria-hidden /></span><div><time dateTime={new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(today)}>{new Intl.DateTimeFormat('fil-PH', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila' }).format(today)}</time><p>{new Intl.DateTimeFormat('fil-PH', { weekday: 'long', timeZone: 'Asia/Manila' }).format(today)}</p></div></div><p>“Gandang araw para<br /> maghasik ng kaalaman!”</p><span className="th-date-leaf" aria-hidden>🌱</span></aside></div>
 
     <div className="th-body">
       <QueryErrorNotice error={errors.roster || errors.progress || errors.recent || errors.assignments || errors.materials || chartError} onRetry={() => { onRetry(); if (studentIds.length && period !== 'all') void refetchChart(); }} />

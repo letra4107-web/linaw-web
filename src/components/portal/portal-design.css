@@ -72,7 +72,7 @@
 @media(min-width:1024px) and (max-height:790px) { .role-parent.role-parent .parent-sidebar.parent-sidebar > .parent-sidebar-illustration { display:none; } .portal-sidebar-note { padding:10px; } .portal-sidebar-character { display:none; } .role-teacher .teacher-sidebar-scroll:has(.portal-sidebar-character) { gap:12px; } }
 @media(max-width:767px) {
   .role-parent .parent-messages-reference:not(.messages-mobile-chat) .messages-conversation { display:none; }
-  .role-parent .parent-messages-reference.messages-mobile-chat :is(.messages-hero,.messages-inbox) { display:none; }
+  .role-parent .parent-messages-reference.messages-mobile-chat :is(.messages-hero,.dashboard-header,.messages-inbox) { display:none; }
   .role-parent .parent-messages-reference.messages-mobile-chat .messages-conversation { height:calc(100dvh - 100px); min-height:360px; }
   .role-parent .parent-messages-reference .messages-mobile-back { display:grid; place-items:center; flex:0 0 40px; width:40px; height:44px; border:1px solid var(--messages-border); border-radius:12px; color:var(--messages-ink); background:var(--messages-surface); }
   .role-parent .parent-messages-reference .messages-conversation-heading { flex-wrap:nowrap; }
@@ -90,7 +90,7 @@
   .role-teacher .teacher-workspace :is(.th-hero,.ts-hero,.tl-hero,.tr-hero,.tm-hero,.tn-hero,.tp-hero,.tsg-hero,.teacher-calendar-hero) { border-radius:22px; }
 }
 @media(max-width:700px) {
-  .role-teacher .teacher-messages-design.tm-mobile-chat > .tm-hero { display:none; }
+  .role-teacher .teacher-messages-design.tm-mobile-chat > :is(.tm-hero,.dashboard-header) { display:none; }
   .role-teacher .teacher-messages-design.tm-mobile-chat .tm-chat { height:calc(100dvh - 100px); min-height:360px; }
   .role-teacher .teacher-messages-design.tm-mobile-chat .tm-thread { min-height:0; max-height:none; }
   .role-teacher .teacher-workspace .tm-hero-copy h1 { white-space:normal; font-size:clamp(1.5rem,6vw,1.85rem); }

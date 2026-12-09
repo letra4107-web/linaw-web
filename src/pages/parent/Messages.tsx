@@ -1,12 +1,13 @@
+import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { tagalogError } from '../../lib/validationMessages';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Bell, CheckCheck, ChevronRight, EllipsisVertical, FileText, Heart, Paperclip, Plus, Search, Send, Smile, X } from 'lucide-react';
+import { ArrowLeft, Bell, CheckCheck, ChevronRight, EllipsisVertical, FileText, Paperclip, Plus, Search, Send, Smile, X } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/auth/AuthContext';
 import noActivitiesArt from '../../assets/illustrations/owl-world/clock-calendar.png';
-import messagesFamilyArt from '../../assets/illustrations/role-themes/family-banner.png';
+
 import messagesStarArt from '../../assets/illustrations/owl-world/books.png';
 import { loadMessageReplies } from '../../lib/messages/replies';
 import { MessageReactions } from '../../components/messages/MessageReactions';
@@ -182,15 +183,11 @@ export default function ParentMessages() {
 
   return (
     <div className={`parent-messages-reference${mobileChat ? ' messages-mobile-chat' : ''}`}>
-      <header className="messages-hero">
-        <img className="messages-banner-illustration" src={messagesFamilyArt} alt="" aria-hidden="true" fetchPriority="high" decoding="async" />
-        <div className="messages-hero-copy">
+      <DashboardHeader theme="parent" name="messages-hero" >
           <p>KOMUNIKASYON</p>
           <h1>Mga <em>Mensahe</em> <Send aria-hidden="true" /></h1>
           <span>Makipag-ugnayan sa mga guro para sa updates, tanong, at suporta sa pag-aaral ng iyong anak.</span>
-        </div>
-        <aside className="messages-hero-note">Mas magandang pag-unlad para sa inyong anak, sama-sama! <Heart size={18} fill="currentColor" aria-hidden="true" /></aside>
-      </header>
+        </DashboardHeader>
       {photos.error && <div className="messages-error" role="status">Hindi ma-load ang profile photos. <button type="button" onClick={() => void photos.refetch()}>Subukan muli ang photos</button></div>}
       {error && <div className="messages-error" role="alert">Hindi ma-load ang mga mensahe. <button type="button" onClick={() => void refetch()}>Subukan muli</button></div>}
       <div className="messages-main-grid">
