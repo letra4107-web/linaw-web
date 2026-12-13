@@ -4,6 +4,7 @@
 .syllable-karaoke--sentence { column-gap:.55em; row-gap:.3em; }
 .syllable-karaoke__punctuation { padding-left:.04em; }
 .syllable-karaoke__chip { display:inline-block; padding:.08em .16em; border-radius:.22em; transition:background-color 150ms,color 150ms; overflow-wrap:normal; word-break:normal; }
+.syllable-karaoke__chip[data-stressed] { text-decoration:underline; text-decoration-color:var(--color-brand-amber,#e6a52e); text-decoration-thickness:3px; text-underline-offset:4px; }
 .syllable-karaoke__divider { padding-inline:.04em; color:#786a90; font-size:.65em; }
 .practice-reference-word .syllable-karaoke { font-size:clamp(1.5rem,calc(50cqw / var(--reading-units)),4rem)!important; line-height:1.35; letter-spacing:.015em; overflow-wrap:normal; }
 .practice-reference-listen .practice-listen-content { container-type:inline-size; }

@@ -1,4 +1,4 @@
-const REVISION = 'fil-phonetics-v14';
+const REVISION = 'fil-phonetics-v15';
 const { syllabifyWord } = require('./syllabify');
 const MODES = Object.freeze(['auto', 'normal', 'slow', 'letter_sound', 'letter_name', 'syllable']);
 // These are phonemes, not Abakada syllables: B is /b/, never /ba/ or /bi/.
@@ -12,8 +12,8 @@ const WORD_IPA = Object.freeze({ako:'ʔaˈko',aso:'ˈʔaso',bata:'ˈbataʔ',baha
 // KWF marks these homographs with different stress. Eleven v4 accepts inline
 // IPA, so each marked spelling keeps its intended stress without changing the
 // text shown to the learner or the target used for recognition scoring.
-const MARKED_WORD_IPA = Object.freeze({'búkas':'ˈbukas','bukás':'buˈkas'});
-const WORD_SYLLABLES = Object.freeze({ako:['a','ko'],aso:['a','so'],bata:['ba','ta'],bahay:['ba','hay'],guro:['gu','ro'],paaralan:['pa','a','ra','lan'],ngipin:['ngi','pin'],mga:['ma','nga'],kamusta:['ka','mus','ta']});
+const MARKED_WORD_IPA = Object.freeze({'búkas':'ˈbukas','bukás':'buˈkas',mani:'maˈniʔ',mais:'maˈis'});
+const WORD_SYLLABLES = Object.freeze({ako:['a','ko'],aso:['a','so'],bata:['ba','ta'],bahay:['ba','hay'],guro:['gu','ro'],paaralan:['pa','a','ra','lan'],ngipin:['ngi','pin'],mga:['ma','nga'],kamusta:['ka','mus','ta'],mani:['ma','ni'],mais:['ma','is']});
 const CONSONANTS = ['b','c','k','d','g','h','j','l','m','n','ng','p','q','r','s','t','w','x','y','f','v','z','ñ'];
 const VOWELS = ['a','e','i','o','u'];
 const canonical = text => String(text ?? '').normalize('NFC').trim().replace(/\s+/gu,' ');
@@ -78,6 +78,14 @@ function prepareFilipinoPronunciation(value,{mode='auto',syllables}={}) {
     const units=syllables.map(s=>prepareUnit(s,'syllable'));
     if (units.length > 1 && units.some(unit => unit.inputType === 'letter' && !/^[aeiou]$/u.test(unit.ipa))) {
       throw Object.assign(new Error('Kailangan ng patinig sa bawat pantig.'), {status:400});
+    }
+    const key=lower(originalText), wholeWordIpa=MARKED_WORD_IPA[key];
+    if(wholeWordIpa&&WORD_SYLLABLES[key]?.length===units.length){
+      // Keep real word stress and glottal stop in the audio. Offsets point to
+      // the corresponding written syllable inside the inline IPA sent to v4.
+      let offset=1;const segmentOffsets=[];
+      units.forEach((unit,index)=>{segmentOffsets.push(offset);offset+=syllables[index].length;if(index===0)offset++;});
+      return {originalText,text:`/${wholeWordIpa}/`,inputType:'syllables',mode:'syllable',units,segmentOffsets,revision:REVISION};
     }
     const segmentOffsets=[];let offset=0;
     units.forEach((unit,i)=>{segmentOffsets.push(offset);offset+=unit.text.length+(i<units.length-1?2:0);});

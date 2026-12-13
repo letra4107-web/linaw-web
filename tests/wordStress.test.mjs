@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadTs} from './helpers/load-ts.mjs';
 const syllables=loadTs('src/lib/practiceSyllables.ts');
-const {stressWords}=loadTs('src/lib/wordStress.ts',{'./practiceSyllables':syllables});
+const {stressWords,hasStressGuide}=loadTs('src/lib/wordStress.ts',{'./practiceSyllables':syllables});
 const {readingFeedbackForLevel}=loadTs('src/lib/feedbackMessages.ts');
 test('homographs keep identical base letters but distinct visible stress and syllables',()=>{
  const [first,second]=stressWords('búkas bukás');
@@ -17,6 +17,10 @@ test('stress guide preserves punctuation, case and decomposed accents',()=>{
  const value=stressWords('“Bu\u0301kas, bukás!”');
  assert.equal(value.map(w=>w.prefix+w.parts.join('')+w.suffix).join(''),'“Búkas, bukás!”');
  assert.equal(value[0].stressIndex,0);
+});
+test('reviewed Tagalog words show final stress without changing their spelling',()=>{
+ for(const word of ['mani','mais','MANI','MAIS']){const result=stressWords(word)[0];assert.equal(result.stressIndex,1);assert.equal(result.parts.join('').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fil-PH'),word.toLocaleLowerCase('fil-PH'));assert.equal(hasStressGuide(word),true);}
+ assert.equal(hasStressGuide('salita'),false);
 });
 test('praise changes with level and a partial transcript is never described as fully correct',()=>{
  for(const level of ['Beginner','Intermediate','Advanced']){

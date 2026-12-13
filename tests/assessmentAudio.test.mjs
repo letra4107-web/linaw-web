@@ -5,7 +5,7 @@ import { loadTs } from './helpers/load-ts.mjs';
 function harness({ failRequest=false, failPlayback=false, holdRequest=false, holdPlayback=false, browserVoice=false, oldRevision=false }={}) {
   const calls=[], players=[], utterances=[];
   let release;
-  const request=holdRequest?new Promise(resolve=>{release=resolve;}):Promise.resolve({audioContent:'YQ==',pronunciationVersion:oldRevision?'fil-phonetics-v12':'fil-phonetics-v14'});
+  const request=holdRequest?new Promise(resolve=>{release=resolve;}):Promise.resolve({audioContent:'YQ==',pronunciationVersion:oldRevision?'fil-phonetics-v12':'fil-phonetics-v15'});
   class Audio {
     constructor(){players.push(this);this.paused=false;}
     play(){if(failPlayback)return Promise.reject(new Error('Playback blocked'));if(!holdPlayback)queueMicrotask(()=>this.onended?.());return Promise.resolve();}
@@ -16,7 +16,7 @@ function harness({ failRequest=false, failPlayback=false, holdRequest=false, hol
     './ttsSettings':{getTtsRate:()=>0.8,getTtsPlaybackRate:rate=>rate,isIsolatedFilipinoVowel:text=>/^[aeiou]$/i.test(text.trim())},
     './filipinoVoice':{createFilipinoUtterance:(text,rate)=>browserVoice?{text,rate}:null},
   },{Audio,URL:{createObjectURL:()=> 'blob:synthetic-audio'},atob,Blob,window:{speechSynthesis:{speak:utterance=>{utterances.push(utterance);queueMicrotask(()=>utterance.onend());},cancel(){}}}});
-  return {...player,calls,players,utterances,release:()=>release({audioContent:'YQ==',pronunciationVersion:'fil-phonetics-v14'})};
+  return {...player,calls,players,utterances,release:()=>release({audioContent:'YQ==',pronunciationVersion:'fil-phonetics-v15'})};
 }
 
 test('Assessment audio speaks only the supplied Filipino target at the existing vowel rate',async()=>{

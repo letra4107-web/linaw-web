@@ -1,5 +1,6 @@
 import type {CSSProperties} from 'react';
 import { groupSyllables } from '../lib/groupSyllables';
+import { stressWords } from '../lib/wordStress';
 import './syllable-karaoke.css';
 
 interface SyllableKaraokeTextProps {
@@ -20,10 +21,11 @@ export function SyllableKaraokeText({ syllables, activeIndex, colorVar = '--colo
       {grouped && text?.slice(0, text.search(/\p{L}/u))}
       {groups.map((group, groupIndex) => <span className="syllable-karaoke__word" key={groupIndex}>{groupIndex > 0 && ' '}{group.parts.map(({text: syllable, index: i}, partIndex) => {
         const syllableColor = i % 2 === 1 && alternateColorVar ? alternateColorVar : colorVar;
+        const isStressed=stressWords(group.word)[0]?.stressIndex===partIndex;
         const isDifficult = highlightDifficult && (syllable.length >= 3 || /[bcdfghjklmnpqrstvwxyz]{2}/i.test(syllable));
         return <span key={i} className="syllable-karaoke__group">
           <span
-            className="syllable-karaoke__chip" data-active={i===activeIndex||undefined} data-difficult={isDifficult||undefined}
+            className="syllable-karaoke__chip" data-active={i===activeIndex||undefined} data-difficult={isDifficult||undefined} data-stressed={isStressed||undefined}
             style={
               i === activeIndex
                 ? { backgroundColor: `var(${colorVar})`, color: 'white' }

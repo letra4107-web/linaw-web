@@ -26,7 +26,7 @@ import assessmentIllustration from '../../assets/illustrations/owl-world/owl-tea
 import { ReadingScene } from '../../components/student/ReadingScene';
 import { WordMeaning } from '../../components/student/WordMeaning';
 import { StressReadingText } from '../../components/student/StressReadingText';
-import { hasExplicitStress } from '../../lib/wordStress';
+import { hasStressGuide } from '../../lib/wordStress';
 import { trackEvent } from '../../lib/analytics';
 import type { ModuleReadingItem as ModuleItem } from '../../lib/modulePresentation';
 import './module-reference.css';
@@ -228,7 +228,7 @@ export default function Module() {
                 ) : (
                   <>
                     <p className="text-xl leading-loose font-medium sm:text-2xl">{item.content_text}</p>
-                    {hasExplicitStress(item.content_text)&&<div className="module-stress-guide mt-2"><StressReadingText text={item.content_text} className="module-stress-reading"/><span className="module-stress-legend">May diin ang salungguhit na pantig.</span></div>}
+                    {hasStressGuide(item.content_text)&&<div className="module-stress-guide mt-2"><StressReadingText text={item.content_text} className="module-stress-reading"/><span className="module-stress-legend">May diin ang salungguhit na pantig.</span></div>}
                     {item.content_type === 'word' && <WordMeaning word={item.content_text} className="mt-4" />}
                     <div className="mt-5 flex flex-wrap items-center gap-3">
                       <ReadingSequenceButton text={item.content_text} />

@@ -39,6 +39,18 @@ test('KWF marked homographs receive distinct IPA stress without rewriting learne
  const phrase=prepare('Búkas ang pinto.');assert.match(phrase.text,/\/ˈbukas\//);assert.equal(phrase.originalText,'Búkas ang pinto.');
  const open=prepare('Bukás ang pinto.');assert.match(open.text,/\/buˈkas\//);
 });
+test('mani and mais retain their reviewed final stress in whole-word and syllable audio',()=>{
+ for(const [word,ipa,syllables,offsets] of [['mani','/maˈniʔ/',['ma','ni'],[1,4]],['mais','/maˈis/',['ma','is'],[1,4]]]){
+  const whole=prepare(word);assert.equal(whole.text,ipa);assert.equal(whole.originalText,word);
+  const parts=prepare(word,{mode:'syllable'});assert.deepEqual(parts.units.map(unit=>unit.text),syllables.map(part=>`linawpantig${part}`));assert.equal(parts.text,ipa);assert.deepEqual(parts.segmentOffsets,offsets);
+ }
+});
+test('syllable playback sends mani and mais as naturally stressed complete words',async()=>{
+ for(const [word,ipa,offset] of [['mani','/maˈniʔ/',4],['mais','/maˈis/',4]]){
+  let request;const service=createFilipinoSpeech({reviewedRegistry:{entries:{}},apiKey:'qa',voiceId:'voice',fetchImpl:async(_url,options)=>{request=JSON.parse(options.body);const chars=[...request.text];return {ok:true,json:async()=>({audio_base64:'bXAz',alignment:{characters:chars,character_start_times_seconds:chars.map((_,index)=>index*.02)}})};}});
+  const result=await service.speak(word,{mode:'syllable'});assert.equal(request.text,ipa);assert.equal(result.timepoints.length,2);assert.ok(result.timepoints[1].timeSeconds>result.timepoints[0].timeSeconds);assert.equal(result.timepoints[1].timeSeconds,offset*.02);
+ }
+});
 test('v4 applies the Filipino IPA dictionary and never sends unsupported SSML or source speed',async()=>{
  const requests=[];const service=createFilipinoSpeech({reviewedRegistry:{entries:{}},apiKey:'qa',voiceId:'voice',fetchImpl:async(url,options)=>{requests.push({url,payload:JSON.parse(options.body)});return {ok:true,json:async()=>({audio_base64:'bXAz'})};}});
  await service.speak('Mga');const {payload}=requests[0];assert.equal(payload.model_id,'eleven_v4');assert.equal(payload.language_code,'fil');assert.equal(payload.text,'linawsalitamga');assert.ok(payload.pronunciation_dictionary_locators[0].version_id);assert.equal(payload.voice_settings.speed,undefined);assert.doesNotMatch(payload.text,/<phoneme|<speak|Speak in Filipino/);

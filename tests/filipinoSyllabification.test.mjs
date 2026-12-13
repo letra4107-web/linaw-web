@@ -8,7 +8,7 @@ const require=createRequire(import.meta.url);
 const {syllabifyWord:serverParts}=require('../server/lib/syllabify');
 const {getSyllableParts,syllabifyText}=loadTs('src/lib/practiceSyllables.ts');
 const {groupSyllables}=loadTs('src/lib/groupSyllables.ts');
-const {SyllableKaraokeText}=loadTs('src/components/SyllableKaraokeText.tsx',{'../lib/groupSyllables':{groupSyllables}});
+const {SyllableKaraokeText}=loadTs('src/components/SyllableKaraokeText.tsx',{'../lib/groupSyllables':{groupSyllables},'../lib/wordStress':loadTs('src/lib/wordStress.ts',{'./practiceSyllables':{getSyllableParts}})});
 const words=require('./fixtures/filipino-curriculum-words.json');
 // References: https://www.deped.gov.ph/wp-content/uploads/2006/10/DO_s2006_42.pdf
 // https://kwfdiksiyonaryo.ph/gabay.php (NG and syllable-marked Filipino headwords).
@@ -58,6 +58,8 @@ const examples={
   "prinsesang": "prin-se-sang",
   "pagkakaibigan": "pag-ka-ka-i-bi-gan",
   "mga": "ma-nga",
+  "mani": "ma-ni",
+  "mais": "ma-is",
   "nag-aaral": "nag-a-a-ral",
   "pag-ibig": "pag-i-big",
   "araw-araw": "a-raw-a-raw",
@@ -70,6 +72,8 @@ test('rendered guides put hyphens within words and preserve spaces between words
  const html=renderToStaticMarkup(createElement(SyllableKaraokeText,{text,syllables:getSyllableParts(text),activeIndex:2}));
  assert.equal(html.replace(/<[^>]*>/g,''),'Bu-ko at u-be.');
  assert.match(html,/data-active="true"/);
+ const stressHtml=renderToStaticMarkup(createElement(SyllableKaraokeText,{text:'mani at mais',syllables:getSyllableParts('mani at mais'),activeIndex:null}));
+ assert.equal((stressHtml.match(/data-stressed="true"/g)||[]).length,2);
  const fallback=renderToStaticMarkup(createElement(SyllableKaraokeText,{text,syllables:['mali'],activeIndex:null}));
  assert.equal(fallback.replace(/<[^>]*>/g,''),text);
 });

@@ -9,7 +9,7 @@ import { ModuleLessonArtwork } from './ModuleLessonArtwork';
 import { ReadingScene } from './ReadingScene';
 import { moduleItemLocked, type ModuleReadingItem } from '../../lib/modulePresentation';
 import { StressReadingText } from './StressReadingText';
-import { hasExplicitStress } from '../../lib/wordStress';
+import { hasStressGuide } from '../../lib/wordStress';
 
 export function ModuleReadingCards({ items, compact, busy, listeningFor, savingFor, onPractice }: {
   items: ModuleReadingItem[];
@@ -28,7 +28,7 @@ export function ModuleReadingCards({ items, compact, busy, listeningFor, savingF
         <div className="module-reading-card-head"><span className="module-item-number" aria-label={`Aralin ${index+1}`}>{item.completed&&!locked?<Check size={21} aria-hidden="true" />:index+1}</span><h2 aria-label={item.content_text}>{item.content_type === 'phonetic' ? item.content_text : syllabifyText(item.content_text)}</h2>
           {!locked&&<div className="module-card-audio" title={`Pakinggan: ${item.content_text}`}>{item.content_type === 'phonetic' ? <TTSButton text={item.content_text} rate={1} className="module-card-listen" ariaLabel={`Pakinggan ang ${item.content_text}`} /> : <ReadingSequenceButton text={item.content_text} compact />}</div>}
         </div>
-        {!locked&&hasExplicitStress(item.content_text)&&<div className="module-stress-guide"><StressReadingText as="span" className="module-stress-reading" text={item.content_text}/><span className="module-stress-legend">May diin ang salungguhit na pantig.</span></div>}
+        {!locked&&hasStressGuide(item.content_text)&&<div className="module-stress-guide"><StressReadingText as="span" className="module-stress-reading" text={item.content_text}/><span className="module-stress-legend">May diin ang salungguhit na pantig.</span></div>}
         {compact ? <ModuleLessonArtwork text={item.content_text} type={item.content_type} /> : <ReadingScene text={item.content_text} />}
         {locked ? <><span className="module-item-padlock" aria-hidden="true"><LockKeyhole size={24} /></span><p className="module-item-next"><LockKeyhole size={14} aria-hidden="true" />Susunod na {item.content_type==='phonetic'?'tunog':'salita'}</p><p className="sr-only">Tapusin muna ang nakaraang aralin.</p></> : <>
           <p className="module-card-instruction"><Volume2 size={15} aria-hidden="true" />Basahin nang malakas</p>
