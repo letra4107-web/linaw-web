@@ -45,6 +45,14 @@ test('mani and mais retain their reviewed final stress in whole-word and syllabl
   const parts=prepare(word,{mode:'syllable'});assert.deepEqual(parts.units.map(unit=>unit.text),syllables.map(part=>`linawpantig${part}`));assert.equal(parts.text,ipa);assert.deepEqual(parts.segmentOffsets,offsets);
  }
 });
+test('ubo and anak receive reviewed stress in whole-word and syllable audio',()=>{
+ for(const [word,ipa] of [['ubo','/ʔuˈbo/'],['anak','/ʔaˈnak/']]){
+  assert.equal(prepare(word).text,ipa);
+  const parts=prepare(word,{mode:'syllable'});assert.equal(parts.text,ipa);assert.deepEqual(parts.segmentOffsets,[1,4]);
+ }
+ assert.equal(prepare('bata',{mode:'syllable'}).text,'báta');
+ assert.equal(prepare('saging',{mode:'syllable'}).text,'ságing');
+});
 test('syllable playback sends mani and mais as naturally stressed complete words',async()=>{
  for(const [word,ipa,offset] of [['mani','/maˈniʔ/',4],['mais','/maˈis/',4]]){
   let request;const service=createFilipinoSpeech({reviewedRegistry:{entries:{}},apiKey:'qa',voiceId:'voice',fetchImpl:async(_url,options)=>{request=JSON.parse(options.body);const chars=[...request.text];return {ok:true,json:async()=>({audio_base64:'bXAz',alignment:{characters:chars,character_start_times_seconds:chars.map((_,index)=>index*.02)}})};}});
@@ -53,7 +61,7 @@ test('syllable playback sends mani and mais as naturally stressed complete words
 });
 test('syllable playback sends other words whole and aligns their syllables without comma pauses',()=>{
  for(const [word,parts,offsets] of [['bata',['ba','ta'],[0,2]],['maikli',['ma','ik','li'],[0,2,4]],['araw-araw',['a','raw','a','raw'],[0,1,5,6]]]){
-  const result=prepare(word,{mode:'syllable',syllables:parts});assert.equal(result.text,word);assert.deepEqual(result.segmentOffsets,offsets);assert.equal(result.units.length,parts.length);
+  const result=prepare(word,{mode:'syllable',syllables:parts});assert.equal(result.text.normalize('NFD').replace(/\p{M}/gu,''),word);assert.deepEqual(result.segmentOffsets,offsets);assert.equal(result.units.length,parts.length);
  }
 });
 test('all curriculum words use whole-word audio in the syllable player',()=>{
@@ -61,7 +69,7 @@ test('all curriculum words use whole-word audio in the syllable player',()=>{
  for(const word of words){
   const result=prepare(word,{mode:'syllable'});
   assert.equal(result.segmentOffsets.length,result.units.length,word);
-  if(!['mga','mani','mais'].includes(word.toLocaleLowerCase('fil-PH')))assert.equal(result.text,word,word);
+  if(!['mga','mani','mais','ubo','anak'].includes(word.toLocaleLowerCase('fil-PH')))assert.equal(result.text.normalize('NFD').replace(/\p{M}/gu,''),word.normalize('NFD').replace(/\p{M}/gu,''),word);
  }
 });
 test('v4 applies inline Filipino IPA and never sends unsupported SSML or source speed',async()=>{

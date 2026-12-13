@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readingGroups } from './readingSequence';
-import { resolveSyllableAudio, resolveTtsAudio, stopTtsPlayback, ttsGenerationRate } from './ttsPlayer';
+import { resolveTtsAudio, stopTtsPlayback, ttsGenerationRate } from './ttsPlayer';
 import { getTtsPlaybackRate } from './ttsSettings';
 
 type Stage = 'idle' | 'loading' | 'whole' | 'syllables' | 'repeat';
@@ -34,7 +34,7 @@ export function useReadingSequence() {
     releasePending.current?.(); releasePending.current = null;
     if (audio.current && release.current) { audio.current.pause(); release.current(); }
   }, []);
-  const play = useCallback(async (text: string, options: { curated?: string | null; rate?: number; guide?: boolean; syllablesOnly?: boolean; onDone?: () => void } = {}) => {
+  const play = useCallback(async (text: string, options: { curated?: string | null; rate?: number; guide?: boolean; onDone?: () => void } = {}) => {
     activeStop?.(); stopTtsPlayback(); window.dispatchEvent(new Event('linaw-reading-start'));
     const id = ++run.current; activeStop = stop; skipRef.current = false;
     setError(''); setStage('loading');
@@ -45,9 +45,9 @@ export function useReadingSequence() {
     const valid = () => id === run.current;
     const prepareGroup = (index: number) => {
       const group = groups[index];
-      if (group && valid() && !skipRef.current) void resolveSyllableAudio(group.word, group.parts, syllableRate);
+      if (group && valid() && !skipRef.current) void Promise.all(group.parts.map(part => resolveTtsAudio(part, syllableRate, {mode:'syllable'})));
     };
-    const clip = (url: string, timepoints?: number[], base = 0, playbackRate = rate) => new Promise<void>((resolve, reject) => {
+    const clip = (url: string, timepoints?: number[], base = 0, playbackRate = rate, highlightIndex?: number) => new Promise<void>((resolve, reject) => {
       if (!valid()) { resolve(); return; }
       const element = new Audio(url); audio.current = element;
       element.playbackRate = getTtsPlaybackRate(playbackRate, ttsGenerationRate(url));
@@ -56,15 +56,14 @@ export function useReadingSequence() {
       release.current = finish; element.onended = finish;
       element.onerror = () => { reject(new Error('Hindi ma-play ang audio. Subukan muli.')); finish(); };
       const update = () => { if (!valid() || element.paused || element.ended) return; let index = -1; timepoints?.forEach((time, i) => { if (element.currentTime >= time) index = i; }); setActiveIndex(index < 0 ? null : base + index); frame.current = requestAnimationFrame(update); };
+      element.onplaying = () => { if (highlightIndex !== undefined && valid()) setActiveIndex(highlightIndex); };
       element.play().then(() => { if (timepoints && valid()) update(); }).catch(() => { reject(new Error('Hindi ma-play ang audio. Subukan muli.')); finish(); });
     });
     try {
       let whole: string | null = null;
-      if (!options.syllablesOnly || !hasGuide) {
-        whole = await resolveTtsAudio(text, rate, { mode: 'auto' });
-        if (!valid()) return;
-        if (!whole) throw new Error('Hindi ma-load ang audio. Subukan muli.');
-      }
+      whole = await resolveTtsAudio(text, rate, { mode: 'auto' });
+      if (!valid()) return;
+      if (!whole) throw new Error('Hindi ma-load ang audio. Subukan muli.');
       if (hasGuide) { prepareGroup(0); prepareGroup(1); }
       if (whole) { setStage('whole'); await clip(whole); }
       if (!valid()) return;
@@ -74,19 +73,22 @@ export function useReadingSequence() {
         for (const [index, group] of groups.entries()) {
           if (!valid() || skipRef.current) break;
           prepareGroup(index + 1);
-          let releaseThisRequest: (() => void) | null = null;
-          const timed = await Promise.race([
-            resolveSyllableAudio(group.word, group.parts, syllableRate),
-            new Promise<null>(resolve => { releaseThisRequest = () => resolve(null); releasePending.current = releaseThisRequest; }),
-          ]);
-          if (releasePending.current === releaseThisRequest) releasePending.current = null;
-          if (!valid() || skipRef.current) break;
-          if (!timed) throw new Error('Hindi ma-play ang gabay sa pantig. Subukan muli.');
-          await clip(timed.url, timed.timepoints, group.firstIndex, syllableRate);
+          for (const [partIndex, part] of group.parts.entries()) {
+            if (!valid() || skipRef.current) break;
+            let releaseThisRequest: (() => void) | null = null;
+            const url = await Promise.race([
+              resolveTtsAudio(part, syllableRate, {mode:'syllable'}),
+              new Promise<null>(resolve => { releaseThisRequest = () => resolve(null); releasePending.current = releaseThisRequest; }),
+            ]);
+            if (releasePending.current === releaseThisRequest) releasePending.current = null;
+            if (!valid() || skipRef.current) break;
+            if (!url) throw new Error('Hindi ma-play ang gabay sa pantig. Subukan muli.');
+            await clip(url, undefined, 0, syllableRate, group.firstIndex + partIndex);
+          }
           if (valid() && !skipRef.current && index < groups.length - 1) await new Promise(resolve => setTimeout(resolve, 80));
         }
         if (!valid()) return;
-        if (whole && !options.syllablesOnly) { setStage('repeat'); await clip(whole); }
+        if (whole) { setStage('repeat'); await clip(whole); }
       }
       if (valid()) { setStage('idle'); setActiveIndex(null); if (activeStop === stop) activeStop = null; options.onDone?.(); }
     } catch (e) {

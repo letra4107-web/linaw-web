@@ -1,17 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
 import {loadTs} from './helpers/load-ts.mjs';
+const require=createRequire(import.meta.url);
 const syllables=loadTs('src/lib/practiceSyllables.ts');
-const {stressWords,hasStressGuide}=loadTs('src/lib/wordStress.ts',{'./practiceSyllables':syllables});
+const kwf={KWF_STRESS:require('../shared/kwfStressIndex.json')};
+const {stressWords,hasStressGuide}=loadTs('src/lib/wordStress.ts',{'./practiceSyllables':syllables,'../../shared/kwfStressIndex.json':kwf.KWF_STRESS});
 const {readingFeedbackForLevel}=loadTs('src/lib/feedbackMessages.ts');
 test('homographs keep identical base letters but distinct visible stress and syllables',()=>{
  const [first,second]=stressWords('búkas bukás');
  assert.equal(first.stressIndex,0);assert.equal(second.stressIndex,1);assert.equal(first.parts.join(''),'búkas');assert.equal(second.parts.join(''),'bukás');
 });
-test('grave and circumflex follow Filipino stress conventions; unmarked words are not guessed',()=>{
+test('grave and circumflex follow Filipino stress conventions; unknown words are not guessed',()=>{
  assert.equal(stressWords('batà')[0].stressIndex,0);
  assert.equal(stressWords('basâ')[0].stressIndex,1);
- assert.equal(stressWords('bata')[0].stressIndex,null);
+ assert.equal(stressWords('bata')[0].stressIndex,0);
+ assert.equal(stressWords('salita')[0].stressIndex,null);
 });
 test('stress guide preserves punctuation, case and decomposed accents',()=>{
  const value=stressWords('“Bu\u0301kas, bukás!”');
@@ -19,8 +23,14 @@ test('stress guide preserves punctuation, case and decomposed accents',()=>{
  assert.equal(value[0].stressIndex,0);
 });
 test('reviewed Tagalog words show final stress without changing their spelling',()=>{
- for(const word of ['mani','mais','MANI','MAIS']){const result=stressWords(word)[0];assert.equal(result.stressIndex,1);assert.equal(result.parts.join('').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fil-PH'),word.toLocaleLowerCase('fil-PH'));assert.equal(hasStressGuide(word),true);}
+ for(const word of ['ubo','anak','mani','mais','UBO','ANAK','MANI','MAIS']){const result=stressWords(word)[0];assert.equal(result.stressIndex,1);assert.equal(result.parts.join('').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fil-PH'),word.toLocaleLowerCase('fil-PH'));assert.equal(hasStressGuide(word),true);}
  assert.equal(hasStressGuide('salita'),false);
+});
+test('KWF-reviewed curriculum words show a valid stressed syllable',()=>{
+ const words=Object.keys(kwf.KWF_STRESS);
+ assert.ok(words.length>450);
+ for(const word of words){const result=stressWords(word)[0];assert.ok(result.stressIndex!==null,word);assert.ok(result.stressIndex>=0&&result.stressIndex<result.parts.length,word);assert.equal(hasStressGuide(word),true,word);}
+ for(const word of ['ubo','anak','mais'])assert.equal(stressWords(word)[0].stressIndex,1);
 });
 test('praise changes with level and a partial transcript is never described as fully correct',()=>{
  for(const level of ['Beginner','Intermediate','Advanced']){

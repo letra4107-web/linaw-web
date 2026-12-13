@@ -1,8 +1,9 @@
 import {getSyllableParts} from './practiceSyllables';
+import KWF_STRESS from '../../shared/kwfStressIndex.json';
 export interface StressWord {text:string;parts:string[];stressIndex:number|null;suffix:string;prefix:string;}
 // Reviewed entries follow the stress and syllable marks in the Pambansang
 // Diksiyonaryo. Keep this list deliberate; do not guess stress for every word.
-const REVIEWED_STRESS:Record<string,number>={mani:1,mais:1};
+const REVIEWED_STRESS:Record<string,number>={...KWF_STRESS,mais:1};
 export function hasExplicitStress(text:string) {
  return /[\u0300\u0301\u0302]/u.test(text.normalize('NFD'));
 }

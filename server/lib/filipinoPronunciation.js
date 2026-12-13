@@ -3,6 +3,7 @@
 // actually serves its new bundle.
 const REVISION = 'fil-phonetics-v14';
 const { syllabifyWord } = require('./syllabify');
+const KWF_STRESS = require('../../shared/kwfStressIndex.json');
 const MODES = Object.freeze(['auto', 'normal', 'slow', 'letter_sound', 'letter_name', 'syllable']);
 // These are phonemes, not Abakada syllables: B is /b/, never /ba/ or /bi/.
 const LETTER_IPA = Object.freeze({a:'a',e:'e',i:'i',o:'o',u:'u',b:'b',c:'k',d:'d',f:'f',g:'ɡ',h:'h',j:'dʒ',k:'k',l:'l',m:'m',n:'n','ñ':'ɲ',ng:'ŋ',p:'p',q:'k',r:'r',s:'s',t:'t',v:'v',w:'w',x:'ks',y:'j',z:'z'});
@@ -15,8 +16,8 @@ const WORD_IPA = Object.freeze({ako:'ʔaˈko',aso:'ˈʔaso',bata:'ˈbataʔ',baha
 // KWF marks these homographs with different stress. Eleven v4 accepts inline
 // IPA, so each marked spelling keeps its intended stress without changing the
 // text shown to the learner or the target used for recognition scoring.
-const MARKED_WORD_IPA = Object.freeze({'búkas':'ˈbukas','bukás':'buˈkas',mani:'maˈniʔ',mais:'maˈis'});
-const WORD_SYLLABLES = Object.freeze({ako:['a','ko'],aso:['a','so'],bata:['ba','ta'],bahay:['ba','hay'],guro:['gu','ro'],paaralan:['pa','a','ra','lan'],ngipin:['ngi','pin'],mga:['ma','nga'],kamusta:['ka','mus','ta'],mani:['ma','ni'],mais:['ma','is']});
+const MARKED_WORD_IPA = Object.freeze({'búkas':'ˈbukas','bukás':'buˈkas',ubo:'ʔuˈbo',anak:'ʔaˈnak',mani:'maˈniʔ',mais:'maˈis'});
+const WORD_SYLLABLES = Object.freeze({ako:['a','ko'],aso:['a','so'],bata:['ba','ta'],bahay:['ba','hay'],guro:['gu','ro'],paaralan:['pa','a','ra','lan'],ngipin:['ngi','pin'],mga:['ma','nga'],kamusta:['ka','mus','ta'],ubo:['u','bo'],anak:['a','nak'],mani:['ma','ni'],mais:['ma','is']});
 const CONSONANTS = ['b','c','k','d','g','h','j','l','m','n','ng','p','q','r','s','t','w','x','y','f','v','z','ñ'];
 const VOWELS = ['a','e','i','o','u'];
 const canonical = text => String(text ?? '').normalize('NFC').trim().replace(/\s+/gu,' ');
@@ -45,6 +46,23 @@ function syllabifyFilipinoWord(word) {
   const key=lower(word);if(WORD_SYLLABLES[key])return WORD_SYLLABLES[key];
   return syllabifyWord(key);
 }
+function withKwfStress(word) {
+  const key=lower(word),target=KWF_STRESS[key];
+  if(!Number.isInteger(target)||/[\u0300\u0301\u0302]/u.test(word.normalize('NFD')))return word;
+  const syllables=syllabifyFilipinoWord(word);
+  if(target<0||target>=syllables.length)return word;
+  let start=0;for(let index=0;index<target;index++)start+=Array.from(syllables[index]).filter(char=>/[\p{L}\p{M}]/u.test(char)).length;
+  const length=Array.from(syllables[target]).filter(char=>/[\p{L}\p{M}]/u.test(char)).length;
+  const chars=Array.from(word);let letterIndex=0,lastVowel=-1;
+  for(let index=0;index<chars.length;index++){
+    if(!/[\p{L}\p{M}]/u.test(chars[index]))continue;
+    if(letterIndex>=start&&letterIndex<start+length&&/[aeiou]/iu.test(chars[index]))lastVowel=index;
+    letterIndex++;
+  }
+  if(lastVowel<0)return word;
+  chars[lastVowel]=(chars[lastVowel]+'\u0301').normalize('NFC');
+  return chars.join('');
+}
 function prepareUnit(original, mode) {
   const key = lower(original);
   const inputType = classifyFilipinoInput(original);
@@ -56,6 +74,7 @@ function prepareUnit(original, mode) {
   if (key === 'ng' && (mode === 'normal' || mode === 'slow')) return {text:wordToken('ng'),inputType:'word',ipa:WORD_IPA.ng};
   if (inputType === 'letter') return {text:soundToken(key),inputType,ipa:LETTER_IPA[key]};
   if (Object.hasOwn(WORD_IPA,key)) return {text:`/${WORD_IPA[key]}/`,inputType:'word',ipa:WORD_IPA[key]};
+  if(inputType==='word'&&Number.isInteger(KWF_STRESS[key]))return {text:withKwfStress(original),inputType,ipa:null};
   if (inputType === 'syllable') return {text:syllableToken(key),inputType,ipa:syllableIpa(key)};
   // Dictionary entries are scoped tokens, avoiding accidental replacement of
   // letter names or abbreviations elsewhere in a sentence. Retain deliberate
@@ -65,7 +84,7 @@ function prepareUnit(original, mode) {
     if (Object.hasOwn(MARKED_WORD_IPA,normalized)) return `/${MARKED_WORD_IPA[normalized]}/`;
     if (Object.hasOwn(WORD_IPA,normalized)) return `/${WORD_IPA[normalized]}/`;
     // Kamusta is kept as a Filipino word, never an English sound spelling.
-    return normalized==='kamusta'?'kamusta':word;
+    return normalized==='kamusta'?'kamusta':withKwfStress(word);
   });
   return {text,inputType,ipa:null};
 }
@@ -83,8 +102,8 @@ function prepareFilipinoPronunciation(value,{mode='auto',syllables}={}) {
       throw Object.assign(new Error('Kailangan ng patinig sa bawat pantig.'), {status:400});
     }
     const key=lower(originalText);
-    if(['mani','mais'].includes(key)&&WORD_SYLLABLES[key]?.length===units.length){
-      // These entries need explicit final stress and, for mani, a final glottal stop.
+    if(['ubo','anak','mani','mais'].includes(key)&&WORD_SYLLABLES[key]?.length===units.length){
+      // These entries need reviewed stress; mani also keeps its final glottal stop.
       return {originalText,text:`/${MARKED_WORD_IPA[key]}/`,inputType:'syllables',mode:'syllable',units,segmentOffsets:[1,4],revision:REVISION};
     }
     // Speak each word in context as a whole. Sending "ba, ta" teaches two
@@ -98,7 +117,7 @@ function prepareFilipinoPronunciation(value,{mode='auto',syllables}={}) {
       if(plainLetters.map(item=>item.letter).join('')===expected){
         const segmentOffsets=[];let cursor=0;
         for(const part of syllables){segmentOffsets.push(plainLetters[cursor].index);cursor+=part.normalize('NFD').replace(/\p{M}/gu,'').length;}
-        return {originalText,text:originalText,inputType:'syllables',mode:'syllable',units,segmentOffsets,revision:REVISION};
+        return {originalText,text:withKwfStress(originalText),inputType:'syllables',mode:'syllable',units,segmentOffsets,revision:REVISION};
       }
     }
     const segmentOffsets=[];let offset=0;
