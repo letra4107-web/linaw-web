@@ -1,5 +1,5 @@
 import {getSyllableParts} from './practiceSyllables';
-import KWF_STRESS from '../../shared/kwfStressIndex.json';
+import KWF_STRESS from '../../server/lib/kwfStressIndex.json';
 export interface StressWord {text:string;parts:string[];stressIndex:number|null;suffix:string;prefix:string;}
 // Reviewed entries follow the stress and syllable marks in the Pambansang
 // Diksiyonaryo. Keep this list deliberate; do not guess stress for every word.

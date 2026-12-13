@@ -4,8 +4,8 @@ import {createRequire} from 'node:module';
 import {loadTs} from './helpers/load-ts.mjs';
 const require=createRequire(import.meta.url);
 const syllables=loadTs('src/lib/practiceSyllables.ts');
-const kwf={KWF_STRESS:require('../shared/kwfStressIndex.json')};
-const {stressWords,hasStressGuide}=loadTs('src/lib/wordStress.ts',{'./practiceSyllables':syllables,'../../shared/kwfStressIndex.json':kwf.KWF_STRESS});
+const kwf={KWF_STRESS:require('../server/lib/kwfStressIndex.json')};
+const {stressWords,hasStressGuide}=loadTs('src/lib/wordStress.ts',{'./practiceSyllables':syllables,'../../server/lib/kwfStressIndex.json':kwf.KWF_STRESS});
 const {readingFeedbackForLevel}=loadTs('src/lib/feedbackMessages.ts');
 test('homographs keep identical base letters but distinct visible stress and syllables',()=>{
  const [first,second]=stressWords('búkas bukás');

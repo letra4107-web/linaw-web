@@ -3,7 +3,7 @@
 // actually serves its new bundle.
 const REVISION = 'fil-phonetics-v15';
 const { syllabifyWord } = require('./syllabify');
-const KWF_STRESS = require('../../shared/kwfStressIndex.json');
+const KWF_STRESS = require('./kwfStressIndex.json');
 const MODES = Object.freeze(['auto', 'normal', 'slow', 'letter_sound', 'letter_name', 'syllable']);
 // These are phonemes, not Abakada syllables: B is /b/, never /ba/ or /bi/.
 const LETTER_IPA = Object.freeze({a:'a',e:'e',i:'i',o:'o',u:'u',b:'b',c:'k',d:'d',f:'f',g:'ɡ',h:'h',j:'dʒ',k:'k',l:'l',m:'m',n:'n','ñ':'ɲ',ng:'ŋ',p:'p',q:'k',r:'r',s:'s',t:'t',v:'v',w:'w',x:'ks',y:'j',z:'z'});
