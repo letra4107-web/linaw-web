@@ -51,9 +51,22 @@ test('syllable playback sends mani and mais as naturally stressed complete words
   const result=await service.speak(word,{mode:'syllable'});assert.equal(request.text,ipa);assert.equal(result.timepoints.length,2);assert.ok(result.timepoints[1].timeSeconds>result.timepoints[0].timeSeconds);assert.equal(result.timepoints[1].timeSeconds,offset*.02);
  }
 });
-test('v4 applies the Filipino IPA dictionary and never sends unsupported SSML or source speed',async()=>{
+test('syllable playback sends other words whole and aligns their syllables without comma pauses',()=>{
+ for(const [word,parts,offsets] of [['bata',['ba','ta'],[0,2]],['maikli',['ma','ik','li'],[0,2,4]],['araw-araw',['a','raw','a','raw'],[0,1,5,6]]]){
+  const result=prepare(word,{mode:'syllable',syllables:parts});assert.equal(result.text,word);assert.deepEqual(result.segmentOffsets,offsets);assert.equal(result.units.length,parts.length);
+ }
+});
+test('all curriculum words use whole-word audio in the syllable player',()=>{
+ const words=require('../../tests/fixtures/filipino-curriculum-words.json');
+ for(const word of words){
+  const result=prepare(word,{mode:'syllable'});
+  assert.equal(result.segmentOffsets.length,result.units.length,word);
+  if(!['mga','mani','mais'].includes(word.toLocaleLowerCase('fil-PH')))assert.equal(result.text,word,word);
+ }
+});
+test('v4 applies inline Filipino IPA and never sends unsupported SSML or source speed',async()=>{
  const requests=[];const service=createFilipinoSpeech({reviewedRegistry:{entries:{}},apiKey:'qa',voiceId:'voice',fetchImpl:async(url,options)=>{requests.push({url,payload:JSON.parse(options.body)});return {ok:true,json:async()=>({audio_base64:'bXAz'})};}});
- await service.speak('Mga');const {payload}=requests[0];assert.equal(payload.model_id,'eleven_v4');assert.equal(payload.language_code,'fil');assert.equal(payload.text,'linawsalitamga');assert.ok(payload.pronunciation_dictionary_locators[0].version_id);assert.equal(payload.voice_settings.speed,undefined);assert.doesNotMatch(payload.text,/<phoneme|<speak|Speak in Filipino/);
+ await service.speak('Mga');const {payload}=requests[0];assert.equal(payload.model_id,'eleven_v4');assert.equal(payload.language_code,'fil');assert.equal(payload.text,'/maˈŋa/');assert.ok(payload.pronunciation_dictionary_locators[0].version_id);assert.equal(payload.voice_settings.speed,undefined);assert.doesNotMatch(payload.text,/<phoneme|<speak|Speak in Filipino/);
 });
 test('coalesces identical generation and reuses source audio at different reading speeds',async()=>{
  let calls=0,finish;const service=createFilipinoSpeech({reviewedRegistry:{entries:{}},apiKey:'qa',voiceId:'voice',fetchImpl:()=>{calls++;return new Promise(resolve=>finish=resolve);}});

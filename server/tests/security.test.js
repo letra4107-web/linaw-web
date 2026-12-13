@@ -247,7 +247,7 @@ test('TTS uses ElevenLabs multilingual speech with a bounded voice speed', async
     assert.equal(body.speakingRate, 1);
   });
 
-  assert.equal(providerPayload.text, 'linawsalitangipin');
+  assert.equal(providerPayload.text, '/ˈŋipin/');
   assert.equal(providerPayload.model_id, 'eleven_v4');
   assert.equal(providerPayload.language_code, 'fil');
   assert.equal(providerPayload.voice_settings.speed, undefined);

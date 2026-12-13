@@ -15,7 +15,7 @@ test('practice uses reviewed curriculum splits and preserves Filipino NG',()=>{
 test('timed syllable audio requests one recording, shares cache and rejects mismatched timings',async()=>{
  let calls=0,invalid=false;
  const player=loadTs('src/lib/ttsPlayer.ts',{
-  './api':{api:async(_path,options)=>{calls++;assert.deepEqual(JSON.parse(JSON.stringify(options.body.syllables)),['ba','ta']);return {audioContent:'YQ==',speakingRate:1,pronunciationVersion:'fil-phonetics-v15',timepoints:invalid?[{markName:'s0',timeSeconds:0}]:[{markName:'s0',timeSeconds:0},{markName:'s1',timeSeconds:.4}]};}},
+  './api':{api:async(_path,options)=>{calls++;assert.deepEqual(JSON.parse(JSON.stringify(options.body.syllables)),['ba','ta']);return {audioContent:'YQ==',speakingRate:1,pronunciationVersion:'fil-phonetics-v14',timepoints:invalid?[{markName:'s0',timeSeconds:0}]:[{markName:'s0',timeSeconds:0},{markName:'s1',timeSeconds:.4}]};}},
   './ttsSettings':{getTtsRate:()=>1},'./filipinoVoice':{},
  },{URL:{createObjectURL:()=>`blob:${calls}`},atob,Blob});
  const [first,second]=await Promise.all([player.resolveSyllableAudio('bata',['ba','ta'],1),player.resolveSyllableAudio('bata',['ba','ta'],.75)]);

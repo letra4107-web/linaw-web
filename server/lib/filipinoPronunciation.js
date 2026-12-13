@@ -1,4 +1,7 @@
-const REVISION = 'fil-phonetics-v15';
+// Keep the response compatible with the current Hostinger app shell (v14).
+// The next published frontend can move both values together after Hostinger
+// actually serves its new bundle.
+const REVISION = 'fil-phonetics-v14';
 const { syllabifyWord } = require('./syllabify');
 const MODES = Object.freeze(['auto', 'normal', 'slow', 'letter_sound', 'letter_name', 'syllable']);
 // These are phonemes, not Abakada syllables: B is /b/, never /ba/ or /bi/.
@@ -52,7 +55,7 @@ function prepareUnit(original, mode) {
   if (Object.hasOwn(MARKED_WORD_IPA,key)) return {text:`/${MARKED_WORD_IPA[key]}/`,inputType:'word',ipa:MARKED_WORD_IPA[key]};
   if (key === 'ng' && (mode === 'normal' || mode === 'slow')) return {text:wordToken('ng'),inputType:'word',ipa:WORD_IPA.ng};
   if (inputType === 'letter') return {text:soundToken(key),inputType,ipa:LETTER_IPA[key]};
-  if (Object.hasOwn(WORD_IPA,key)) return {text:wordToken(key),inputType:'word',ipa:WORD_IPA[key]};
+  if (Object.hasOwn(WORD_IPA,key)) return {text:`/${WORD_IPA[key]}/`,inputType:'word',ipa:WORD_IPA[key]};
   if (inputType === 'syllable') return {text:syllableToken(key),inputType,ipa:syllableIpa(key)};
   // Dictionary entries are scoped tokens, avoiding accidental replacement of
   // letter names or abbreviations elsewhere in a sentence. Retain deliberate
@@ -60,7 +63,7 @@ function prepareUnit(original, mode) {
   const text = canonical(original).replace(/[\p{L}\p{M}]+/gu,word=>{
     const normalized=lower(word);
     if (Object.hasOwn(MARKED_WORD_IPA,normalized)) return `/${MARKED_WORD_IPA[normalized]}/`;
-    if (Object.hasOwn(WORD_IPA,normalized)) return wordToken(normalized);
+    if (Object.hasOwn(WORD_IPA,normalized)) return `/${WORD_IPA[normalized]}/`;
     // Kamusta is kept as a Filipino word, never an English sound spelling.
     return normalized==='kamusta'?'kamusta':word;
   });
@@ -79,13 +82,24 @@ function prepareFilipinoPronunciation(value,{mode='auto',syllables}={}) {
     if (units.length > 1 && units.some(unit => unit.inputType === 'letter' && !/^[aeiou]$/u.test(unit.ipa))) {
       throw Object.assign(new Error('Kailangan ng patinig sa bawat pantig.'), {status:400});
     }
-    const key=lower(originalText), wholeWordIpa=MARKED_WORD_IPA[key];
-    if(wholeWordIpa&&WORD_SYLLABLES[key]?.length===units.length){
-      // Keep real word stress and glottal stop in the audio. Offsets point to
-      // the corresponding written syllable inside the inline IPA sent to v4.
-      let offset=1;const segmentOffsets=[];
-      units.forEach((unit,index)=>{segmentOffsets.push(offset);offset+=syllables[index].length;if(index===0)offset++;});
-      return {originalText,text:`/${wholeWordIpa}/`,inputType:'syllables',mode:'syllable',units,segmentOffsets,revision:REVISION};
+    const key=lower(originalText);
+    if(['mani','mais'].includes(key)&&WORD_SYLLABLES[key]?.length===units.length){
+      // These entries need explicit final stress and, for mani, a final glottal stop.
+      return {originalText,text:`/${MARKED_WORD_IPA[key]}/`,inputType:'syllables',mode:'syllable',units,segmentOffsets:[1,4],revision:REVISION};
+    }
+    // Speak each word in context as a whole. Sending "ba, ta" teaches two
+    // isolated syllables and makes the model add a pause and reset the stress.
+    // Keep the display syllables and align them to the original word's letters.
+    if(!/\s/u.test(originalText)){
+      if(key==='mga')return {originalText,text:`/${WORD_IPA.mga}/`,inputType:'syllables',mode:'syllable',units,segmentOffsets:[1,4],revision:REVISION};
+      const letters=Array.from(originalText),plainLetters=[];
+      letters.forEach((char,index)=>{if(/[\p{L}\p{M}]/u.test(char)){const normalized=char.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fil-PH');for(const letter of normalized)plainLetters.push({letter,index});}});
+      const expected=syllables.map(part=>part.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fil-PH')).join('');
+      if(plainLetters.map(item=>item.letter).join('')===expected){
+        const segmentOffsets=[];let cursor=0;
+        for(const part of syllables){segmentOffsets.push(plainLetters[cursor].index);cursor+=part.normalize('NFD').replace(/\p{M}/gu,'').length;}
+        return {originalText,text:originalText,inputType:'syllables',mode:'syllable',units,segmentOffsets,revision:REVISION};
+      }
     }
     const segmentOffsets=[];let offset=0;
     units.forEach((unit,i)=>{segmentOffsets.push(offset);offset+=unit.text.length+(i<units.length-1?2:0);});
