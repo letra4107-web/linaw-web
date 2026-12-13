@@ -37,6 +37,10 @@ function isSyllable(text) {
   return /^(?:ng|[bcdfghjklmnñpqrstvwxyz])?[aeiou](?:ng|[bcdfghjklmnñpqrstvwxyz])?$/u.test(text);
 }
 function syllableIpa(text) {
+  // The English homograph "law" is pronounced with a different vowel. The
+  // Filipino coda /w/ in i-law is closer to [aʊ], so keep this as explicit
+  // IPA instead of letting a provider dictionary fall back to English text.
+  if (text === 'law') return 'laʊ';
   return text.replace(/ng/g,'ŋ').replace(/ñ/g,'ɲ').replace(/g/g,'ɡ').replace(/r/g,'ɾ').replace(/y/g,'j').replace(/c|q/g,'k').replace(/x/g,'ks');
 }
 function classifyFilipinoInput(value) {
@@ -117,7 +121,10 @@ function prepareFilipinoPronunciation(value,{mode='auto',syllables}={}) {
     // A standalone syllable must use its reviewed IPA dictionary token. Raw
     // text such as "law" can otherwise be interpreted as the English word.
     if(units.length===1&&units[0].inputType==='syllable'){
-      return {originalText,text:syllableToken(lower(originalText)),inputType:'syllables',mode:'syllable',units,segmentOffsets:[0],revision:REVISION};
+      // A direct IPA transcription avoids a stale dictionary entry turning a
+      // Filipino syllable into an English homograph (notably law in i-law).
+      const text=lower(originalText)==='law'?`/${units[0].ipa}/`:syllableToken(lower(originalText));
+      return {originalText,text,inputType:'syllables',mode:'syllable',units,segmentOffsets:[0],revision:REVISION};
     }
     // Speak each word in context as a whole. Sending "ba, ta" teaches two
     // isolated syllables and makes the model add a pause and reset the stress.

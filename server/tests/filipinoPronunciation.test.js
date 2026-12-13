@@ -66,17 +66,26 @@ test('syllable playback sends other words whole and aligns their syllables witho
 });
 test('a standalone Filipino syllable uses its phoneme token instead of an English homograph',()=>{
  const result=prepare('law',{mode:'syllable'});
- assert.equal(result.text,'linawpantiglaw');
- assert.equal(result.units[0].ipa,'law');
+ assert.equal(result.text,'/laʊ/');
+ assert.equal(result.units[0].ipa,'laʊ');
  const rules=new Map(pronunciationRules().map(rule=>[rule.string_to_replace,rule.phoneme]));
- assert.equal(rules.get(result.text),'law');
+ assert.equal(rules.has(result.text),false);
+});
+test('ilaw keeps first-syllable stress and its final aw syllable uses Filipino IPA',()=>{
+ const whole=prepare('ilaw');
+ assert.equal(whole.text,'ílaw');
+ const syllables=prepare('ilaw',{mode:'syllable'});
+ assert.deepEqual(syllables.units.map(unit=>unit.ipa),['i','laʊ']);
+ assert.equal(syllables.segmentOffsets[0],0);
+ assert.equal(syllables.segmentOffsets[1],1);
 });
 test('all curriculum words keep complete syllable timing and use phoneme tokens for isolated syllables',()=>{
  const words=require('../../tests/fixtures/filipino-curriculum-words.json');
  for(const word of words){
   const result=prepare(word,{mode:'syllable'});
   assert.equal(result.segmentOffsets.length,result.units.length,word);
-  if(result.units.length===1&&result.units[0].inputType==='syllable')assert.equal(result.text,`linawpantig${word.toLocaleLowerCase('fil-PH')}`,word);
+  if(result.units.length===1&&result.units[0].inputType==='syllable'&&word.toLocaleLowerCase('fil-PH')==='law')assert.equal(result.text,'/laʊ/',word);
+  else if(result.units.length===1&&result.units[0].inputType==='syllable')assert.equal(result.text,`linawpantig${word.toLocaleLowerCase('fil-PH')}`,word);
   else if(!['mga','mani','mais','ubo','anak'].includes(word.toLocaleLowerCase('fil-PH')))assert.equal(result.text.normalize('NFD').replace(/\p{M}/gu,''),word.normalize('NFD').replace(/\p{M}/gu,''),word);
  }
 });
