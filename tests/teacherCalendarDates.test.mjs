@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTs } from './helpers/load-ts.mjs';
-const { calendarMonthDays, shiftCalendarMonth, calendarDateLabel } = loadTs('src/pages/teacher/teacherCalendarDates.ts', {}, { Date, Intl });
+const { calendarMonthDays, shiftCalendarMonth, shiftCalendarDate, calendarWeekDays, calendarDateLabel } = loadTs('src/pages/teacher/teacherCalendarDates.ts', {}, { Date, Intl });
 
 test('month navigation crosses year and leap-year boundaries', () => {
   assert.equal(shiftCalendarMonth('2026-12', 1), '2027-01');
@@ -19,6 +19,12 @@ test('month cells contain complete Sunday-to-Saturday weeks and every real date'
     assert.equal(new Set(dates).size, dates.length);
     for (let i = 1; i < dates.length; i++) assert.equal(Date.parse(dates[i]) - Date.parse(dates[i - 1]), 86_400_000);
   }
+});
+
+test('week view stays Sunday-to-Saturday across month and year boundaries', () => {
+  assert.deepEqual(Array.from(calendarWeekDays('2026-01-01')), ['2025-12-28', '2025-12-29', '2025-12-30', '2025-12-31', '2026-01-01', '2026-01-02', '2026-01-03']);
+  assert.equal(shiftCalendarDate('2026-12-31', 7), '2027-01-07');
+  assert.equal(shiftCalendarDate('2026-01-01', -7), '2025-12-25');
 });
 
 test('a selected date keeps its date-only label without a timezone day shift', () => {
