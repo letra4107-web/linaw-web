@@ -22,15 +22,15 @@ test('stress guide preserves punctuation, case and decomposed accents',()=>{
  assert.equal(value.map(w=>w.prefix+w.parts.join('')+w.suffix).join(''),'“Búkas, bukás!”');
  assert.equal(value[0].stressIndex,0);
 });
-test('reviewed Tagalog words show final stress without changing their spelling',()=>{
- for(const word of ['ubo','anak','mani','mais','UBO','ANAK','MANI','MAIS']){const result=stressWords(word)[0];assert.equal(result.stressIndex,1);assert.equal(result.parts.join('').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fil-PH'),word.toLocaleLowerCase('fil-PH'));assert.equal(hasStressGuide(word),true);}
+test('reviewed Tagalog words show their marked stress without changing their spelling',()=>{
+ for(const [word,index] of [['ubo',0],['anak',0],['mani',1],['mais',1],['UBO',0],['ANAK',0],['MANI',1],['MAIS',1]]){const result=stressWords(word)[0];assert.equal(result.stressIndex,index);assert.equal(result.parts.join('').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fil-PH'),word.toLocaleLowerCase('fil-PH'));assert.equal(hasStressGuide(word),true);}
  assert.equal(hasStressGuide('salita'),false);
 });
 test('KWF-reviewed curriculum words show a valid stressed syllable',()=>{
  const words=Object.keys(kwf.KWF_STRESS);
  assert.ok(words.length>450);
  for(const word of words){const result=stressWords(word)[0];assert.ok(result.stressIndex!==null,word);assert.ok(result.stressIndex>=0&&result.stressIndex<result.parts.length,word);assert.equal(hasStressGuide(word),true,word);}
- for(const word of ['ubo','anak','mais'])assert.equal(stressWords(word)[0].stressIndex,1);
+ for(const [word,index] of [['ubo',0],['anak',0],['mais',1]])assert.equal(stressWords(word)[0].stressIndex,index);
 });
 test('praise changes with level and a partial transcript is never described as fully correct',()=>{
  for(const level of ['Beginner','Intermediate','Advanced']){

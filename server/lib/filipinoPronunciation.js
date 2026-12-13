@@ -1,7 +1,7 @@
 // Keep the response compatible with the current Hostinger app shell (v14).
 // The next published frontend can move both values together after Hostinger
 // actually serves its new bundle.
-const REVISION = 'fil-phonetics-v14';
+const REVISION = 'fil-phonetics-v15';
 const { syllabifyWord } = require('./syllabify');
 const KWF_STRESS = require('../../shared/kwfStressIndex.json');
 const MODES = Object.freeze(['auto', 'normal', 'slow', 'letter_sound', 'letter_name', 'syllable']);
@@ -16,7 +16,12 @@ const WORD_IPA = Object.freeze({ako:'ʔaˈko',aso:'ˈʔaso',bata:'ˈbataʔ',baha
 // KWF marks these homographs with different stress. Eleven v4 accepts inline
 // IPA, so each marked spelling keeps its intended stress without changing the
 // text shown to the learner or the target used for recognition scoring.
-const MARKED_WORD_IPA = Object.freeze({'búkas':'ˈbukas','bukás':'buˈkas',ubo:'ʔuˈbo',anak:'ʔaˈnak',mani:'maˈniʔ',mais:'maˈis'});
+// ElevenLabs receives plain Filipino respellings here: IPA written between
+// slashes was read as English text (not as phonemes), e.g. mais sounded like
+// “mice”. Hyphens keep adjacent vowels in separate syllables.
+const MARKED_WORD_IPA = Object.freeze({'búkas':'ˈbukas','bukás':'buˈkas'});
+const MARKED_WORD_READING = Object.freeze({ubo:'úbo',anak:'ának',mani:'maní',mais:'ma-ís'});
+const MARKED_WORD_SYLLABLE_READING = Object.freeze({ubo:'ú-bo',anak:'á-nak',mani:'ma-ní',mais:'ma-ís'});
 const WORD_SYLLABLES = Object.freeze({ako:['a','ko'],aso:['a','so'],bata:['ba','ta'],bahay:['ba','hay'],guro:['gu','ro'],paaralan:['pa','a','ra','lan'],ngipin:['ngi','pin'],mga:['ma','nga'],kamusta:['ka','mus','ta'],ubo:['u','bo'],anak:['a','nak'],mani:['ma','ni'],mais:['ma','is']});
 const CONSONANTS = ['b','c','k','d','g','h','j','l','m','n','ng','p','q','r','s','t','w','x','y','f','v','z','ñ'];
 const VOWELS = ['a','e','i','o','u'];
@@ -71,6 +76,7 @@ function prepareUnit(original, mode) {
     return {text:mode==='letter_name'?nameToken(key):soundToken(key),inputType:'letter',ipa:mode==='letter_name'?LETTER_NAME_IPA[key]:LETTER_IPA[key]};
   }
   if (Object.hasOwn(MARKED_WORD_IPA,key)) return {text:`/${MARKED_WORD_IPA[key]}/`,inputType:'word',ipa:MARKED_WORD_IPA[key]};
+  if (Object.hasOwn(MARKED_WORD_READING,key)) return {text:MARKED_WORD_READING[key],inputType:'word',ipa:null};
   if (key === 'ng' && (mode === 'normal' || mode === 'slow')) return {text:wordToken('ng'),inputType:'word',ipa:WORD_IPA.ng};
   if (inputType === 'letter') return {text:soundToken(key),inputType,ipa:LETTER_IPA[key]};
   if (Object.hasOwn(WORD_IPA,key)) return {text:`/${WORD_IPA[key]}/`,inputType:'word',ipa:WORD_IPA[key]};
@@ -82,6 +88,7 @@ function prepareUnit(original, mode) {
   const text = canonical(original).replace(/[\p{L}\p{M}]+/gu,word=>{
     const normalized=lower(word);
     if (Object.hasOwn(MARKED_WORD_IPA,normalized)) return `/${MARKED_WORD_IPA[normalized]}/`;
+    if (Object.hasOwn(MARKED_WORD_READING,normalized)) return MARKED_WORD_READING[normalized];
     if (Object.hasOwn(WORD_IPA,normalized)) return `/${WORD_IPA[normalized]}/`;
     // Kamusta is kept as a Filipino word, never an English sound spelling.
     return normalized==='kamusta'?'kamusta':withKwfStress(word);
@@ -103,8 +110,9 @@ function prepareFilipinoPronunciation(value,{mode='auto',syllables}={}) {
     }
     const key=lower(originalText);
     if(['ubo','anak','mani','mais'].includes(key)&&WORD_SYLLABLES[key]?.length===units.length){
-      // These entries need reviewed stress; mani also keeps its final glottal stop.
-      return {originalText,text:`/${MARKED_WORD_IPA[key]}/`,inputType:'syllables',mode:'syllable',units,segmentOffsets:[1,4],revision:REVISION};
+      const text=MARKED_WORD_SYLLABLE_READING[key];
+      const segmentOffsets=[0,text.indexOf('-')+1];
+      return {originalText,text,inputType:'syllables',mode:'syllable',units,segmentOffsets,revision:REVISION};
     }
     // Speak each word in context as a whole. Sending "ba, ta" teaches two
     // isolated syllables and makes the model add a pause and reset the stress.
@@ -141,4 +149,4 @@ function pronunciationRules() {
   }
   return [...rules.values()];
 }
-module.exports={REVISION,MODES,LETTER_IPA,LETTER_NAME_IPA,WORD_IPA,MARKED_WORD_IPA,WORD_SYLLABLES,classifyFilipinoInput,prepareFilipinoPronunciation,pronunciationRules};
+module.exports={REVISION,MODES,LETTER_IPA,LETTER_NAME_IPA,WORD_IPA,MARKED_WORD_IPA,MARKED_WORD_READING,WORD_SYLLABLES,classifyFilipinoInput,prepareFilipinoPronunciation,pronunciationRules};

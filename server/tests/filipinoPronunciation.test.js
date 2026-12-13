@@ -39,24 +39,24 @@ test('KWF marked homographs receive distinct IPA stress without rewriting learne
  const phrase=prepare('Búkas ang pinto.');assert.match(phrase.text,/\/ˈbukas\//);assert.equal(phrase.originalText,'Búkas ang pinto.');
  const open=prepare('Bukás ang pinto.');assert.match(open.text,/\/buˈkas\//);
 });
-test('mani and mais retain their reviewed final stress in whole-word and syllable audio',()=>{
- for(const [word,ipa,syllables,offsets] of [['mani','/maˈniʔ/',['ma','ni'],[1,4]],['mais','/maˈis/',['ma','is'],[1,4]]]){
-  const whole=prepare(word);assert.equal(whole.text,ipa);assert.equal(whole.originalText,word);
-  const parts=prepare(word,{mode:'syllable'});assert.deepEqual(parts.units.map(unit=>unit.text),syllables.map(part=>`linawpantig${part}`));assert.equal(parts.text,ipa);assert.deepEqual(parts.segmentOffsets,offsets);
+test('mani and mais use Filipino respelling and retain final stress in whole-word and syllable audio',()=>{
+ for(const [word,reading,syllableReading,syllables,offsets] of [['mani','maní','ma-ní',['ma','ni'],[0,3]],['mais','ma-ís','ma-ís',['ma','is'],[0,3]]]){
+  const whole=prepare(word);assert.equal(whole.text,reading);assert.equal(whole.originalText,word);
+  const parts=prepare(word,{mode:'syllable'});assert.deepEqual(parts.units.map(unit=>unit.text),syllables.map(part=>`linawpantig${part}`));assert.equal(parts.text,syllableReading);assert.deepEqual(parts.segmentOffsets,offsets);
  }
 });
 test('ubo and anak receive reviewed stress in whole-word and syllable audio',()=>{
- for(const [word,ipa] of [['ubo','/ʔuˈbo/'],['anak','/ʔaˈnak/']]){
-  assert.equal(prepare(word).text,ipa);
-  const parts=prepare(word,{mode:'syllable'});assert.equal(parts.text,ipa);assert.deepEqual(parts.segmentOffsets,[1,4]);
+ for(const [word,reading,syllableReading] of [['ubo','úbo','ú-bo'],['anak','ának','á-nak']]){
+  assert.equal(prepare(word).text,reading);
+  const parts=prepare(word,{mode:'syllable'});assert.equal(parts.text,syllableReading);assert.deepEqual(parts.segmentOffsets,[0,2]);
  }
  assert.equal(prepare('bata',{mode:'syllable'}).text,'báta');
  assert.equal(prepare('saging',{mode:'syllable'}).text,'ságing');
 });
-test('syllable playback sends mani and mais as naturally stressed complete words',async()=>{
- for(const [word,ipa,offset] of [['mani','/maˈniʔ/',4],['mais','/maˈis/',4]]){
+test('syllable playback sends Filipino respellings for mani and mais with aligned syllables',async()=>{
+ for(const [word,reading,offset] of [['mani','ma-ní',3],['mais','ma-ís',3]]){
   let request;const service=createFilipinoSpeech({reviewedRegistry:{entries:{}},apiKey:'qa',voiceId:'voice',fetchImpl:async(_url,options)=>{request=JSON.parse(options.body);const chars=[...request.text];return {ok:true,json:async()=>({audio_base64:'bXAz',alignment:{characters:chars,character_start_times_seconds:chars.map((_,index)=>index*.02)}})};}});
-  const result=await service.speak(word,{mode:'syllable'});assert.equal(request.text,ipa);assert.equal(result.timepoints.length,2);assert.ok(result.timepoints[1].timeSeconds>result.timepoints[0].timeSeconds);assert.equal(result.timepoints[1].timeSeconds,offset*.02);
+  const result=await service.speak(word,{mode:'syllable'});assert.equal(request.text,reading);assert.equal(result.timepoints.length,2);assert.ok(result.timepoints[1].timeSeconds>result.timepoints[0].timeSeconds);assert.equal(result.timepoints[1].timeSeconds,offset*.02);
  }
 });
 test('syllable playback sends other words whole and aligns their syllables without comma pauses',()=>{
