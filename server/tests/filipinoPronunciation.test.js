@@ -32,6 +32,13 @@ test('word/phrase/sentence processing preserves display targets and intentional 
  assert.throws(()=>prepare('BA',{mode:'letter_sound'}),e=>e.status===400);
  assert.throws(()=>prepare('a',{mode:'unknown'}),e=>e.status===400);
 });
+test('KWF marked homographs receive distinct IPA stress without rewriting learner text',()=>{
+ for(const [word,ipa] of [['búkas','/ˈbukas/'],['bukás','/buˈkas/']]){
+  const result=prepare(word);assert.equal(result.originalText,word);assert.equal(result.text,ipa);assert.equal(result.ipa,ipa.slice(1,-1));
+ }
+ const phrase=prepare('Búkas ang pinto.');assert.match(phrase.text,/\/ˈbukas\//);assert.equal(phrase.originalText,'Búkas ang pinto.');
+ const open=prepare('Bukás ang pinto.');assert.match(open.text,/\/buˈkas\//);
+});
 test('v4 applies the Filipino IPA dictionary and never sends unsupported SSML or source speed',async()=>{
  const requests=[];const service=createFilipinoSpeech({reviewedRegistry:{entries:{}},apiKey:'qa',voiceId:'voice',fetchImpl:async(url,options)=>{requests.push({url,payload:JSON.parse(options.body)});return {ok:true,json:async()=>({audio_base64:'bXAz'})};}});
  await service.speak('Mga');const {payload}=requests[0];assert.equal(payload.model_id,'eleven_v4');assert.equal(payload.language_code,'fil');assert.equal(payload.text,'linawsalitamga');assert.ok(payload.pronunciation_dictionary_locators[0].version_id);assert.equal(payload.voice_settings.speed,undefined);assert.doesNotMatch(payload.text,/<phoneme|<speak|Speak in Filipino/);

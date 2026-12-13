@@ -135,6 +135,11 @@ export function TTSButton({ text, lang = 'fil-PH', rate: requestedRate, classNam
       audioRef.current?.pause();
       audioRef.current = null;
       trackEvent('speech_request_failed', { surface: 'tts_button' });
+      if (/[\u0300\u0301\u0302]/u.test(text.normalize('NFD'))) {
+        setStatus('idle');
+        setError('Hindi ma-load ang audio na may tuldik sa diin. Subukan muli.');
+        return;
+      }
       speakWithBrowser(rate, id);
     }
   };

@@ -1,5 +1,8 @@
 import {getSyllableParts} from './practiceSyllables';
 export interface StressWord {text:string;parts:string[];stressIndex:number|null;suffix:string;prefix:string;}
+export function hasExplicitStress(text:string) {
+ return /[\u0300\u0301\u0302]/u.test(text.normalize('NFD'));
+}
 /** A grave accent marks a final glottal stop with penultimate stress; an acute
  * or circumflex marks the stressed vowel. Never guess stress for unmarked text. */
 export function stressWords(text:string):StressWord[] {

@@ -8,7 +8,7 @@ import { createFilipinoUtterance } from './filipinoVoice';
 // (not just started), so callers can chain several utterances in order (playTtsSequence).
 const audioCache = new Map<string, string>();
 const audioGenerationRates = new Map<string, number>();
-const TTS_AUDIO_CACHE_VERSION = 'fil-phonetics-v13';
+const TTS_AUDIO_CACHE_VERSION = 'fil-phonetics-v14';
 const pendingAudio = new Map<string, Promise<string | null>>();
 type TimedSyllableAudio = { url: string; timepoints: number[] };
 const syllableAudioCache = new Map<string, TimedSyllableAudio>();

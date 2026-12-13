@@ -1,4 +1,4 @@
-const REVISION = 'fil-phonetics-v13';
+const REVISION = 'fil-phonetics-v14';
 const { syllabifyWord } = require('./syllabify');
 const MODES = Object.freeze(['auto', 'normal', 'slow', 'letter_sound', 'letter_name', 'syllable']);
 // These are phonemes, not Abakada syllables: B is /b/, never /ba/ or /bi/.
@@ -9,6 +9,10 @@ const LETTER_NAME_IPA = Object.freeze({a:'eɪ',b:'bi',c:'si',d:'di',e:'i',f:'ɛf
 // Primary reference: Diksiyonaryo.ph's marked Filipino headwords. Homographs
 // use the beginner lesson sense (batà = child, áso = dog, akó = pronoun).
 const WORD_IPA = Object.freeze({ako:'ʔaˈko',aso:'ˈʔaso',bata:'ˈbataʔ',bahay:'ˈbahaj',guro:'ˈɡuɾoʔ',paaralan:'ˌpaʔaɾaˈlan',ngipin:'ˈŋipin',mga:'maˈŋa',ng:'naŋ'});
+// KWF marks these homographs with different stress. Eleven v4 accepts inline
+// IPA, so each marked spelling keeps its intended stress without changing the
+// text shown to the learner or the target used for recognition scoring.
+const MARKED_WORD_IPA = Object.freeze({'búkas':'ˈbukas','bukás':'buˈkas'});
 const WORD_SYLLABLES = Object.freeze({ako:['a','ko'],aso:['a','so'],bata:['ba','ta'],bahay:['ba','hay'],guro:['gu','ro'],paaralan:['pa','a','ra','lan'],ngipin:['ngi','pin'],mga:['ma','nga'],kamusta:['ka','mus','ta']});
 const CONSONANTS = ['b','c','k','d','g','h','j','l','m','n','ng','p','q','r','s','t','w','x','y','f','v','z','ñ'];
 const VOWELS = ['a','e','i','o','u'];
@@ -45,6 +49,7 @@ function prepareUnit(original, mode) {
     if (!Object.hasOwn(LETTER_IPA,key)) throw Object.assign(new Error('Pumili ng isang titik o NG para sa tunog ng letra.'),{status:400});
     return {text:mode==='letter_name'?nameToken(key):soundToken(key),inputType:'letter',ipa:mode==='letter_name'?LETTER_NAME_IPA[key]:LETTER_IPA[key]};
   }
+  if (Object.hasOwn(MARKED_WORD_IPA,key)) return {text:`/${MARKED_WORD_IPA[key]}/`,inputType:'word',ipa:MARKED_WORD_IPA[key]};
   if (key === 'ng' && (mode === 'normal' || mode === 'slow')) return {text:wordToken('ng'),inputType:'word',ipa:WORD_IPA.ng};
   if (inputType === 'letter') return {text:soundToken(key),inputType,ipa:LETTER_IPA[key]};
   if (Object.hasOwn(WORD_IPA,key)) return {text:wordToken(key),inputType:'word',ipa:WORD_IPA[key]};
@@ -54,6 +59,7 @@ function prepareUnit(original, mode) {
   // diacritics and punctuation, including glottal-stop hyphens (nag-aaral).
   const text = canonical(original).replace(/[\p{L}\p{M}]+/gu,word=>{
     const normalized=lower(word);
+    if (Object.hasOwn(MARKED_WORD_IPA,normalized)) return `/${MARKED_WORD_IPA[normalized]}/`;
     if (Object.hasOwn(WORD_IPA,normalized)) return wordToken(normalized);
     // Kamusta is kept as a Filipino word, never an English sound spelling.
     return normalized==='kamusta'?'kamusta':word;
@@ -94,4 +100,4 @@ function pronunciationRules() {
   }
   return [...rules.values()];
 }
-module.exports={REVISION,MODES,LETTER_IPA,LETTER_NAME_IPA,WORD_IPA,WORD_SYLLABLES,classifyFilipinoInput,prepareFilipinoPronunciation,pronunciationRules};
+module.exports={REVISION,MODES,LETTER_IPA,LETTER_NAME_IPA,WORD_IPA,MARKED_WORD_IPA,WORD_SYLLABLES,classifyFilipinoInput,prepareFilipinoPronunciation,pronunciationRules};
