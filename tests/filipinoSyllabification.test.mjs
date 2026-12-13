@@ -24,6 +24,7 @@ const examples={
   "ngipin": "ngi-pin",
   "ngayon": "nga-yon",
   "langaw": "la-ngaw",
+  "ilaw": "i-law",
   "langgam": "lang-gam",
   "mangga": "mang-ga",
   "sanga": "sa-nga",

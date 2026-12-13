@@ -114,6 +114,11 @@ function prepareFilipinoPronunciation(value,{mode='auto',syllables}={}) {
       const segmentOffsets=[0,text.indexOf('-')+1];
       return {originalText,text,inputType:'syllables',mode:'syllable',units,segmentOffsets,revision:REVISION};
     }
+    // A standalone syllable must use its reviewed IPA dictionary token. Raw
+    // text such as "law" can otherwise be interpreted as the English word.
+    if(units.length===1&&units[0].inputType==='syllable'){
+      return {originalText,text:syllableToken(lower(originalText)),inputType:'syllables',mode:'syllable',units,segmentOffsets:[0],revision:REVISION};
+    }
     // Speak each word in context as a whole. Sending "ba, ta" teaches two
     // isolated syllables and makes the model add a pause and reset the stress.
     // Keep the display syllables and align them to the original word's letters.

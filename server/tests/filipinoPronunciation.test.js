@@ -64,12 +64,20 @@ test('syllable playback sends other words whole and aligns their syllables witho
   const result=prepare(word,{mode:'syllable',syllables:parts});assert.equal(result.text.normalize('NFD').replace(/\p{M}/gu,''),word);assert.deepEqual(result.segmentOffsets,offsets);assert.equal(result.units.length,parts.length);
  }
 });
-test('all curriculum words use whole-word audio in the syllable player',()=>{
+test('a standalone Filipino syllable uses its phoneme token instead of an English homograph',()=>{
+ const result=prepare('law',{mode:'syllable'});
+ assert.equal(result.text,'linawpantiglaw');
+ assert.equal(result.units[0].ipa,'law');
+ const rules=new Map(pronunciationRules().map(rule=>[rule.string_to_replace,rule.phoneme]));
+ assert.equal(rules.get(result.text),'law');
+});
+test('all curriculum words keep complete syllable timing and use phoneme tokens for isolated syllables',()=>{
  const words=require('../../tests/fixtures/filipino-curriculum-words.json');
  for(const word of words){
   const result=prepare(word,{mode:'syllable'});
   assert.equal(result.segmentOffsets.length,result.units.length,word);
-  if(!['mga','mani','mais','ubo','anak'].includes(word.toLocaleLowerCase('fil-PH')))assert.equal(result.text.normalize('NFD').replace(/\p{M}/gu,''),word.normalize('NFD').replace(/\p{M}/gu,''),word);
+  if(result.units.length===1&&result.units[0].inputType==='syllable')assert.equal(result.text,`linawpantig${word.toLocaleLowerCase('fil-PH')}`,word);
+  else if(!['mga','mani','mais','ubo','anak'].includes(word.toLocaleLowerCase('fil-PH')))assert.equal(result.text.normalize('NFD').replace(/\p{M}/gu,''),word.normalize('NFD').replace(/\p{M}/gu,''),word);
  }
 });
 test('v4 applies inline Filipino IPA and never sends unsupported SSML or source speed',async()=>{

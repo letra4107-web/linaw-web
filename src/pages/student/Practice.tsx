@@ -170,7 +170,7 @@ export default function Practice() {
       return;
     }
     setError(null);
-    await reading.play(current.word, {curated:current.syllableHyphenation,rate:readingMode==='slow'?getReadingAssistantSettings().slowReadingRate:1,guide:mode==='listen'||readingMode==='normal'});
+    await reading.play(current.word, {curated:current.syllableHyphenation,rate:readingMode==='slow'?getReadingAssistantSettings().slowReadingRate:1,guide:mode==='listen'||readingMode==='normal',syllablesOnly:mode==='listen'});
   };
 
   const [pendingRetry,setPendingRetry]=useState<{contentId:string;transcript:string}|null>(null);

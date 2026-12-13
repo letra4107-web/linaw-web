@@ -7,7 +7,7 @@ type Stage = 'idle' | 'loading' | 'whole' | 'syllables' | 'repeat';
 let activeStop: (() => void) | null = null;
 export function stopReadingSequence() { activeStop?.(); activeStop = null; }
 
-/** Whole text → grouped syllables → whole text. Cancellation covers loading too. */
+/** Whole text → grouped syllables → whole text, or syllables only on request. */
 export function useReadingSequence() {
   const [stage, setStage] = useState<Stage>('idle');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -34,7 +34,7 @@ export function useReadingSequence() {
     releasePending.current?.(); releasePending.current = null;
     if (audio.current && release.current) { audio.current.pause(); release.current(); }
   }, []);
-  const play = useCallback(async (text: string, options: { curated?: string | null; rate?: number; guide?: boolean; onDone?: () => void } = {}) => {
+  const play = useCallback(async (text: string, options: { curated?: string | null; rate?: number; guide?: boolean; syllablesOnly?: boolean; onDone?: () => void } = {}) => {
     activeStop?.(); stopTtsPlayback(); window.dispatchEvent(new Event('linaw-reading-start'));
     const id = ++run.current; activeStop = stop; skipRef.current = false;
     setError(''); setStage('loading');
@@ -42,6 +42,7 @@ export function useReadingSequence() {
     const syllableRate = Math.min(1.2, rate * 1.15);
     const groups = readingGroups(text, options.curated);
     const hasGuide = options.guide !== false && groups.length > 0 && !/^(?:[a-zñ]|ng)$/iu.test(text.trim());
+    const syllablesOnly = options.syllablesOnly === true && hasGuide;
     const valid = () => id === run.current;
     const prepareGroup = (index: number) => {
       const group = groups[index];
@@ -61,11 +62,13 @@ export function useReadingSequence() {
     });
     try {
       let whole: string | null = null;
-      whole = await resolveTtsAudio(text, rate, { mode: 'auto' });
-      if (!valid()) return;
-      if (!whole) throw new Error('Hindi ma-load ang audio. Subukan muli.');
+      if (!syllablesOnly) {
+        whole = await resolveTtsAudio(text, rate, { mode: 'auto' });
+        if (!valid()) return;
+        if (!whole) throw new Error('Hindi ma-load ang audio. Subukan muli.');
+      }
       if (hasGuide) { prepareGroup(0); prepareGroup(1); }
-      if (whole) { setStage('whole'); await clip(whole); }
+      if (whole && !syllablesOnly) { setStage('whole'); await clip(whole); }
       if (!valid()) return;
       // Single-letter sounds are taught as sounds, without an extra syllable reading.
       if (hasGuide) {
@@ -88,7 +91,7 @@ export function useReadingSequence() {
           if (valid() && !skipRef.current && index < groups.length - 1) await new Promise(resolve => setTimeout(resolve, 80));
         }
         if (!valid()) return;
-        if (whole) { setStage('repeat'); await clip(whole); }
+        if (whole && !syllablesOnly) { setStage('repeat'); await clip(whole); }
       }
       if (valid()) { setStage('idle'); setActiveIndex(null); if (activeStop === stop) activeStop = null; options.onDone?.(); }
     } catch (e) {
