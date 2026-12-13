@@ -10,5 +10,5 @@ export function SearchableDropdown({children,value,defaultValue,onChange,disable
   if(!isValidElement<{value?:string|number;children?:ReactNode;disabled?:boolean}>(child)||child.props.disabled)return [];
   return [{value:String(child.props.value??text(child.props.children)),label:text(child.props.children)}];
  });
- return <div className={className}><SearchableSelect id={id} value={value===undefined?localValue:String(value)} disabled={disabled} required={required} autoFocus={autoFocus} clearable={clearable} describedBy={props['aria-describedby']} label={props['aria-label']} options={options} onChange={next=>{setLocalValue(next);onChange?.({target:{value:next},currentTarget:{value:next}} as ChangeEvent<HTMLSelectElement>);}}/></div>;
+ return <div className={className}><SearchableSelect id={id} value={value===undefined?localValue:String(value)} disabled={disabled} required={required} autoFocus={autoFocus} clearable={clearable} invalid={Boolean(props['aria-invalid'])} describedBy={props['aria-describedby']} label={props['aria-label']} options={options} onChange={next=>{setLocalValue(next);onChange?.({target:{value:next},currentTarget:{value:next}} as ChangeEvent<HTMLSelectElement>);}}/></div>;
 }

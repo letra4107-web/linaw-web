@@ -6,10 +6,10 @@ import './form-controls.css';
 
 interface Props {
  value:string; onChange:(value:string)=>void; options:SelectOption[];
- label?:string; placeholder?:string; disabled?:boolean; id?:string; clearable?:boolean;
+ label?:string; placeholder?:string; disabled?:boolean; id?:string; clearable?:boolean; invalid?:boolean;
  required?:boolean; autoFocus?:boolean; describedBy?:string;
 }
-export function SearchableSelect({value,onChange,options,label,placeholder,disabled=false,id,required=false,autoFocus=false,describedBy,clearable=false}:Props) {
+export function SearchableSelect({value,onChange,options,label,placeholder,disabled=false,id,required=false,autoFocus=false,describedBy,clearable=false,invalid=false}:Props) {
  placeholder=placeholder ?? 'Pumili ng pagpipilian';
  const generated=useId(),listId=generated+'-list',inputId=id || generated;
  const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[active,setActive]=useState(0);
@@ -44,8 +44,8 @@ export function SearchableSelect({value,onChange,options,label,placeholder,disab
   {!filtered.length&&<li role="presentation">Walang tugma.</li>}
  </ul>;
  return <div className="ll-select" ref={root} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget)&&!menu.current?.contains(event.relatedTarget))setOpen(false);}}>
-  <div className="ll-select-control"><Search aria-hidden size={17}/>
-   <input ref={input} id={inputId} role="combobox" aria-label={label} aria-describedby={describedBy} aria-required={required} aria-expanded={open&&!disabled} aria-controls={listId} aria-autocomplete="list" aria-activedescendant={open&&filtered[active]?listId+'-'+active:undefined} disabled={disabled} autoFocus={autoFocus} autoComplete="off" placeholder={placeholder} value={open?query:options.find(option=>option.value===value)?.label || ''}
+  <div className="ll-select-control" aria-invalid={invalid||undefined}><Search aria-hidden size={17}/>
+   <input ref={input} id={inputId} role="combobox" aria-label={label} aria-describedby={describedBy} aria-invalid={invalid||undefined} aria-required={required} aria-expanded={open&&!disabled} aria-controls={listId} aria-autocomplete="list" aria-activedescendant={open&&filtered[active]?listId+'-'+active:undefined} disabled={disabled} autoFocus={autoFocus} autoComplete="off" placeholder={placeholder} value={open?query:options.find(option=>option.value===value)?.label || ''}
     onFocus={event=>{setQuery('');setActive(0);event.currentTarget.select();}} onClick={()=>setOpen(true)}
     onChange={event=>{setQuery(event.target.value);setActive(0);setOpen(true);}}
     onKeyDown={event=>{

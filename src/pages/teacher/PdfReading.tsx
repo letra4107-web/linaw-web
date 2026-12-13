@@ -554,7 +554,7 @@ export default function PdfReading() {
                   <li className="w-full">
                     <label className="flex max-w-xs flex-col gap-1 text-sm font-medium">
                       Takdang araw <span className="font-normal text-[var(--color-text-muted)]">(optional)</span>
-                      <DateInput type="date" value={assignmentDueDate} onChange={(event) => setAssignmentDueDate(event.target.value)} className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2" />
+                      <DateInput type="date" value={assignmentDueDate} onChange={(event) => setAssignmentDueDate(event.target.value)} />
                     </label>
                     <p className="mt-1 text-xs text-[var(--color-text-muted)]">Kapag may takdang araw, lalabas ito sa Mga Deadline ng mag-aaral.</p>
                   </li>

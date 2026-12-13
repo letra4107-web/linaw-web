@@ -18,10 +18,15 @@ test('custom calendar marks the selected and current dates and disables dates ou
   const react = {
     useId: () => 'calendar-test',
     useState: initial => [typeof initial === 'function' ? initial() : initial === false ? true : initial, () => {}],
+    useRef: () => ({ current: null }),
     useEffect() {},
   };
   const { DateTimePicker } = loadTs('src/components/forms/DateTimePicker.tsx', { react, './SearchableSelect': { SearchableSelect: () => null } });
-  const html = renderToStaticMarkup(DateTimePicker({ value: '2026-12-07', onChange() {}, label: 'Petsa', dateOnly: true, minDate: '2026-12-07', maxDate: '2026-12-20' }));
+  const html = renderToStaticMarkup(DateTimePicker({ value: '2026-12-07', onChange() {}, label: 'Petsa', dateOnly: true, minDate: '2026-12-07', maxDate: '2026-12-20', required: true, invalid: true, describedBy: 'date-hint', className: 'calendar-field' }));
+  assert.match(html, /class="ll-date calendar-field"/);
+  assert.match(html, /aria-required="true"/);
+  assert.match(html, /aria-invalid="true"/);
+  assert.match(html, /aria-describedby="date-hint"/);
   assert.match(html, /aria-pressed="true"/);
   assert.match(html, /aria-current="date"/);
   assert.match(html, /aria-label="2026-12-06"[^>]*disabled=""/);
