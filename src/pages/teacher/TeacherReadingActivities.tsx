@@ -6,6 +6,7 @@ import {TTSButton} from '../../components/a11y/TTSButton';
 import {SlowTTSButton} from '../../components/a11y/SlowTTSButton';
 import {SearchableSelect} from '../../components/forms/SearchableSelect';
 import {DateTimePicker} from '../../components/forms/DateTimePicker';
+import {CustomInput} from '../../components/forms/CustomInput';
 import {StressReadingText} from '../../components/student/StressReadingText';
 import {READING_LEVEL_OPTIONS,READING_TYPE_OPTIONS,type ReadingActivity,type ReadingActivityItem,type ReadingAttempt} from '../../lib/teacherReading';
 import {showFormFeedback} from '../../lib/formFeedback';
@@ -52,7 +53,7 @@ export function TeacherReadingActivities() {
  {isPending&&<p role="status">Kinukuha ang iyong mga klase…</p>}{loadError&&<p role="alert">{loadError.message} <button type="button" onClick={()=>void refetch()}>Subukan muli</button></p>}
  {data&&!data.sections.length&&<p role="status">Wala ka pang nakatalagang seksyon. Magpatulong sa administrator upang magtalaga ng klase.</p>}
  <form onSubmit={event=>void save(event)}><fieldset disabled={busy||!data?.sections.length} className="tra-fields">
- <label>Pamagat<input required maxLength={120} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Hal. Magkaibang diin ng salita"/></label>
+ <CustomInput label="Pamagat" required maxLength={120} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Hal. Magkaibang diin ng salita"/>
  <label>Klase<SearchableSelect label="Klase" value={section} onChange={setSection} required options={(data?.sections||[]).map(s=>({value:s.id,label:'Baitang '+s.grade_level+' · '+s.name}))}/></label>
  <div className="tra-form-row"><label>Antas<SearchableSelect label="Antas" value={level} onChange={setLevel} options={READING_LEVEL_OPTIONS}/></label><label>Uri<SearchableSelect label="Uri ng babasahin" value={type} onChange={setType} options={READING_TYPE_OPTIONS}/></label></div>
  <label>Paraan ng pagbibigay<SearchableSelect label="Paraan ng pagbibigay" value={delivery} onChange={setDelivery} options={[{value:'practice',label:'Pagsasanay — Mga Gawain'},{value:'homework',label:'Takdang-Aralin'}]}/></label>
@@ -60,7 +61,7 @@ export function TeacherReadingActivities() {
  <p className="tra-help">Lagyan ng tuldik ang mga salitang kailangan ng malinaw na diin, halimbawa: búkas (susunod na araw) at bukás (hindi nakasara). Pakinggan muna ang halimbawa bago ibigay sa klase.</p>
  {items.map((item,index)=><article className="tra-item-editor" key={index}><label htmlFor={'reading-item-'+index}>Babasahin {index+1}<input ref={element=>{inputs.current[index]=element;}} id={'reading-item-'+index} required maxLength={500} value={item.text} onChange={e=>change(index,{text:e.target.value})} placeholder={type==='word'?'Hal. búkas':type==='phrase'?'Hal. sa aming bahay':'Hal. Bukás ang pinto.'}/></label>
  <div className="tra-accents" aria-label={'Maglagay ng tuldik sa babasahin '+(index+1)}>{['á','é','í','ó','ú','à','è','ì','ò','ù','â','ê','î','ô','û'].map(accent=><button key={accent} type="button" aria-label={'Ipasok ang '+accent} onPointerDown={event=>event.preventDefault()} onClick={()=>{const input=inputs.current[index],start=input?.selectionStart??item.text.length,end=input?.selectionEnd??start;change(index,{text:item.text.slice(0,start)+accent+item.text.slice(end)});requestAnimationFrame(()=>{input?.focus();input?.setSelectionRange(start+1,start+1);});}}>{accent}</button>)}</div>
- <label>Kahulugan o konteksto (opsyonal)<input maxLength={300} value={item.meaning} onChange={e=>change(index,{meaning:e.target.value})}/></label>
+ <CustomInput label="Kahulugan o konteksto (opsyonal)" maxLength={300} value={item.meaning} onChange={e=>change(index,{meaning:e.target.value})}/>
  {item.text.trim()&&<div className="tra-preview"><StressReadingText className="tra-reading-text" text={item.text}/><div className="tra-actions"><TTSButton text={item.text}/><SlowTTSButton text={item.text}/></div></div>}
  {items.length>1&&<button className="tra-secondary" type="button" onClick={()=>setItems(values=>values.filter((_,i)=>i!==index))}>Alisin ang babasahin {index+1}</button>}
  </article>)}
@@ -68,7 +69,7 @@ export function TeacherReadingActivities() {
  <button type="submit" className="tra-primary">{busy?'Ibinibigay…':'Ibigay sa klase'}</button>
  </fieldset></form>{error&&<p role="alert" className="tra-error">{error}</p>}{notice&&<p role="status">{notice}</p>}
  </section>
- <section className="tra-panel"><h2>Mga Gawaing Ibinigay</h2><label>Hanapin ang gawain<input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Pamagat o klase"/></label>
+ <section className="tra-panel"><h2>Mga Gawaing Ibinigay</h2><CustomInput label="Hanapin ang gawain" type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Pamagat o klase"/>
  <div className="tra-library">{data?.activities.filter(a=>(a.title+' '+data.sections.find(s=>s.id===a.section_id)?.name).toLowerCase().includes(search.toLowerCase())).map(activity=><article className="tra-card" key={activity.id}><span className="tra-badge">{activity.delivery==='homework'?'Takdang-Aralin':'Pagsasanay'}</span><h3>{activity.title}</h3><p>{data.sections.find(s=>s.id===activity.section_id)?.name} · {READING_LEVEL_OPTIONS.find(o=>o.value===activity.level)?.label} · {activity.items.length} babasahin</p>{activity.due_at&&<p>Takdang araw: {new Date(activity.due_at).toLocaleString('fil-PH',{timeZone:'Asia/Manila'})}</p>}<div className="tra-actions"><button className="tra-primary" type="button" disabled={busy} onClick={()=>setResults(activity.id)}>Mga resulta</button><button className="tra-secondary" type="button" disabled={busy} onClick={()=>void archive(activity)}>Itago ang gawain</button></div></article>)}</div>
  {data&&!data.activities.length&&<p>Wala ka pang ibinibigay na gawain sa pagbasa.</p>}
  </section></div>;

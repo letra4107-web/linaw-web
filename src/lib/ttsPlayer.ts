@@ -91,7 +91,8 @@ async function speakItem(text: string, rate: number, sequenceId?: number, option
     catch (error) { failure = error as Error; }
   }
   const phonetic = options.mode === 'letter_sound' || options.mode === 'letter_name' || options.mode === 'syllable' || /^(?:[a-zñ]|ng)$/iu.test(text.trim());
-  if (!phonetic && await playBrowserAndWait(text, rate, sequenceId, options)) return;
+  const markedStress = /[\u0300\u0301\u0302]/u.test(text.normalize('NFD'));
+  if (!phonetic && !markedStress && await playBrowserAndWait(text, rate, sequenceId, options)) return;
   if (options.reportErrors) throw failure;
 }
 

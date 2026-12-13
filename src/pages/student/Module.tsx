@@ -10,6 +10,7 @@ import { resolveTtsAudio, stopTtsPlayback } from '../../lib/ttsPlayer';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce, recognitionOptionsForText, type RecognitionHandle } from '../../lib/speech';
 import { canRecordPhonetic, listenPhonetic } from '../../lib/phoneticRecognition';
 import { readingFeedbackForLevel } from '../../lib/feedbackMessages';
+import { useStudentReadingProfile } from '../../lib/useStudentReadingProfile';
 import { ReadingSequenceButton } from '../../components/student/ReadingSequenceButton';
 import { stopReadingSequence } from '../../lib/useReadingSequence';
 import { SlowTTSButton } from '../../components/a11y/SlowTTSButton';
@@ -91,6 +92,7 @@ export default function Module() {
   }, [data]);
 
   const { data: path } = useQuery({ queryKey: ['student-learn-path'], queryFn: () => api<{effective_level:string}>('/student/learn/path', {auth:true}) });
+  const { data: studentProfile } = useStudentReadingProfile();
   const submitAttempt = useMutation({meta:{silentFeedback:true},
     mutationFn: async ({ item, transcript, moduleId: attemptModuleId }: { item: ModuleItem; transcript: string; moduleId:string }) => {
       const saved=await recordVerifiedAnswer({contentId:item.content_id,transcript,source:'practice'});
@@ -110,7 +112,7 @@ export default function Module() {
         accuracy: res.accuracy,
         rewardMessage: res.rewardMessage,
         correct: res.correct,
-        message: readingFeedbackForLevel(res.accuracy, path?.effective_level || 'Beginner'),
+        message: readingFeedbackForLevel(res.accuracy, path?.effective_level || 'Beginner', { gradeLevel: studentProfile?.grade_level, difficulty: path?.effective_level, correct: res.correct }),
         detail: res.guidance?.length ? 'Balikan: '+res.guidance.map(guide=>guide.syllables.join('-')).join(', ') : undefined,
       });
       trackEvent('reading_attempt_completed', { surface: 'lesson' });

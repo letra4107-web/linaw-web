@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { getSyllableParts } from '../lib/practiceSyllables';
 import { assessSpeech, isSpeechRecognitionSupported, listenOnce } from '../lib/speech';
 import { readingFeedbackMessage } from '../lib/feedbackMessages';
+import { useStudentReadingProfile } from '../lib/useStudentReadingProfile';
 import { TTSButton } from './a11y/TTSButton';
 import { SlowTTSButton } from './a11y/SlowTTSButton';
 import { SyllableKaraokeText } from './SyllableKaraokeText';
@@ -35,6 +36,7 @@ interface PdfDrillPracticeProps {
 
 export function PdfDrillPractice({ assignmentId }: PdfDrillPracticeProps) {
   const queryClient = useQueryClient();
+  const { data: studentProfile } = useStudentReadingProfile();
   const [listening, setListening] = useState(false);
   const [lastHeard, setLastHeard] = useState('');
   const [result, setResult] = useState<{ correct: boolean; message: string; xpAwarded: number } | null>(null);
@@ -68,14 +70,14 @@ export function PdfDrillPractice({ assignmentId }: PdfDrillPracticeProps) {
         // saved result and XP award.
 
         try {
-          const res = await api<{ correct: boolean; xpAwarded: number; drillCompleted: boolean }>('/student/pdf-drill/attempt', {
+          const res = await api<{ correct: boolean; accuracy?: number; xpAwarded: number; drillCompleted: boolean }>('/student/pdf-drill/attempt', {
             method: 'POST',
             auth: true,
             body: { assignmentId, drillItemId: current.id, transcript },
           });
           setResult({
             correct: res.correct,
-            message: readingFeedbackMessage(res.correct ? 100 : 0),
+            message: readingFeedbackMessage(res.accuracy ?? (res.correct ? 100 : 0), { gradeLevel: studentProfile?.grade_level, correct: res.correct, completed: res.drillCompleted }),
             xpAwarded: res.xpAwarded,
           });
           if (res.correct) {

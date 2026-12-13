@@ -119,7 +119,7 @@ export function PronunciationFeedback({ correct, message, accuracy, transcript, 
   }, [attemptToken, autoPlay, cancelDismiss, correct, dismissed, speakFeedback]);
   const details = <div className="reading-feedback-result">
     {score !== null && <div className="reading-feedback-score" aria-label={`Kabuuang kawastuhan: ${score}%`}>
-      <strong>{score}<span>%</span></strong><span>Kabuuang kawastuhan</span><small>{readingFeedbackBand(score)}</small>
+      <strong>{score}<span>%</span></strong><span>Kabuuang kawastuhan</span><small>{readingFeedbackBand(score, correct)}</small>
     </div>}
     {(word || transcript || detail) && <dl className="reading-feedback-details">
       {word && <div><dt>Babasahin</dt><dd>{word}</dd></div>}

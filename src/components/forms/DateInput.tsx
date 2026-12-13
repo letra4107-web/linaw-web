@@ -14,5 +14,5 @@ export function DateInput({type,value,onChange,disabled,id,min,max,...props}:Inp
   const [year,month]=current.split('-'),first=Number(String(min||'1900').slice(0,4)),last=Number(String(max||'2200').slice(0,4));
   return <div className="ll-month"><SearchableSelect label="Buwan" value={month||'01'} disabled={disabled} onChange={v=>update((year||currentYear)+'-'+v)} options={Array.from({length:12},(_,i)=>({value:String(i+1).padStart(2,'0'),label:new Intl.DateTimeFormat('fil-PH',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,i,1)))}))}/><SearchableSelect label="Taon" value={year||currentYear} disabled={disabled} onChange={v=>update(v+'-'+(month||'01'))} options={Array.from({length:last-first+1},(_,i)=>({value:String(first+i),label:String(first+i)}))}/></div>;
  }
- return <DateTimePicker value={current} onChange={update} label={props['aria-label']||'Pumili ng petsa'} disabled={disabled} dateOnly={type==='date'}/>;
+ return <DateTimePicker value={current} onChange={update} label={props['aria-label']||'Pumili ng petsa'} disabled={disabled} dateOnly={type==='date'} minDate={min==null?undefined:String(min)} maxDate={max==null?undefined:String(max)}/>;
 }

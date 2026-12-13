@@ -90,8 +90,8 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
   // Stable fallback for a page load that lands on an already-completed word (no local
   // attempt just happened to pick a message) -- memoized so it doesn't re-roll on re-render.
   const fallbackDoneMessage = useMemo(
-    () => (readingFeedbackMessage(wordOfDay?.accuracy ?? (wordOfDay?.correct ? 100 : 0))),
-    [wordOfDay?.correct, wordOfDay?.accuracy],
+    () => (readingFeedbackMessage(wordOfDay?.accuracy ?? (wordOfDay?.correct ? 100 : 0), { gradeLevel: child?.grade_level, difficulty: path?.effective_level, correct: wordOfDay?.correct === true, completed: true })),
+    [child?.grade_level, path?.effective_level, wordOfDay?.correct, wordOfDay?.accuracy],
   );
   const canTry = wordOfDay && !isDone && attemptsUsed < MAX_ATTEMPTS && isSpeechRecognitionSupported();
 
@@ -136,7 +136,7 @@ export function WordOfDayCard({ streak = 0, onStatusChange }: WordOfDayCardProps
       setPendingAttempt(null);
       if (res.isFinal && res.correct) setJustAwardedXp(res.xpAwarded);
       if (res.newlyUnlockedBadges?.length) setNewlyUnlockedBadges(res.newlyUnlockedBadges);
-      setFeedbackMessage(readingFeedbackMessage(res.accuracy));
+      setFeedbackMessage(readingFeedbackMessage(res.accuracy, { gradeLevel: child?.grade_level, difficulty: path?.effective_level, correct: res.correct === true, completed: res.isFinal, repeatedErrors: res.correct ? 0 : attempt.attempts }));
       setJustAnswered(true);
       setWasWrongAttempt(!res.isFinal);
       void queryClient.invalidateQueries({ queryKey: ['word-of-day'] });

@@ -1,20 +1,21 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, Search } from 'lucide-react';
+import { Check, ChevronDown, Search } from 'lucide-react';
+import { filterSelectOptions, type SelectOption } from './selectOptions';
 import './form-controls.css';
 
-export interface SelectOption { value: string; label: string; }
 interface Props {
  value:string; onChange:(value:string)=>void; options:SelectOption[];
- label?:string; placeholder?:string; disabled?:boolean; id?:string;
+ label?:string; placeholder?:string; disabled?:boolean; id?:string; clearable?:boolean;
  required?:boolean; autoFocus?:boolean; describedBy?:string;
 }
-export function SearchableSelect({value,onChange,options,label,placeholder='Pumili…',disabled=false,id,required=false,autoFocus=false,describedBy}:Props) {
+export function SearchableSelect({value,onChange,options,label,placeholder,disabled=false,id,required=false,autoFocus=false,describedBy,clearable=false}:Props) {
+ placeholder=placeholder ?? 'Pumili ng pagpipilian';
  const generated=useId(),listId=generated+'-list',inputId=id || generated;
  const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[active,setActive]=useState(0);
  const [position,setPosition]=useState<CSSProperties>({});
  const root=useRef<HTMLDivElement>(null),input=useRef<HTMLInputElement>(null),menu=useRef<HTMLUListElement>(null);
- const filtered=options.filter(option=>option.label.toLocaleLowerCase('fil-PH').includes(query.toLocaleLowerCase('fil-PH')));
+ const filtered=filterSelectOptions(options,query);
  useLayoutEffect(()=>{
   if(!open || disabled)return;
   const align=()=>{
@@ -38,7 +39,8 @@ export function SearchableSelect({value,onChange,options,label,placeholder='Pumi
   onChange(option.value);setQuery('');setOpen(false);input.current?.focus();
  };
  const list=open&&!disabled&&<ul ref={menu} id={listId} role="listbox" aria-label={label || 'Mga pagpipilian'} className="ll-select-options" style={position}>
-  {filtered.map((option,index)=><li key={option.value} id={listId+'-'+index} role="option" aria-selected={value===option.value} data-active={index===active||undefined} onPointerDown={event=>event.preventDefault()} onMouseMove={()=>setActive(index)} onClick={()=>choose(option)}>{option.label}</li>)}
+  {clearable&&value&&<li role="option" aria-selected={false} onPointerDown={event=>event.preventDefault()} onClick={()=>{onChange('');setQuery('');setOpen(false);input.current?.focus();}}>Alisin ang napili</li>}
+  {filtered.map((option,index)=><li key={option.value} id={listId+'-'+index} role="option" aria-selected={value===option.value} data-active={index===active||undefined} onPointerDown={event=>event.preventDefault()} onMouseMove={()=>setActive(index)} onClick={()=>choose(option)}><span>{option.label}</span>{value===option.value&&<Check size={16} aria-hidden="true"/>}</li>)}
   {!filtered.length&&<li role="presentation">Walang tugma.</li>}
  </ul>;
  return <div className="ll-select" ref={root} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget)&&!menu.current?.contains(event.relatedTarget))setOpen(false);}}>

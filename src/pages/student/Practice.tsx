@@ -11,6 +11,7 @@ import { assessSpeech, isSpeechRecognitionSupported, listenOnce, type Recognitio
 import { getSyllableParts } from '../../lib/practiceSyllables';
 import { getReadingAssistantSettings } from '../../lib/readingAssistantSettings';
 import { readingFeedbackForLevel } from '../../lib/feedbackMessages';
+import { useStudentReadingProfile } from '../../lib/useStudentReadingProfile';
 import { SyllableKaraokeText } from '../../components/SyllableKaraokeText';
 import { PronunciationFeedback } from '../../components/PronunciationFeedback';
 import { IconLabel } from '../../components/a11y/IconLabel';
@@ -82,6 +83,7 @@ export default function Practice() {
     queryKey: ['student-learn-path'],
     queryFn: () => api<{ effective_level: string }>('/student/learn/path', { auth: true }),
   });
+  const { data: studentProfile } = useStudentReadingProfile();
 
   const { data: words, isLoading: loadingWords } = useQuery({
     queryKey: ['practice-words', path?.effective_level],
@@ -178,7 +180,7 @@ export default function Practice() {
     saveInFlight.current=true;setSavingAttempt(true);
     try{const saved=await recordVerifiedAnswer({...input,source:'practice'});const result=saved.result;
       setPendingRetry(null);setError(null);
-      setLastResult({attemptId:crypto.randomUUID(),transcript:input.transcript,accuracy:result.accuracy,correct:result.correct,message:readingFeedbackForLevel(result.accuracy,path?.effective_level || 'Beginner'),detail:result.guidance?.length ? 'Balikan: '+result.guidance.map(guide=>guide.syllables.join('-')).join(', ') : undefined,rewardMessage:practiceRewardMessage(saved)});
+      setLastResult({attemptId:crypto.randomUUID(),transcript:input.transcript,accuracy:result.accuracy,correct:result.correct,message:readingFeedbackForLevel(result.accuracy,path?.effective_level || 'Beginner',{gradeLevel:studentProfile?.grade_level,correct:result.correct,difficulty:path?.effective_level}),detail:result.guidance?.length ? 'Balikan: '+result.guidance.map(guide=>guide.syllables.join('-')).join(', ') : undefined,rewardMessage:practiceRewardMessage(saved)});
       if (result.correct) setCorrectWords(previous => new Set(previous).add(input.contentId));
       if(!saved.replayed)setStreak(s=>result.correct?s+1:0);
       trackEvent('reading_attempt_completed',{surface:'practice',mode,correct:result.correct});
