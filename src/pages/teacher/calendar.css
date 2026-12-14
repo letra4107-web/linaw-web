@@ -98,6 +98,83 @@
 .teacher-calendar-form-note { color:var(--calendar-muted); font-size:12px; line-height:1.6; }
 .teacher-calendar-form > footer { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; border-top:1px solid var(--calendar-line); padding-top:16px; }
 .teacher-calendar [role=alert] { color:#a63359; font-size:13px; line-height:1.6; }
+/* Illustrated classroom planner styling, matching the teacher dashboard palette. */
+.teacher-calendar { --calendar-ink:#352568; --calendar-muted:#74658c; --calendar-line:#ded2ee; gap:18px; }
+.teacher-calendar-toolbar {
+  border:1px solid #d7c7eb;
+  border-radius:22px;
+  padding:18px;
+  background:linear-gradient(90deg,#fffaf0f7 0%,#fffaf0ee 68%,#fffaf08c 100%),url('../../assets/illustrations/owl-world/classroom-banner.png') right 47% / auto 210px no-repeat,#fffaf0;
+  box-shadow:0 8px 20px #53397710;
+}
+.teacher-calendar :is(input,select,textarea) { border-color:#d6c7e8; border-radius:13px; background:#fffdf8; }
+.teacher-calendar-workspace { gap:18px; }
+.teacher-calendar-month,.teacher-calendar-agenda {
+  border:2px solid #e2d4ed;
+  border-radius:24px;
+  background:linear-gradient(0deg,#fffaf0dc,#fffaf0dc),url('../../assets/illustrations/owl-world/garden.png') center 55% / cover,#fbf3e2;
+  box-shadow:0 10px 26px #573a8214,inset 0 0 0 5px #fffaf0;
+}
+.teacher-calendar-month-heading {
+  min-height:118px;
+  border-bottom:1px solid #e9d8bf;
+  background:linear-gradient(90deg,#fff9ebfb 0%,#fff9ebf2 60%,#fff9eb80 100%),url('../../assets/illustrations/owl-world/clock-calendar.png') right 48% / auto 230px no-repeat,#fff9eb;
+}
+.teacher-calendar-month-heading p,.teacher-calendar-agenda header p { color:#7955b4; }
+.teacher-calendar-month-heading h2 { color:#452783; font-size:clamp(22px,2.1vw,31px); }
+.teacher-calendar-view-toggle { border-color:#dfd1ed; border-radius:16px; background:#fffdf8ed; }
+.teacher-calendar .teacher-calendar-view-toggle button { border-radius:12px; color:#56368f; }
+.teacher-calendar .teacher-calendar-view-toggle button.active { border-color:#7548bf; background:linear-gradient(130deg,#8453ce,#6940ad); color:#fff; box-shadow:0 3px 8px #7043b52e; }
+.teacher-calendar-navigation button { min-height:42px; border-color:#d7c7eb; border-radius:14px; background:#fffdf8; }
+.teacher-calendar .teacher-calendar-primary { border-color:#6d43b0; border-radius:14px; background:linear-gradient(120deg,#8050c8,#633a9f); box-shadow:0 4px 10px #7043b528; }
+.teacher-calendar-weekdays { gap:7px; border:0; padding:11px 11px 0; background:transparent; }
+.teacher-calendar-weekdays span { display:grid; min-height:42px; place-items:center; border:1px solid #7650b4; border-radius:15px; padding:8px 2px; background:linear-gradient(135deg,#895bd0,#7045b2); color:#fffaf0; font-size:12px; font-weight:800; box-shadow:0 3px 7px #56378520; }
+.teacher-calendar-days { gap:7px; padding:8px 11px 12px; background:transparent; }
+.teacher-calendar .teacher-calendar-day { min-height:clamp(82px,7vw,108px); border:1.5px solid #e7d8c7; border-radius:17px; padding:9px; background:#fffaf0f2; color:#3a2b68; box-shadow:0 2px 4px #38275b0b; }
+.teacher-calendar .teacher-calendar-day:hover { border-color:#aa8ed3; background:#f8f1ff; box-shadow:0 4px 10px #573a8214; }
+.teacher-calendar .teacher-calendar-day.outside { border-color:#e9dfd3; background:#f2eee8e8; color:#a29aab; }
+.teacher-calendar .teacher-calendar-day.selected { border:2px solid #e06b4c; background:linear-gradient(145deg,#fff0df,#f8e1d7); box-shadow:inset 0 0 0 2px #fffaf0,0 4px 10px #b95d4328; }
+.teacher-calendar .teacher-calendar-day.selected:not(.today) .teacher-calendar-day-number { background:#e06b4c; color:#fff; }
+.teacher-calendar .teacher-calendar-day.today { border-color:#83bda0; background:linear-gradient(145deg,#e9f5e6,#dcefe0); }
+.teacher-calendar .teacher-calendar-day.today .teacher-calendar-day-number { background:#0d9488; color:#fff; }
+.teacher-calendar .teacher-calendar-day.today.selected { background:linear-gradient(145deg,#e6f3e4,#f8e6da); }
+.teacher-calendar .teacher-calendar-day:focus-visible,.teacher-calendar button:focus-visible { outline-color:#e06b4c; }
+.teacher-calendar-event { border:1px solid #bcdcc5; border-radius:9px; padding:5px 7px; background:#dcefe0; color:#315f45; }
+.teacher-calendar-event.practice { border-color:#c6e0e8; background:#e4f2f4; color:#216c7b; }
+.teacher-calendar-event.reminder { border-color:#ecd79d; background:#fff0c9; color:#765515; }
+.teacher-calendar-event.appointment { border-color:#f0c6bb; background:#ffe4db; color:#974b3c; }
+.teacher-calendar-month-footer { margin:0 11px 11px; border:1px solid #e4d3b4; border-radius:17px; padding:12px 15px; background:#fff9ebed; }
+.teacher-calendar-month-footer > span { color:#594187; font-weight:700; }
+.teacher-calendar-month-footer p { width:auto; margin-left:auto; }
+.teacher-calendar-agenda { padding:19px; }
+.teacher-calendar-agenda > header { border-color:#e5d8c7; }
+.teacher-calendar-agenda-icon { border-radius:15px; background:#eee4fc; color:#7548bf; }
+.teacher-calendar-agenda h2 { color:#3d2a72; }
+.teacher-calendar-agenda header b { background:#eee4fc; color:#644299; }
+.teacher-calendar-list article { border-color:#e4d5c2; border-left-color:#8052bd; border-radius:16px; background:#fffaf0ed; }
+.teacher-calendar-list article.practice { border-left-color:#0d9488; }.teacher-calendar-list article.reminder { border-left-color:#e3971a; }.teacher-calendar-list article.appointment { border-left-color:#e06b4c; }
+.teacher-calendar-parent-note { border:1px solid #e4d3b4; background:#fff8e9; color:#65527d; }
+@media(max-width:767px) {
+  .teacher-calendar-toolbar { background-size:auto,auto 150px; }
+  .teacher-calendar-month-heading { background-size:auto,auto 150px; }
+  .teacher-calendar-weekdays,.teacher-calendar-days { gap:4px; }
+  .teacher-calendar-weekdays { padding-inline:7px; }
+  .teacher-calendar-weekdays span { min-height:35px; border-radius:10px; font-size:10px; }
+  .teacher-calendar-days { padding:7px; }
+  .teacher-calendar .teacher-calendar-day { min-height:66px; border-radius:11px; padding:5px; }
+  .teacher-calendar-month-footer { margin:0 7px 7px; }
+}
+:root[data-theme="dark"] .teacher-calendar-month,:root[data-theme="dark"] .teacher-calendar-agenda { border-color:#493965; background:linear-gradient(0deg,#211a30e8,#211a30e8),url('../../assets/illustrations/owl-world/garden.png') center 55% / cover,#211a30; }
+:root[data-theme="dark"] .teacher-calendar-month-heading { background:linear-gradient(90deg,#211a30fa 0%,#211a30f2 62%,#211a30a5 100%),url('../../assets/illustrations/owl-world/clock-calendar.png') right 48% / auto 230px no-repeat,#211a30; }
+:root[data-theme="dark"] .teacher-calendar-toolbar { background:linear-gradient(90deg,#211a30fa 0%,#211a30f2 65%,#211a308c 100%),url('../../assets/illustrations/owl-world/classroom-banner.png') right 47% / auto 210px no-repeat,#211a30; }
+:root[data-theme="dark"] .teacher-calendar-month-heading h2,:root[data-theme="dark"] .teacher-calendar-agenda h2 { color:#f0e8ff; }
+:root[data-theme="dark"] .teacher-calendar-weekdays span { border-color:#7859a6; background:#59417f; }
+:root[data-theme="dark"] .teacher-calendar .teacher-calendar-day { border-color:#514465; background:#2d253b; color:#f1ebfa; }
+:root[data-theme="dark"] .teacher-calendar .teacher-calendar-day.outside { background:#251f32; color:#958ba3; }
+:root[data-theme="dark"] .teacher-calendar .teacher-calendar-day.selected { border-color:#e88769; background:#49343b; }
+:root[data-theme="dark"] .teacher-calendar .teacher-calendar-day.today { background:#26443d; }
+:root[data-theme="dark"] .teacher-calendar-month-footer { border-color:#514465; background:#292238ed; }
+:root[data-theme="dark"] .teacher-calendar-list article { border-color:#514465; background:#292238ed; }
 @media(max-width:1199px) { .teacher-calendar-workspace { grid-template-columns:minmax(0,1fr); }.teacher-calendar-agenda { width:100%; }.teacher-calendar-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:767px) { .teacher-calendar-guide { right:0; width:42%; opacity:.16; }.teacher-calendar-hero-note { display:none; }.teacher-calendar-toolbar { gap:14px; padding:16px; }.teacher-calendar-toolbar > label:first-child,.teacher-calendar-toolbar > .teacher-calendar-search { flex-basis:100%; }.teacher-calendar-toolbar > label:nth-child(2) { flex:1; }.teacher-calendar-toolbar > button { width:100%; }.teacher-calendar-month-heading { flex-wrap:wrap; padding:16px; background-size:auto 190px; }.teacher-calendar-month-heading h2 { font-size:19px; }.teacher-calendar-heading-actions { width:100%; justify-content:space-between; }.teacher-calendar-navigation { margin-left:auto; }.teacher-calendar .teacher-calendar-day { min-height:67px; align-items:center; gap:5px; padding:7px 2px; }.teacher-calendar-days.week-view .teacher-calendar-day { min-height:160px; }.teacher-calendar-day-events { display:none; }.teacher-calendar-day-dots { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; }.teacher-calendar-day-dots i { width:6px; height:6px; border-radius:50%; background:#5c8047; }.teacher-calendar-day-dots i.practice { background:#58a4d8; }.teacher-calendar-day-dots i.reminder { background:#e3971a; }.teacher-calendar-day-dots i.appointment { background:#e06b82; }.teacher-calendar-day-count { display:grid; min-width:17px; height:17px; place-items:center; border-radius:6px; padding:0 4px; background:#dfd0f5; color:#63458a; font-size:10px; }.teacher-calendar-list { grid-template-columns:minmax(0,1fr); }.teacher-calendar-form { grid-template-columns:minmax(0,1fr); padding:20px; gap:15px; }.teacher-calendar-form > footer { flex-direction:column-reverse; }.teacher-calendar-agenda { padding:18px; } }
 :root[data-theme="dark"] .teacher-calendar { --calendar-ink:#eee5fc; --calendar-muted:#c1b1d3; --calendar-line:#57446c; }
