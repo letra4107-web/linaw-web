@@ -216,3 +216,78 @@ body[data-font="dyslexic"] .role-parent .calendar-toolbar { flex-wrap:wrap; }
 :root[data-theme="high-contrast"] .role-parent .calendar-reference-side .calendar-reminder { background:#fff !important; }
 :root[data-theme="high-contrast"] .role-parent .calendar-reference .calendar-section-link { color:#003b99; }
 @media (prefers-reduced-motion:reduce) { .role-parent .calendar-reference *, .role-parent .calendar-reference *::after { transition:none !important; } }
+
+/* Teal-and-cream storybook planner treatment, aligned with the parent dashboard. */
+.role-parent .calendar-board {
+  border:2px solid #e7d6b6;
+  border-radius:24px;
+  padding:17px;
+  background:linear-gradient(0deg,#fffaf0c9,#fffaf0c9),url('../../assets/illustrations/owl-world/garden.png') center 57% / cover,#fbf3e2;
+  box-shadow:0 12px 28px #0d766d18, inset 0 0 0 5px #fff9ed;
+}
+.role-parent .calendar-toolbar {
+  min-height:104px;
+  border:2px solid #e7cda2;
+  border-radius:21px;
+  padding:15px 18px;
+  background:linear-gradient(90deg,#fff9ebfa 0%,#fff9ebf2 61%,#fff9eb8c 100%),url('../../assets/parent/calendar-family-planner.png') right 43% / auto 180px no-repeat,#fff9eb;
+  box-shadow:0 4px 0 #e9d7b9;
+}
+.role-parent .calendar-month-navigation { gap:11px; }
+.role-parent .calendar-month-navigation h2 { color:#075d59; font-size:clamp(22px,2.3vw,32px); letter-spacing:-.025em; }
+.role-parent .calendar-toolbar button { min-height:46px; height:46px; border:1px solid #c4dfd3; border-radius:15px; background:#fffdf6; color:#075d59; font-size:.88em; font-weight:750; box-shadow:0 3px 8px #24554c12; }
+.role-parent .calendar-toolbar button:hover { border-color:#0d9488; background:#eaf8ee; }
+.role-parent .calendar-toolbar-actions { display:flex; align-items:center; gap:8px; margin-left:auto; }
+.role-parent .calendar-toolbar .calendar-today-button { min-width:76px; border-color:#0d8178; background:#0d8178; color:#fff; }
+.role-parent .calendar-toolbar .calendar-today-button:hover { background:#096d65; color:#fff; }
+.role-parent .calendar-toolbar .calendar-view-toggle { gap:5px; border:1px solid #dfc9a7; border-radius:17px; padding:4px; background:#fffaf0e8; }
+.role-parent .calendar-toolbar .calendar-view-toggle button { min-width:61px; border:1px solid transparent; background:transparent; box-shadow:none; }
+.role-parent .calendar-toolbar .calendar-view-toggle button.active { border-color:#0d8178; background:#0d8178; color:#fff; box-shadow:0 3px 8px #0d94882a; }
+.role-parent .calendar-weekdays { gap:7px; margin-top:16px; }
+.role-parent .calendar-weekdays b { min-height:44px; display:grid; place-items:center; border:1px solid #0d847a; border-radius:16px; background:linear-gradient(135deg,#138e80,#0a746c); color:#fffaf0; font-size:.95em; font-weight:800; box-shadow:0 3px 7px #0d766d20; }
+.role-parent .calendar-day-grid { gap:7px; margin-top:7px; }
+.role-parent .calendar-day-grid > button { min-height:clamp(78px,7vw,104px); border:1.5px solid #e7d8c5; border-radius:18px; padding:9px; background:#fffaf0f5; color:#174a50; box-shadow:0 2px 4px #5038220b; }
+.role-parent .calendar-day-grid > button strong { font-size:1.12em; font-weight:800; }
+.role-parent .calendar-day-grid > button.outside { border-color:#eadfd1; background:#f2eee5e8; color:#9b9b8e; }
+.role-parent .calendar-day-grid > button.today { border-color:#7fbfa9; background:linear-gradient(145deg,#e8f6e9,#d6eee1); }
+.role-parent .calendar-day-grid > button.selected { border:2px solid #e06b4c; background:linear-gradient(145deg,#fff1df,#f8dfd2); box-shadow:inset 0 0 0 2px #fffaf0,0 4px 10px #b95d4330; }
+.role-parent .calendar-day-grid > button.selected > strong { width:31px; height:31px; place-items:center; border-radius:50%; background:#e06b4c; color:#fff; }
+.role-parent .calendar-day-grid > button.today.selected { border-color:#e06b4c; background:linear-gradient(145deg,#e6f5e8,#f8e6d9); }
+.role-parent .calendar-day-grid > button.today.selected > strong { background:#0d8178; box-shadow:0 0 0 3px #e06b4c55; }
+.role-parent .calendar-day-grid > button:focus-visible,.role-parent .calendar-toolbar button:focus-visible { outline:3px solid #e06b4c; outline-offset:2px; }
+.role-parent .calendar-selected-mark { position:absolute; right:9px; bottom:8px; color:#e06b4c; filter:drop-shadow(0 2px 1px #ffffffaa); }
+.role-parent .calendar-day-grid small { min-height:25px; border-radius:9px; padding:5px 7px; font-size:.72em; }
+.role-parent .calendar-day-grid small.green,.role-parent .calendar-legend i.green { border-color:#b9dfc8; background:#dcefe0; color:#315f45; }
+.role-parent .calendar-day-grid small.blue,.role-parent .calendar-legend i.blue { border-color:#c9e0e8; background:#e4f2f4; color:#216c7b; }
+.role-parent .calendar-day-grid small.gold,.role-parent .calendar-legend i.gold { border-color:#ecd79d; background:#fff0c9; color:#765515; }
+.role-parent .calendar-day-grid small.rose,.role-parent .calendar-legend i.rose { border-color:#f0c6bb; background:#ffe4db; color:#974b3c; }
+.role-parent .calendar-legend { margin-top:13px; border:1px solid #ead8b6; border-radius:18px; padding:12px 16px; background:#fff9ebf2; color:#245c5b; font-size:.82em; font-weight:700; }
+.role-parent .calendar-legend i { width:25px; height:25px; }
+@media(max-width:800px) {
+  .role-parent .calendar-toolbar { align-items:stretch; flex-wrap:wrap; }
+  .role-parent .calendar-toolbar-actions { justify-content:space-between; width:100%; }
+}
+@media(max-width:560px) {
+  .role-parent .calendar-board { border-radius:18px; padding:10px; background-size:auto,cover; }
+  .role-parent .calendar-toolbar { min-height:0; gap:10px; border-radius:16px; padding:11px; background-size:auto,auto 120px; }
+  .role-parent .calendar-toolbar-actions { gap:5px; }
+  .role-parent .calendar-toolbar .calendar-today-button { min-width:64px; }
+  .role-parent .calendar-toolbar .calendar-view-toggle { flex:1; justify-content:space-around; }
+  .role-parent .calendar-toolbar .calendar-view-toggle button { min-width:0; flex:1; padding:7px 6px; }
+  .role-parent .calendar-weekdays,.role-parent .calendar-day-grid { gap:4px; }
+  .role-parent .calendar-weekdays b { min-height:34px; border-radius:10px; font-size:.78em; }
+  .role-parent .calendar-day-grid > button { min-height:62px; border-radius:11px; padding:5px 4px; }
+  .role-parent .calendar-selected-mark { right:4px; bottom:4px; width:14px; height:14px; }
+}
+:root[data-theme="dark"] .role-parent .calendar-board { background:linear-gradient(0deg,#142c35ed,#142c35ed),url('../../assets/illustrations/owl-world/garden.png') center 57% / cover,#142c35; }
+:root[data-theme="dark"] .role-parent .calendar-toolbar { background:linear-gradient(90deg,#142c35fa 0%,#142c35f2 62%,#142c35a8 100%),url('../../assets/parent/calendar-family-planner.png') right 43% / auto 180px no-repeat,#142c35; }
+:root[data-theme="dark"] .role-parent .calendar-month-navigation h2 { color:#d9f1e8; }
+:root[data-theme="dark"] .role-parent .calendar-toolbar button { border-color:#45675f; background:#1b3a40ed; color:#e8f5ee; }
+:root[data-theme="dark"] .role-parent .calendar-toolbar .calendar-today-button,:root[data-theme="dark"] .role-parent .calendar-toolbar .calendar-view-toggle button.active { background:#0d8178; color:#fff; }
+:root[data-theme="dark"] .role-parent .calendar-weekdays b { border-color:#287c71; background:#176b64; }
+:root[data-theme="dark"] .role-parent .calendar-day-grid > button { border-color:#47615c; background:#203a3d; color:#eef4e9; }
+:root[data-theme="dark"] .role-parent .calendar-day-grid > button.outside { background:#182f34; color:#91a6a0; }
+:root[data-theme="dark"] .role-parent .calendar-day-grid > button.today { background:#244b40; }
+:root[data-theme="dark"] .role-parent .calendar-day-grid > button.selected { border-color:#e88769; background:#503a38; }
+:root[data-theme="dark"] .role-parent .calendar-day-grid > button.selected > strong { background:#e06b4c; }
+:root[data-theme="dark"] .role-parent .calendar-legend { border-color:#45675f; background:#1b3439ed; color:#d9f1e8; }

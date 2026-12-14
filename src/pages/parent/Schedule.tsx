@@ -196,6 +196,12 @@ export default function Schedule() {
     setSelectedDate(null);
     setDetailId(null);
   }
+  function goToToday() {
+    const current = new Date();
+    setAnchor(current);
+    setSelectedDate(toKey(current));
+    setDetailId(null);
+  }
   function selectDate(key: string) {
     setSelectedDate((value) => value === key ? null : key);
     setAnchor(parseDate(key));
@@ -239,7 +245,7 @@ export default function Schedule() {
         <section className="calendar-board" aria-label="Kalendaryo ng aktibidad">
           <div className="calendar-toolbar">
             <div className="calendar-month-navigation"><button type="button" aria-label={`Nakaraang ${mode.toLowerCase()}`} onClick={() => navigate(-1)}><ChevronLeft size={21} /></button><h2 aria-live="polite">{dateLabel}</h2><button type="button" aria-label={`Susunod na ${mode.toLowerCase()}`} onClick={() => navigate(1)}><ChevronRight size={21} /></button></div>
-            <div className="calendar-view-toggle" aria-label="Uri ng kalendaryo">{views.map((item) => <button type="button" aria-pressed={mode === item} className={mode === item ? 'active' : ''} key={item} onClick={() => { setMode(item); setSelectedDate(null); }}>{item === 'Buwan' && <CalendarDays size={16} />}{item}</button>)}</div>
+            <div className="calendar-toolbar-actions"><button type="button" className="calendar-today-button" onClick={goToToday}>Ngayon</button><div className="calendar-view-toggle" aria-label="Uri ng kalendaryo">{views.map((item) => <button type="button" aria-pressed={mode === item} className={mode === item ? 'active' : ''} key={item} onClick={() => { setMode(item); setSelectedDate(null); }}>{item === 'Buwan' && <CalendarDays size={16} />}{item}</button>)}</div></div>
           </div>
           <div className={`calendar-weekdays ${mode === 'Araw' ? 'is-day' : ''}`}>{(mode === 'Araw' ? [formatDate(toKey(anchor), { weekday: 'long' })] : weekdayLabels).map((day) => <b key={day}>{day}</b>)}</div>
           <div className={`calendar-day-grid view-${mode === 'Buwan' ? 'month' : mode === 'Linggo' ? 'week' : 'day'}`}>
@@ -250,6 +256,7 @@ export default function Schedule() {
               const visibleEvents = mode === 'Araw' ? dayEvents : dayEvents.slice(0, mode === 'Buwan' ? 1 : 2);
               return <button type="button" key={key} className={`${inMonth ? '' : 'outside'} ${key === today ? 'today' : ''} ${selectedDate === key ? 'selected' : ''}`} aria-label={`${formatDate(key)}${dayEvents.length ? `, ${dayEvents.length} aktibidad` : ''}`} aria-pressed={selectedDate === key} onClick={() => selectDate(key)}>
                 <strong>{date.getDate()}</strong>
+                {selectedDate === key && <BookOpen className="calendar-selected-mark" size={19} aria-hidden="true" />}
                 {visibleEvents.map((event) => { const EventIcon = typeFor(event.activity_type).icon; return <small className={typeFor(event.activity_type).color} key={event.id} title={`${event.title} · ${activityTime(event)}`}><EventIcon size={16} aria-hidden="true" /><span>{mode === 'Araw' && `${activityTime(event)} · `}{event.title}</span></small>; })}
                 {dayEvents.length > visibleEvents.length && <span className="calendar-event-count">+{dayEvents.length - visibleEvents.length} pa</span>}
                 {mode === 'Araw' && !dayEvents.length && <span className="calendar-day-empty">Wala pang nakatakdang aktibidad sa araw na ito.</span>}
