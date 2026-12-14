@@ -15,6 +15,7 @@
 .role-parent .calendar-reference-grid { display:grid;grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);align-items:start;gap:14px; }
 .role-parent :is(.calendar-reference-left,.calendar-reference-side) { display:flex;min-width:0;flex-direction:column;gap:14px; }
 .role-parent :is(.calendar-board,.calendar-details,.calendar-reference-side > section) { min-width:0;border:1px solid var(--cal-line);border-radius:17px;padding:16px;background:var(--cal-surface);box-shadow:0 5px 17px #28798407; }
+.role-parent .calendar-board { background:linear-gradient(0deg,#fffdf8f2,#fffdf8f2),url('../../assets/parent/calendar-family-planner.png') right bottom / 230px auto no-repeat,#fffdf8; }
 .role-parent .calendar-toolbar { display:flex;align-items:center;justify-content:space-between;gap:16px; }
 .role-parent .calendar-toolbar > div { display:flex;align-items:center;gap:5px; }
 .role-parent .calendar-month-navigation { flex:1; }
@@ -144,4 +145,6 @@
 :root[data-theme="dark"] .role-parent .calendar-reference { --cal-ink:#eef7ff;--cal-muted:#b8c8da;--cal-line:#36506b;--cal-surface:#172536; }
 :root[data-theme="dark"] .role-parent .calendar-reference :is(.calendar-upcoming,.calendar-reminder,.calendar-motivation,.calendar-add-form,.calendar-activity-detail) { background:#20364c !important;border-color:var(--cal-line); }
 :root[data-theme="dark"] .role-parent .calendar-reference :is(.calendar-upcoming-list,.calendar-upcoming-list > button,.calendar-weekdays,.calendar-day-grid > button.outside,.calendar-reference-hero) { background:#172536; }
+:root[data-theme="dark"] .role-parent .calendar-board { background:linear-gradient(0deg,#172536f2,#172536f2),url('../../assets/parent/calendar-family-planner.png') right bottom / 230px auto no-repeat,#172536; }
 :root[data-theme="dark"] .role-parent .calendar-reference .calendar-hero-note { background:#20364c; }
+:root[data-theme="high-contrast"] .role-parent .calendar-board { background:#000; }
