@@ -203,9 +203,15 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
     setReading(true);
     setSlowReading(slow);
     try {
-      // Only the stored target is spoken. Options are kept text-only, and no
-      // hidden target or answer key is rendered next to an MC question.
-      await playTtsSequence([{ text: item.content_text, rate: item.content_type === 'phonetic' ? 1 : slow ? 0.75 : undefined }], 'fil-PH', { signal: controller.signal, reportErrors: true });
+      const instruction = options
+        ? 'Pakinggan ang tunog, saka piliin ang tamang sagot.'
+        : 'Pakinggan ang babasahin. Kapag handa ka na, pindutin ang Bigkasin.';
+      // Read the task directions first, then the stored prompt. Answer choices
+      // stay text-only so this never speaks or reveals an answer option.
+      await playTtsSequence([
+        { text: instruction },
+        { text: item.content_text, rate: item.content_type === 'phonetic' ? 1 : slow ? 0.75 : undefined },
+      ], 'fil-PH', { signal: controller.signal, reportErrors: true });
     } catch (err) {
       if (live.current && !controller.signal.aborted) setError(err instanceof Error ? tagalogError(err) : 'Hindi ma-play ang tunog. Subukan muli.');
     } finally {
@@ -309,11 +315,11 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
         <div className="assessment-cloud assessment-cloud-left" aria-hidden="true" /><div className="assessment-cloud assessment-cloud-right" aria-hidden="true" />
         <div className="assessment-prompt">
           <h2 id="assessment-question-title" ref={promptRef} tabIndex={-1}>{options && item.content_type === 'paragraph' ? item.content_text : options ? 'Pakinggan ang tunog.' : 'Basahin at bigkasin.'}</h2>
-          <p>{options ? 'Pindutin ang “Basahin nang Malakas” at piliin ang tamang sagot.' : 'Pakinggan ang babasahin. Kapag handa ka na, pindutin ang “Bigkasin”.'}</p>
+          <p>{options ? 'Pakinggan ang tunog, saka piliin ang tamang sagot.' : 'Pakinggan ang babasahin. Kapag handa ka na, pindutin ang “Bigkasin”.'}</p>
         </div>
         <div className="assessment-audio-controls">
-          <button type="button" className={`assessment-speaker ${reading ? 'is-playing' : ''}`} aria-label={reading ? 'Pinatutugtog ang tunog' : 'Pakinggan ang tunog'} disabled={busy} onClick={() => void readPrompt()}>{reading ? <LoaderCircle aria-hidden="true" className="assessment-spinner" size={52} /> : <Volume2 aria-hidden="true" size={56} strokeWidth={2.7} />}</button>
-          <button type="button" className="assessment-listen-label" disabled={busy} onClick={() => void readPrompt()}><span><Volume2 aria-hidden="true" size={20} /></span>{reading && !slowReading ? 'Pinatutugtog...' : 'Basahin nang Malakas'}</button>
+          <button type="button" className={`assessment-speaker ${reading ? 'is-playing' : ''}`} aria-label={reading ? 'Binabasa ang panuto at tanong' : 'Pakinggan ang panuto at tanong'} disabled={busy} onClick={() => void readPrompt()}>{reading ? <LoaderCircle aria-hidden="true" className="assessment-spinner" size={52} /> : <Volume2 aria-hidden="true" size={56} strokeWidth={2.7} />}</button>
+          <button type="button" className="assessment-listen-label" disabled={busy} onClick={() => void readPrompt()}><span><Volume2 aria-hidden="true" size={20} /></span>{reading && !slowReading ? 'Binabasa ang panuto...' : 'Pakinggan ang Panuto at Tanong'}</button>
         </div>
 
         {options ? <div className="assessment-choices" role="group" aria-label="Piliin ang tamang sagot" style={{ '--choice-count': Math.min(options.length, 5) } as CSSProperties}>
