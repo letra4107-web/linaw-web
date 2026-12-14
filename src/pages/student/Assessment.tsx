@@ -206,11 +206,12 @@ function AssessmentSession({ assessmentId }: { assessmentId?: string }) {
       const instruction = options
         ? 'Pakinggan ang tunog, saka piliin ang tamang sagot.'
         : 'Pakinggan ang babasahin. Kapag handa ka na, pindutin ang Bigkasin.';
+      const rate = slow ? 0.75 : 1;
       // Read the task directions first, then the stored prompt. Answer choices
       // stay text-only so this never speaks or reveals an answer option.
       await playTtsSequence([
-        { text: instruction },
-        { text: item.content_text, rate: item.content_type === 'phonetic' ? 1 : slow ? 0.75 : undefined },
+        { text: instruction, rate },
+        { text: item.content_text, rate },
       ], 'fil-PH', { signal: controller.signal, reportErrors: true });
     } catch (err) {
       if (live.current && !controller.signal.aborted) setError(err instanceof Error ? tagalogError(err) : 'Hindi ma-play ang tunog. Subukan muli.');
