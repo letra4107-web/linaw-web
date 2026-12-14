@@ -7,6 +7,7 @@ import { useAuth } from '../../lib/auth/AuthContext';
 import { api } from '../../lib/api';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { WordOfDayCard } from '../../components/WordOfDayCard';
+import { TeacherReadingActivities } from '../../components/student/TeacherReadingActivities';
 
 import { xpTier } from '../../lib/xpTiers';
 import './home-reference.css';
@@ -75,6 +76,7 @@ export default function Dashboard() {
       {stats.map(({ label, value, icon: Icon, tone }) => <article key={label} className={`home-number-card home-tone-${tone}${label === 'XP Tier' ? ' home-xp-tier-card' : ''}`}><span className="home-number-icon"><Icon size={32} strokeWidth={2.3} aria-hidden="true" /></span><h2>{label}</h2><strong>{value}</strong>{label === 'XP Tier' && !progressPending && !progressError && <small>{tier.next ? `${tier.xpToNext} XP pa sa ${tier.next.name}` : 'Pinakamataas na tier!'}</small>}</article>)}
     </section>
     <WordOfDayCard streak={progress?.streak ?? 0} />
+    <section className="home-assignment-card home-panel" aria-labelledby="home-teacher-reading-title"><h2 id="home-teacher-reading-title">Mga Gawain sa Pagbasa mula sa Guro</h2><TeacherReadingActivities delivery="practice" /><TeacherReadingActivities delivery="homework" /></section>
     <aside className="home-reminder-card home-panel" aria-labelledby="home-reminder-title"><div className="home-bottom-heading"><Lightbulb className="home-lightbulb" size={30} aria-hidden="true" /><h2 id="home-reminder-title">Maliit na Paalala</h2></div><ul>{['Magpahinga kung napapagod.', 'Gawin ang mga gawain nang maayos.', 'Huwag matakot magkamali.', 'Mas magiging magaling ka pa!'].map(reminder => <li key={reminder}><span><Check size={12} strokeWidth={4} aria-hidden="true" /></span>{reminder}</li>)}</ul><Heart className="home-reminder-heart" size={26} fill="currentColor" aria-hidden="true" /></aside>
     {Boolean(assignments?.length) && <section className="home-assignment-card home-panel" aria-labelledby="home-assignment-title"><h2 id="home-assignment-title">Mga Gawaing May Takdang Araw</h2><ul>{assignments!.map(assignment => <li key={assignment.id}><Link to="/student/learn"><BookOpen size={20} aria-hidden="true" /><span>{assignment.pdf_materials?.title || 'Gawain sa Pagbasa'}</span><time dateTime={assignment.due_date!}>{new Date(assignment.due_date!).toLocaleDateString('fil-PH', { month: 'long', day: 'numeric' })}</time><ArrowRight size={17} aria-hidden="true" /></Link></li>)}</ul></section>}
   </div>;
