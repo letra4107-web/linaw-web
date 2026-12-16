@@ -21,6 +21,7 @@ function auditActionForRequest(req) {
     'POST api/admin/users/:id/disable': 'ACCOUNT.DEACTIVATE',
     'POST api/admin/users/:id/restore': 'ACCOUNT.RESTORE',
     'POST api/admin/users/:id/archive': 'ACCOUNT.ARCHIVE',
+    'POST api/admin/sessions/:id/force-logout': 'AUTH.FORCED_LOGOUT',
     'DELETE api/admin/users/:id': 'ACCOUNT.DELETE',
     'POST api/admin/teachers': 'TEACHER.CREATE',
     'POST api/admin/announcements': 'ANNOUNCEMENT.SEND',

@@ -24,6 +24,10 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
   if (opts.auth) {
     const authorization = await authorizationHeader();
     if (authorization) headers.Authorization = authorization;
+    if (typeof window !== 'undefined') {
+      const opaqueSessionId = window.sessionStorage.getItem('linawletra.auditSessionId.v1');
+      if (opaqueSessionId) headers['X-Session-Id'] = opaqueSessionId;
+    }
   }
 
   const res = await fetch(`${API_URL}${path}`, {

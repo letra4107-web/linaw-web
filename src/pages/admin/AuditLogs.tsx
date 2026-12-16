@@ -1,7 +1,7 @@
 import { DateInput } from '../../components/forms/DateInput';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Award, BookOpen, CalendarDays, ClipboardCheck, CheckCircle2, FileText, LogIn, Monitor, Pencil, ShieldAlert, Smartphone, UserPlus, UsersRound, XCircle } from 'lucide-react';
 import { api } from '../../lib/api';
 import { AdminHero, AdminStats, Pagination } from './AdminPrimitives';
@@ -17,6 +17,7 @@ type Log = {
   metadata: { platform?: string; device?: string; sessionStatus?: string };
   created_at: string;
 };
+type LoginSession = { id: string; user_role: string; device_name: string; browser: string | null; os: string | null; ip_address: string | null; last_active_at: string; is_active: boolean; users?: { name?: string; email?: string } | null };
 
 const dateTime = (value: string) => new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila',
@@ -45,6 +46,9 @@ export default function AuditLogs() {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Log | null>(null);
+  const client = useQueryClient();
+  const sessionsQuery = useQuery({ queryKey: ['admin-login-sessions', role, status], queryFn: () => api<{ sessions: LoginSession[] }>('/admin/audit-trail?status=active&page=1', { auth: true }) });
+  const forceLogout = useMutation({ mutationFn: (id: string) => api(`/admin/sessions/${id}/force-logout`, { method: 'POST', auth: true }), onSuccess: () => void client.invalidateQueries({ queryKey: ['admin-login-sessions'] }) });
 
   const params = new URLSearchParams({ page: String(page), pageSize: '25' });
   if (search.trim()) params.set('search', search.trim());
@@ -85,6 +89,11 @@ export default function AuditLogs() {
           </SearchableDropdown>
         </label>
         <button type="button" onClick={resetFilters}>Reset</button>
+      </section>
+
+      <section className="audit-table-card overflow-hidden rounded-[1.25rem] border shadow-card">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b p-4"><div><h2 className="text-lg font-extrabold">Where users are logged in</h2><p className="text-sm opacity-70">Active sessions na maaaring i-revoke ng admin.</p></div></header>
+        <div className="overflow-auto"><table className="w-full min-w-[760px] text-left"><thead><tr><th>User</th><th>Role</th><th>Device</th><th>Last active</th><th>Action</th></tr></thead><tbody>{sessionsQuery.data?.sessions.map(session => <tr key={session.id}><td><b>{session.users?.name || session.users?.email || 'Unknown user'}</b></td><td>{session.user_role}</td><td>{session.device_name} · {session.browser || 'Unknown'} · {session.os || 'Unknown'}</td><td>{dateTime(session.last_active_at)}</td><td><button type="button" disabled={forceLogout.isPending} onClick={() => { if (window.confirm('I-force logout ang session na ito?')) forceLogout.mutate(session.id); }}>Force logout</button></td></tr>)}{!sessionsQuery.isLoading && !sessionsQuery.data?.sessions.length && <tr><td colSpan={5} className="audit-empty">Walang active login sessions.</td></tr>}</tbody></table></div>
       </section>
 
       {query.error && <p role="alert" className="rounded-2xl bg-[var(--color-danger-soft)] p-4 text-[var(--color-danger)]">Hindi makuha ang mga tala ng pagsusuri.</p>}

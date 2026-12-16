@@ -102,6 +102,7 @@ app.use('/api/notifications', notificationsRoutes);
 app.use('/api/auth/email-verification', require('./routes/emailVerification'));
 app.use('/api/auth', require('./routes/accountRecovery'));
 app.use('/api/auth', authEventsRoutes);
+app.use('/api', require('./routes/sessions'));
 app.use((req, res) => res.status(404).json({ error: "Hindi makita ang hiniling na pahina o impormasyon." }));
 app.use((err, req, res, _next) => {
   if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: "Hindi wasto ang anyo ng ipinadalang kahilingan." });

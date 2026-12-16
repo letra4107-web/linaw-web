@@ -22,6 +22,14 @@ function createAuthMiddleware(client) {
       return res.status(401).json({ error: "Hindi wasto o paso na ang session. Mag-login muli.", ...(detail ? { detail } : {}) });
     }
     req.user = data.user;
+    const opaqueSessionId = String(req.headers['x-session-id'] || '');
+    if (/^[0-9a-f-]{36}$/i.test(opaqueSessionId)) {
+      try {
+        const session = await client.from('login_sessions').select('user_id,is_active,last_active_at').eq('id', opaqueSessionId).maybeSingle();
+        if (session.data && (session.data.user_id !== data.user.id || session.data.is_active === false)) return res.status(401).json({ code: 'SESSION_REVOKED', error: 'Na-log out ang device na ito. Mag-login muli.' });
+        if (session.data?.is_active && (!session.data.last_active_at || Date.now() - Date.parse(session.data.last_active_at) > 3 * 60 * 1000)) void client.from('login_sessions').update({ last_active_at: new Date().toISOString() }).eq('id', opaqueSessionId).eq('user_id', data.user.id).eq('is_active', true);
+      } catch { /* migration may be rolling out; bearer validation remains authoritative */ }
+    }
     return next();
   }
   function requireRole(...roles) {

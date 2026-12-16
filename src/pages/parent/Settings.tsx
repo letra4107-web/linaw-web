@@ -11,6 +11,7 @@ import { api } from '../../lib/api';
 import type { ParentLearningPath } from './parentLearningData';
 import type { ReadingProfile } from '../../components/ReadingInsightsPanel';
 import { ParentHomeArtwork } from './ParentHomeArtwork';
+import { SessionList } from '../../components/auth/SessionList';
 
 import accountQuoteArt from '../../assets/illustrations/role-themes/parent-family.png';
 import './settings-overview-reference.css';
@@ -122,6 +123,7 @@ export default function Settings() {
         <section className="account-card account-contact" aria-labelledby="account-contact-title"><header className="account-card-heading"><span className="account-icon blue"><Mail aria-hidden="true" /></span><div><h2 id="account-contact-title">Email at Kontak</h2><p>Dito ipinapadala ang mga update, anunsyo, at importanteng impormasyon.</p></div></header><div className="account-contact-email"><Mail aria-hidden="true" /><div><small>Email Address</small><b>{user?.email ?? 'Walang nakatalang email'}</b></div>{verified && <span className="account-verified"><Check size={13} aria-hidden="true" /> Verified</span>}</div><Link className="account-action" to="/parent/app-settings"><span className="account-icon rose"><Bell aria-hidden="true" /></span><span><b>Notification Preferences</b><small>Piliin kung anong updates ang gusto mong matanggap.</small></span><ChevronRight size={19} aria-hidden="true" /></Link></section>
         <section className="account-card account-security" aria-labelledby="account-security-title"><header className="account-card-heading"><span className="account-icon rose"><LockKeyhole aria-hidden="true" /></span><div><h2 id="account-security-title">Seguridad ng Account</h2><p>Panatilihing ligtas ang iyong impormasyon.</p></div></header><div className="account-action"><span className="account-icon gold"><KeyRound aria-hidden="true" /></span><span><b>Baguhin ang Password</b><small>Maglagay ng bagong password para mas secure ang iyong account.</small></span><button type="button" className="account-rose-button" onClick={() => { setMessage(''); setPasswordOpen(true); }}>Baguhin <ChevronRight size={16} aria-hidden="true" /></button></div><div className="account-action"><span className="account-icon green"><ShieldCheck aria-hidden="true" /></span><span><b>Two-Factor Authentication</b><small>{mfaEnabled ? 'Naka-enable ang dagdag na proteksyon sa account.' : 'Magdagdag ng karagdagang seguridad sa iyong account.'}</small></span><Link className="account-rose-button" to="/parent/app-settings">{mfaEnabled || factors.isError || factors.isPending ? 'I-manage' : 'I-enable'} <ChevronRight size={16} aria-hidden="true" /></Link></div></section>
       </div>
+      <SessionList />
       {passwordOpen && <PasswordModal email={user?.email} close={closePassword} onSaved={() => { closePassword(); setMessage('Na-update na ang iyong password.'); }} />}
     </div>
   );

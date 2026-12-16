@@ -14,6 +14,7 @@ import { softSignOut } from '../../lib/auth/softSignOut';
 import { loadTeacherParentReplies } from '../../lib/messages/teacherMessages';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { ProfileDialog, TeacherProfileSecurity } from './TeacherProfileSecurity';
+import { SessionList } from '../../components/auth/SessionList';
 
 import teacher from '../../assets/illustrations/role-themes/teacher-guide.png';
 import './profile-reference.css';
@@ -61,5 +62,6 @@ export default function Settings() {
       <section className="tsg-card tsg-data"><header className="tsg-heading"><span className="tsg-icon blue"><Database aria-hidden/></span><div><h2>Pamamahala ng Data</h2><p>Kontrolin ang iyong impormasyon.</p></div></header><button type="button" className="tsg-action" disabled={download.isPending||profile.isLoading} onClick={()=>{setDownloadNotice('');download.mutate();}}><span className="tsg-icon blue"><Download aria-hidden/></span><span><b>{download.isPending?'Dina-download…':'I-download ang Aking Data'}</b><small>Kumuha ng kopya ng iyong account data.</small></span><ChevronRight aria-hidden/></button><button type="button" className="tsg-action danger" disabled={logout.isPending} onClick={()=>logout.mutate()}><span className="tsg-icon pink"><LogOut aria-hidden/></span><span><b>{logout.isPending?'Nagla-log out…':'Mag-log Out'}</b><small>Lumabas sa account sa browser na ito.</small></span><ChevronRight aria-hidden/></button>{downloadNotice&&<p className="tsg-inline-status" role="status">{downloadNotice}</p>}{logout.error&&<p className="tsg-inline-status" role="alert">Hindi makapag-log out. Subukan muli.</p>}</section>
     </div>
     {preview&&<ProfileDialog title="I-preview ang Tema" onClose={()=>setPreview(null)}><div className="tsg-preview-controls">{modes.map(({id,label})=><button type="button" key={id} aria-pressed={preview===id} onClick={()=>setPreview(id)}>{label}</button>)}</div><div className={`tsg-live-preview ${preview==='dark'||preview==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}`}><header><BookOpen aria-hidden/>LinawLetra · Tanggapan ng Guro</header><section><img src={profile.data?.avatar_url||teacher} alt=""/><div><b>{identity?.displayName??'Guro'}</b><p>{grades.map(value=>value===0?'Kindergarten':`Grade ${value}`).join(', ')||'Guro sa LinawLetra'}</p></div></section><p>Mas malinaw na aralin, mas magandang pagkatuto.</p><div className="tsg-preview-lines" aria-hidden><span/><span/><span/></div></div><button type="button" className="tp-primary tsg-use-theme" onClick={()=>{chooseTheme(preview);setPreview(null);}}>Gamitin ang Temang Ito</button></ProfileDialog>}
+    <SessionList />
   </div>;
 }
