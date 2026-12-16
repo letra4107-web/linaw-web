@@ -1,0 +1,10 @@
+.stress-reading-text { margin:0; line-height:1.9; white-space:pre-wrap; overflow-wrap:anywhere; }
+.stress-reading-word { display:inline; }
+.stress-reading-stressed { color:var(--color-primary,#7041c5); text-decoration:underline; text-decoration-color:var(--color-brand-amber,#e6a52e); text-decoration-thickness:3px; text-underline-offset:5px; }
+.stress-syllable-divider { padding-inline:2px; color:var(--color-text-muted,#625877); font-size:.65em; }
+.module-stress-guide { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin:0 12px; color:var(--module-muted,#6b6379); }
+.module-stress-reading { color:var(--module-ink,#302457); font-size:1em; font-weight:700; }
+.module-stress-legend { font-size:.72em; line-height:1.4; }
+.tra-reading-text { font-size:clamp(24px,3vw,38px); font-weight:700; }
+.tra-stressed { color:var(--color-primary,#7041c5); text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:5px; }
+.tra-syllable-divider { padding-inline:2px; color:var(--color-text-muted,#625877); font-size:.65em; }

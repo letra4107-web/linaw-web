@@ -1,0 +1,268 @@
+{
+  "version": "fil-phonics-20261202",
+  "voice": "Mely Uneskee",
+  "reviewStatus": "approved_abakada_exact_audio",
+  "note": "Abakada vowel and isolated consonant audio reviewed by listener; no explanatory phrases or examples included.",
+  "entries": {
+    "a": {
+      "file": "a.mp3",
+      "sha256": "c9d0a8155eb908b979ba279d0aa6c0cfb33b6152984c8fd3014bb41bafec8c54",
+      "ipa": "a",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "Eleven v4 IPA candidate",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "Vowels approved; all consonants too clipped, weak, or nearly inaudible."
+      }
+    },
+    "e": {
+      "file": "e.mp3",
+      "sha256": "6e1b7c13c50644429b3c6003eb55e5a6e4a97242f0a54b9c799c3e0454f81552",
+      "ipa": "e",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "Eleven v4 IPA candidate",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "Vowels approved; all consonants too clipped, weak, or nearly inaudible."
+      }
+    },
+    "i": {
+      "file": "i.mp3",
+      "sha256": "2c033268f28accf87bc6a39877d3e9268b9040d91098b3a8dbf617dcf7d9ce29",
+      "ipa": "i",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "Eleven v4 IPA candidate",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "Vowels approved; all consonants too clipped, weak, or nearly inaudible."
+      }
+    },
+    "o": {
+      "file": "o.mp3",
+      "sha256": "bb04460413b4e5b549c450f4675d09d615fe4ac06c7bd4e39e077b331a8067da",
+      "ipa": "o",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "Eleven v4 IPA candidate",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "Vowels approved; all consonants too clipped, weak, or nearly inaudible."
+      }
+    },
+    "u": {
+      "file": "u.mp3",
+      "sha256": "9076355f39a29801a1d3206f97c45a5c8fb0a109a341ee27a0727ece2ae4af0c",
+      "ipa": "u",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "Eleven v4 IPA candidate",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "Vowels approved; all consonants too clipped, weak, or nearly inaudible."
+      }
+    },
+    "b": {
+      "file": "b.mp3",
+      "sha256": "92639f337eee5adaabf5a4babc814803f18823755003790bc4cc4f28b8afb5e4",
+      "ipa": "b",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "k": {
+      "file": "k.mp3",
+      "sha256": "d61f8fb68a3ea8b4ab15955d1f138d8c0504e7fa503c98e3f101a4a940771a4b",
+      "ipa": "k",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "d": {
+      "file": "d.mp3",
+      "sha256": "a1349251b85532ee1d7cde3fa133d338ff1610287d3950d92c0a58baa2fa7b07",
+      "ipa": "d",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "g": {
+      "file": "g.mp3",
+      "sha256": "eb29618b4e29e8c26e9fd6a8a19f895ae56e26c7f2f6291bc6a31703458ca069",
+      "ipa": "ɡ",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "h": {
+      "file": "h.mp3",
+      "sha256": "940a0a6f978532782385aaa48aaa1c238773f127bcae0e44bba5c3b4899c54e7",
+      "ipa": "h",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "l": {
+      "file": "l.mp3",
+      "sha256": "7aa0bc9c42345ed05ee03ae7c8f3973d20874bef391e6efc91e6eeded894348f",
+      "ipa": "l",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "m": {
+      "file": "m.mp3",
+      "sha256": "5dd69811fd6910626a067972d7b068e0e92d470415e701e4e261e2f6503b855e",
+      "ipa": "m",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "n": {
+      "file": "n.mp3",
+      "sha256": "3586dbd92b5505b86661caa9f8c9a248cfce0870192b186da6d5a88d21bce6e6",
+      "ipa": "n",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "ng": {
+      "file": "ng.mp3",
+      "sha256": "e4a423c99a5591a13bb09bc7c1ab2fcf32435aa54d8238a77d4c0ef7e597f1fe",
+      "ipa": "ŋ",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "p": {
+      "file": "p.mp3",
+      "sha256": "3a29a89e008094f4f6968056b4c20071028a349b7dfc6898de37c884f62250c0",
+      "ipa": "p",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "r": {
+      "file": "r.mp3",
+      "sha256": "791d61aae403a235204232f78da2627aacd679aab0f4d3a301c64e60cb675785",
+      "ipa": "r",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "s": {
+      "file": "s.mp3",
+      "sha256": "1348a8970cd9cac19eba68111b6c368fec12c4193b19127525a73cedc799222f",
+      "ipa": "s",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "t": {
+      "file": "t.mp3",
+      "sha256": "325bd243cca64cb8edbcc67ce1354852d796dbf0ffa0acab21055e90796249cb",
+      "ipa": "t",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "w": {
+      "file": "w.mp3",
+      "sha256": "a215fbc5c202e97efe04c2b60c75ae34d8776d65985ccf4221aa3dd8b65b1727",
+      "ipa": "w",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    },
+    "y": {
+      "file": "y.mp3",
+      "sha256": "3b8fdcdc1dd0d3fa080dde0d970367ed46748cce1bb25f3e480fdf29dbf20f95",
+      "ipa": "j",
+      "reviewStatus": "approved",
+      "speakingRate": 1,
+      "source": "ElevenLabs v4 isolated phoneme; full untrimmed recording",
+      "review": {
+        "reviewer": "User listening review",
+        "date": "2026-12-02",
+        "feedback": "All isolated consonant samples approved without additional spoken examples."
+      }
+    }
+  }
+}

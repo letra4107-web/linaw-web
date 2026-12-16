@@ -1,0 +1,68 @@
+﻿/* Flat illustration treatment scoped to the administrator console. */
+.admin-flat-ui { --shadow-card: 0 2px 0 #163a6710; --shadow-raised: 0 6px 18px #163a6718; }
+.role-admin .admin-flat-ui .admin-reference-sidebar.dashboard-sidebar { background: #173a67!important; border-right: 0; }
+.admin-flat-ui .admin-reference-brand>svg { fill: none; filter: none; color: #f4c655; }
+.role-admin .admin-flat-ui .admin-reference-sidebar nav>a[aria-current=page] { background: #dceaf8!important; border-color: #dceaf8!important; box-shadow: none!important; }
+.admin-flat-ui .admin-reference-sidebar nav>a em { background: #df9b75; box-shadow: none; color: #172e4e; }
+.admin-flat-ui .admin-sidebar-mascot { flex: 1; min-height: 70px; max-height: 155px; margin: 12px 22px; }
+.admin-flat-ui .admin-sidebar-mascot:before { display: none; }
+.admin-flat-sidebar-art { width: 100%; height: 100%; max-height: 150px; display: block; }
+.admin-flat-ui .admin-console-content { background: #f4f7fb; }
+.admin-flat-ui .admin-page-waves { display: none; }
+.role-admin .admin-flat-ui .admin-reference-hero { background: #e6f1f6; border: 1px solid #c7dce6; box-shadow: none; border-radius: 22px; min-height: 220px; height: 220px; }
+.role-admin .admin-flat-ui .admin-reference-hero.is-home { height: 238px; min-height: 238px; }
+.admin-flat-ui .admin-reference-hero:before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 57%; background: #173a67; border-radius: 0 70px 70px 0; }
+.admin-flat-ui .admin-reference-hero__copy, .admin-flat-ui .admin-reference-hero.is-home .admin-reference-hero__copy { width: 56%; padding: 26px 30px; }
+.role-admin .admin-flat-ui .admin-reference-hero__copy h1 { font-size: clamp(30px,3.1vw,46px); white-space: normal; }
+.role-admin .admin-flat-ui .admin-reference-hero.is-home h1 { font-size: 48px; color: #f4c655!important; }
+.admin-flat-ui .admin-reference-hero__copy .admin-greeting { font-size: 24px; }
+.admin-flat-ui .admin-reference-hero__copy>span { max-width: 415px; font-size: 17px; line-height: 1.5; }
+.admin-flat-scene { position: absolute; right: 6px; bottom: 10px; width: 46%; height: 94%; pointer-events: none; }
+.admin-art-motion { position: absolute; right: 13px; top: 13px; z-index: 3; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #173a6730; border-radius: 10px; background: #fff9ed; color: #173a67; }
+.admin-art-motion:hover { background: #fff; }
+.admin-art-motion svg { width: 17px; height: 17px; }
+.admin-flat-ui .admin-reference-stat { border: 1px solid #d5e2ef; background: #e7f0fb; box-shadow: none; border-radius: 18px; }
+.admin-flat-ui .admin-reference-stat.tone-gold { background: #fbefd7; }
+.admin-flat-ui .admin-reference-stat.tone-rose { background: #fae7e9; }
+.admin-flat-ui .admin-reference-stat.tone-mint { background: #e0f1e9; }
+.admin-flat-ui .admin-reference-stat.tone-violet { background: #ece8f7; }
+.role-admin .admin-flat-ui .admin-panel { background: #fff; box-shadow: none; }
+.admin-flat-ui .admin-quick-actions>div>a { background: #fff; color: #173a67; box-shadow: none; border: 1px solid #d5e2ef; }
+.admin-flat-ui .admin-reference-stat__watermark { opacity: .055; }
+.admin-reference-hero[data-motion=off] .admin-flat-scene * { animation-play-state: paused!important; }
+:root[data-theme=dark] .admin-flat-ui .admin-console-content { background: #111e37; }
+:root[data-theme=dark] .role-admin .admin-flat-ui .admin-reference-hero { background: #29465e; border-color: #456078; }
+:root[data-theme=dark] .admin-flat-ui .admin-reference-hero:before { background: #173a67; }
+@media(max-width:1000px) {
+  .admin-flat-ui .admin-reference-hero__copy, .admin-flat-ui .admin-reference-hero.is-home .admin-reference-hero__copy { padding: 24px; }
+  .admin-flat-ui .admin-reference-hero__copy>span { font-size: 15px; }
+  .role-admin .admin-flat-ui .admin-reference-hero__copy h1 { font-size: 34px; }
+}
+@media(max-width:700px) {
+  .role-admin .admin-flat-ui .admin-reference-hero, .role-admin .admin-flat-ui .admin-reference-hero.is-home { height: 270px; min-height: 270px; border-radius: 18px; }
+  .admin-flat-ui .admin-reference-hero:before { width: 100%; border-radius: 0; }
+  .admin-flat-ui .admin-reference-hero__copy, .admin-flat-ui .admin-reference-hero.is-home .admin-reference-hero__copy { width: 100%; padding: 21px 20px; align-self: flex-start; }
+  .admin-flat-ui .admin-reference-hero__copy>span { max-width: 100%; font-size: 14px; line-height: 1.4; }
+  .role-admin .admin-flat-ui .admin-reference-hero__copy h1 { font-size: 30px!important; padding-right: 32px; margin-bottom: 7px; }
+  .role-admin .admin-flat-ui .admin-reference-hero.is-home h1 { font-size: 37px!important; }
+  .admin-flat-ui .admin-reference-hero__copy .admin-greeting { font-size: 20px; margin-bottom: 4px; }
+  .admin-flat-scene { width: 235px; height: 91px; bottom: 0; right: 3px; }
+  .admin-flat-ui .admin-art-motion { width: 32px; height: 32px; top: 13px; right: 13px; background: #dceaf8; }
+  .admin-flat-ui .admin-sidebar-mascot { max-height: 130px; }
+  .admin-flat-ui .admin-profile-reference .admin-reference-hero { min-height: 268px; height: auto; padding-bottom: 70px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .admin-flat-ui .admin-flat-scene *, .admin-flat-ui .admin-flat-sidebar-art * { animation: none!important; transition: none!important; }
+  .admin-flat-ui .admin-art-motion { display: none; }
+}
+
+.admin-flat-ui .admin-quick-actions a>span { background: #e7f0fb; border-radius: 14px; }
+:root[data-theme=dark] .admin-flat-ui .admin-quick-actions>div>a { background: #1b2c49; border-color: #3b5578; color: #e6f0ff; }
+
+:root[data-theme=dark] .admin-flat-ui { --admin-chart-label: #bfd3ed; }
+
+/* Expressive storybook characters match the other LinawLetra portals. */
+.admin-cartoon-scene { display:grid; place-items:center; padding:3px 12px; }
+.admin-cartoon-scene>img { display:block; width:100%; height:100%; max-height:225px; object-fit:contain; animation:admin-cartoon-sway 7s ease-in-out infinite; transform-origin:50% 90%; }
+@keyframes admin-cartoon-sway { 0%,100% { transform:rotate(-1deg); } 50% { transform:rotate(1deg); } }
+@media(max-width:700px) { .admin-cartoon-scene { width:145px; height:105px; right:9px; } .admin-cartoon-scene>img { max-height:105px; } }

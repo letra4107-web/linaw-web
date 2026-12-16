@@ -1,0 +1,12 @@
+{
+  "name": "LinawLetra",
+  "short_name": "LinawLetra",
+  "description": "Suporta sa pagsasanay sa pagbasa ng Tagalog.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf3e2",
+  "theme_color": "#5f52b0",
+  "icons": [
+    { "src": "/linawletra-icon.png", "sizes": "500x500", "type": "image/png" }
+  ]
+}

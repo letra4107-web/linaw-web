@@ -1,0 +1,152 @@
+{
+  "reviewStatus": "approved",
+  "entries": {
+    "ba": {
+      "file": "reading-1.mp3",
+      "sha256": "d9c65b94dbcf4d16276d9e6b5a8b4ebfe915028761b672ac8bd9050f3a566d80",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "be": {
+      "file": "reading-2.mp3",
+      "sha256": "980134a3edf7b82f4d5085cdf1182ed6b13acb008b995aa5b2b9f6cc554329b9",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "bi": {
+      "file": "reading-3.mp3",
+      "sha256": "c6c201cf31f951cce408be91bdd9a640013043bdaa297c973bb38069f2696631",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "bo": {
+      "file": "reading-4.mp3",
+      "sha256": "84a8b69603b1191e8f48196ef68409cf8661712d0f52d296a141d96c2f180681",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "bu": {
+      "file": "reading-5.mp3",
+      "sha256": "87ef8e8865e68e1c18cc1e6b85b49b6eb9417b701faa36739523fa7305ec0649",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "ka": {
+      "file": "reading-6.mp3",
+      "sha256": "07d4353f60db456a132f637423176661fce98508c9fa7d19d7eacd18cd64a724",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "ke": {
+      "file": "reading-7.mp3",
+      "sha256": "d6b46aceaefb20224b67eda8c457f9ac16edd0547732ae18703c09f444cb4bbb",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "ki": {
+      "file": "reading-8.mp3",
+      "sha256": "63c4ce8b669f67cb1929bfacebbe2ab94404030c9360f7037aff1818db4983be",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "ko": {
+      "file": "reading-9.mp3",
+      "sha256": "03ee63b70b1ae72876640c47f057eacb9008ff8901c62fe3a855d540ad1216b2",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "ku": {
+      "file": "reading-10.mp3",
+      "sha256": "64a82be2b29fdbe42a1a4053546c7838fa4f67bb08d59aef7d73c0e3c85004ed",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "ako": {
+      "file": "reading-11.mp3",
+      "sha256": "b8ffa14358f568a1e347eb76eb4364b793316d6266b922edefd39d6bf42e484b",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "aso": {
+      "file": "reading-12.mp3",
+      "sha256": "f1b0ee9ce903a12c7ad035c3c9a3f0775b6b20bdefd48f04c752cae2227533c6",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "bata": {
+      "file": "reading-13.mp3",
+      "sha256": "fb5f6773896fbca878c2b00f3f11a4a29bc4cf5b864d04f4ca16d090f837a651",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "bahay": {
+      "file": "reading-14.mp3",
+      "sha256": "4dd92408bf5904cf972b6c88c471d019a886fb32fc7821cf815e8c97d9685c49",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "guro": {
+      "file": "reading-15.mp3",
+      "sha256": "05136b63d4e6badd8c8ee9fd06e31816682dfedcebb0e9f7ba3228a2f69f09ee",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "paaralan": {
+      "file": "reading-16.mp3",
+      "sha256": "020908467750db4ce0ce492a6a89504da2ed55d7bc829cbd389d970c3bee7dce",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "ngipin": {
+      "file": "reading-17.mp3",
+      "sha256": "6e683a0726d72e921deb5821766759a68badb6cfb1b2368ad340ad816e33a382",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "mga": {
+      "file": "reading-18.mp3",
+      "sha256": "66e0c3b2df0c75a056c0945507008e01da2482ce45a811297848aebe06cb8d39",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "kamusta": {
+      "file": "reading-19.mp3",
+      "sha256": "f99e36314171dc3013bcc6f1fd60edad877c75e9cec139d35fd308516c559a51",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "ako ay nag-aaral magbasa.": {
+      "file": "reading-20.mp3",
+      "sha256": "30b7dd52ba4ae418db494f2a6095f8162fb21d3b638b94032aad2197aa80a83b",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    },
+    "ang bata ay masayang nagbabasa.": {
+      "file": "reading-21.mp3",
+      "sha256": "3668b60c6c2b5b2bb806b49e9bbac64f39e29fead13460d1c7580734d8abc0a5",
+      "speakingRate": 1,
+      "reviewStatus": "approved",
+      "source": "Previously reviewed exact reading"
+    }
+  }
+}

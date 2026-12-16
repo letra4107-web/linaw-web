@@ -1,0 +1,166 @@
+﻿/* The same banner geometry across every portal, with each role's existing palette. */
+.dashboard-header {
+  --header-bg:#eee7fa; --header-accent:#7351b0; --header-line:#d9c9ed;
+  --header-ink:#34215e; --header-muted:#514565; --header-hill:#d9caee;
+  --header-scene:url('../../assets/illustrations/owl-world/garden.png'); --header-wash:#eee7fa22;
+  position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) 240px;
+  align-items:stretch; gap:32px; width:100%; min-width:0; min-height:288px;
+  margin:0; padding:24px 32px; overflow:hidden; box-sizing:border-box;
+  border:1px solid var(--header-line); border-radius:24px;
+  background-color:var(--header-bg);
+  background-image:linear-gradient(var(--header-wash),var(--header-wash)),var(--header-scene);
+  background-position:center bottom; background-size:cover; background-repeat:no-repeat;
+  color:var(--header-ink); box-shadow:0 3px 0 #ffffff8c inset;
+}
+.dashboard-header[data-header-theme=teacher] { --header-scene:url('../../assets/illustrations/owl-world/classroom-banner.png'); --header-wash:#d5bbf333; }
+.dashboard-header[data-header-theme=admin] { --header-scene:url('../../assets/illustrations/owl-world/school-banner.png'); --header-wash:#c4e4ff26; --header-bg:#e6f1fb; --header-accent:#235a90; --header-line:#c8ddeb; --header-ink:#173a67; --header-muted:#345778; --header-hill:#c7e1f0; }
+.dashboard-header[data-header-theme=parent] { --header-wash:#a5e4cb33; --header-bg:#e5f3ee; --header-accent:#087f75; --header-line:#c4dfd6; --header-ink:#075e58; --header-muted:#335f5a; --header-hill:#c8e5d8; }
+.dashboard-header[data-header-theme=student] { --header-wash:#fff4dd12; --header-bg:#fff6dc; --header-accent:#7345b8; --header-line:#e4d4ef; --header-ink:#4d278b; --header-muted:#514168; --header-hill:#e5d6f7; }
+.dashboard-header .dashboard-header-copy {
+  position:relative; z-index:1; display:flex; min-width:0; max-width:48rem; min-height:220px; flex-direction:column;
+  align-items:flex-start; justify-content:flex-start; gap:10px; margin:0; padding:22px 24px;
+  border:1px solid #fff; border-radius:18px; background:#fffdf5ed; color:var(--header-ink);
+}
+.dashboard-header .dashboard-header-copy :is(h1,p,blockquote) { margin:0; padding:0; background:none; text-shadow:none; }
+.dashboard-header .dashboard-header-copy>p:first-child,
+.dashboard-header .dashboard-header-copy>b:first-child,
+.dashboard-header .dashboard-header-copy>.kid-hero-eyebrow {
+  display:flex; align-items:center; gap:8px; color:var(--header-accent); font-size:12px;
+  min-height:20px; font-weight:700; line-height:20px; letter-spacing:.045em; text-transform:none;
+}
+.dashboard-header .dashboard-header-copy h1 {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; max-width:100%; margin:0;
+  color:var(--header-ink)!important; font-family:inherit; font-size:clamp(30px,3vw,40px);
+  font-weight:800; line-height:1.22; letter-spacing:normal; text-wrap:balance; overflow-wrap:anywhere;
+}
+.dashboard-header .dashboard-header-copy h1 :is(span,strong,em) { color:inherit; font-size:inherit; font-style:normal; font-weight:inherit; line-height:inherit; }
+.dashboard-header .dashboard-header-copy h1>svg { width:30px; height:30px; flex-shrink:0; }
+.dashboard-header .dashboard-header-copy>p:not(:first-child),
+.dashboard-header .dashboard-header-copy>span,
+.dashboard-header .dashboard-header-copy>.home-welcome-description {
+  display:block; max-width:38rem; margin:0; padding:0; color:var(--header-muted);
+  font-size:14px; font-weight:400; line-height:1.6; text-shadow:none;
+}
+.dashboard-header .dashboard-header-copy br { display:none; }
+.dashboard-header .dashboard-header-copy>p>svg { display:inline-block; width:20px; height:20px; vertical-align:middle; }
+.dashboard-header .dashboard-header-copy>p>svg:first-child { margin:0; }
+.dashboard-header .home-welcome-button { margin:2px 0 0; min-height:42px; max-width:100%; padding:9px 14px; font-size:13px; white-space:normal; }
+.dashboard-header-art { position:relative; align-self:center; display:grid; place-items:center; width:240px; height:220px; pointer-events:none; }
+.dashboard-header-art>span { display:none; }
+.dashboard-header-art>img { position:relative; display:block; width:100%; height:100%; min-height:0; max-height:220px; object-fit:contain; object-position:center bottom; }
+.dashboard-header[data-header-theme=admin] .dashboard-header-art>img { animation:dashboard-mascot-sway 7s ease-in-out infinite; transform-origin:center bottom; }
+.dashboard-header[data-motion=off] .dashboard-header-art>img { animation-play-state:paused; }
+.dashboard-header>.admin-art-motion { position:absolute; z-index:2; right:12px; top:12px; }
+.dashboard-header-accessory { display:flex; min-width:0; max-width:100%; flex-wrap:wrap; align-items:center; gap:10px; margin-top:2px; }
+.dashboard-header .profile-hero-chips { display:flex; flex-wrap:wrap; gap:6px; margin:0; }
+.dashboard-header .profile-hero-chips>span { border:1px solid var(--header-line); border-radius:99px; padding:5px 9px; background:var(--header-bg); color:var(--header-ink); font-size:12px; }
+.dashboard-header .profile-edit-button { position:static; margin:0; transform:none; }
+.dashboard-header .achievements-total { position:static; display:flex; flex-direction:row; min-width:0; width:auto; min-height:0; flex-wrap:wrap; align-items:center; gap:7px; margin:0; padding:7px 12px; border:1px solid var(--header-line); border-radius:12px; background:var(--header-bg); color:var(--header-ink); box-shadow:none; transform:none; }
+.dashboard-header .achievements-total :is(strong,span) { font-size:14px; line-height:1.5; }
+.dashboard-header .achievements-total-star { width:22px; height:22px; }
+.dashboard-header .achievements-collection-progress { position:static; display:flex; width:150px; max-width:100%; gap:8px; align-items:center; margin:0; color:var(--header-ink); }
+.dashboard-header .achievements-collection-progress>span { width:100px; height:8px; }
+.dashboard-header .assessment-hero-card-print { position:static; display:flex; width:auto; height:auto; min-height:0; flex-wrap:wrap; gap:6px; border:0; background:none; padding:0; transform:none; box-shadow:none; }
+.dashboard-header .assessment-hero-card-print>span { min-width:34px; padding:5px; font-size:20px; }
+.dashboard-header .progress-hero-title { display:contents; }
+.dashboard-header .progress-hero-title>svg { display:none; }
+.dashboard-header .progress-hero-title h1>span { font-size:inherit; }
+.dashboard-header .calendar-hero-heading { display:flex; align-items:center; gap:10px; }
+.dashboard-header .dashboard-header-accessory>label { display:flex; min-width:0; max-width:100%; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 12px; border:1px solid var(--header-line); border-radius:12px; background:var(--header-bg); }
+.dashboard-header .dashboard-header-accessory>label>.progress-child-avatar,
+.dashboard-header .dashboard-header-accessory>label>svg { display:none; }
+.dashboard-header-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-top:18px; padding:14px 18px; border:1px solid #ded3ee; border-radius:18px; background:var(--color-surface,#fff); }
+.role-teacher .dashboard-header-toolbar .th-hero-tools { position:static; display:flex; flex:1; min-width:0; gap:12px; }
+.role-teacher .dashboard-header-toolbar .th-search { flex:1; width:auto; max-width:440px; }
+.role-teacher .dashboard-header-toolbar .th-date { position:static; display:flex; align-items:center; width:auto; min-height:0; margin:0; padding:0; border:0; background:none; }
+.role-teacher .dashboard-header-toolbar .th-date>p,
+.role-teacher .dashboard-header-toolbar .th-date-leaf { display:none; }
+.role-teacher .dashboard-header-toolbar .th-date>div { gap:10px; }
+.role-teacher .dashboard-header-toolbar .th-date .th-icon { width:38px; height:38px; }
+/* Equal page gutters and navigation bar heights keep banner edges aligned. */
+.role-student .student-main-content,
+.role-teacher .teacher-workspace.teacher-workspace,
+.role-parent .parent-content,
+.role-admin main.admin-reference-main { width:100%; max-width:none!important; padding:24px!important; }
+.role-teacher .teacher-workspace.teacher-workspace { width:calc(100% - var(--teacher-sidebar-width)); }
+.role-student .practice-reference { max-width:none; }
+.admin-reference-brand>.admin-brand-logo { width:44px; height:44px; flex-shrink:0; object-fit:contain; border-radius:10px; }
+.admin-reference-brand>div { min-width:0; }
+.admin-reference-brand b { font-size:20px; }
+.admin-reference-brand span { font-size:12px; }
+@media(min-width:1024px) {
+  .role-student .student-sidebar:not([data-collapsed=true]) { width:240px; }
+  .role-parent .parent-sidebar:not(.is-collapsed) { width:240px; }
+  .role-admin .admin-console { --sidebar-width:240px; }
+}
+@media(max-width:1023px) {
+  .role-teacher .teacher-workspace.teacher-workspace { width:100%; }
+  .role-admin .admin-mobile-navigation,
+  .role-parent .parent-mobile-header,
+  .role-teacher header.portal-mobile-header,
+  .role-student .student-mobile-header { display:flex; align-items:center; justify-content:space-between; height:72px; min-height:72px; box-sizing:border-box; margin:0; padding:8px 16px; }
+  .role-admin .admin-mobile-navigation { border-bottom:1px solid #c8ddeb; background:#f5f9fe; }
+  .admin-mobile-brand { display:flex; align-items:center; gap:8px; color:#173a67; }
+  .admin-mobile-brand>img { width:40px; height:40px; object-fit:contain; border-radius:8px; }
+  .admin-mobile-brand b,.admin-mobile-brand small { display:block; }
+  .admin-mobile-brand b { font-size:15px; }
+  .admin-mobile-brand small { font-size:11px; }
+}
+@media(max-width:900px) {
+  .dashboard-header { grid-template-columns:minmax(0,1fr); align-content:start; gap:16px; min-height:420px; padding:20px 24px 140px; }
+  .dashboard-header .dashboard-header-copy { min-height:220px; padding:20px; }
+  .dashboard-header .dashboard-header-copy h1 { font-size:32px; }
+  .dashboard-header-art { position:absolute; right:24px; bottom:0; width:180px; height:130px; }
+  .dashboard-header-art>img { max-height:130px; }
+  .dashboard-header-art>span { inset:20% -20% 0; }
+  .dashboard-header-toolbar { align-items:stretch; }
+  .role-teacher .dashboard-header-toolbar .th-hero-tools { flex-basis:100%; }
+}
+@media(max-width:600px) {
+  .role-student .student-main-content,
+  .role-teacher .teacher-workspace.teacher-workspace,
+  .role-parent .parent-content,
+  .role-admin main.admin-reference-main { padding:16px!important; }
+  .dashboard-header { min-height:420px; padding:16px 16px 140px; border-radius:20px; }
+  .dashboard-header .dashboard-header-copy { padding:18px 16px; min-height:248px; }
+  .dashboard-header .dashboard-header-copy h1 { font-size:30px; }
+  .dashboard-header .dashboard-header-copy>p:not(:first-child),
+  .dashboard-header .dashboard-header-copy>span,
+  .dashboard-header .dashboard-header-copy>.home-welcome-description { font-size:13px; }
+  .dashboard-header-art { right:24px; width:160px; }
+  .dashboard-header-toolbar { padding:12px; gap:12px; }
+  .role-teacher .dashboard-header-toolbar .th-hero-tools { gap:8px; }
+  .role-teacher .dashboard-header-toolbar .th-bell,
+  .role-teacher .dashboard-header-toolbar .th-profile { flex-shrink:0; width:38px; height:38px; }
+}
+:root[data-theme=dark] .dashboard-header { --header-wash:#0e1c3899; --header-bg:#2d263e; --header-line:#5e5074; --header-ink:#eadffc; --header-muted:#d8cfe8; --header-accent:#d0b1ff; --header-hill:#493b61; }
+:root[data-theme=dark] .dashboard-header[data-header-theme=parent] { --header-bg:#203e3a; --header-line:#52776d; --header-ink:#e3f5ec; --header-muted:#c3ddd4; --header-accent:#8be0c4; --header-hill:#31594e; }
+:root[data-theme=dark] .dashboard-header[data-header-theme=admin] { --header-bg:#1b3551; --header-line:#4a6b89; --header-ink:#e5f0ff; --header-muted:#c5d9f0; --header-accent:#8ecbff; --header-hill:#2b506e; }
+:root[data-theme=dark] .dashboard-header .dashboard-header-copy { background:#17232eea; border-color:var(--header-line); }
+:root[data-theme=dark] .dashboard-header .dashboard-header-copy :is(h1,p,span,strong,b,em) { color:var(--header-ink); }
+:root[data-theme=dark] .admin-mobile-navigation { background:#172c45; }
+:root[data-theme=dark] .admin-mobile-brand { color:#e5f0ff; }
+:root[data-theme=high-contrast] .dashboard-header { background-image:none; --header-bg:var(--color-bg); --header-ink:var(--color-text); --header-muted:var(--color-text); --header-accent:var(--color-text); --header-line:var(--color-text); --header-hill:var(--color-bg); border-width:2px; }
+:root[data-theme=high-contrast] .dashboard-header .dashboard-header-copy { background:var(--color-surface); border-color:var(--color-text); }
+@keyframes dashboard-mascot-sway { 0%,100% { transform:rotate(-1deg); } 50% { transform:rotate(1deg); } }
+@media(prefers-reduced-motion:reduce) { .dashboard-header *, .dashboard-header-toolbar * { animation:none!important; transition:none!important; } }
+
+.dashboard-header .dashboard-module-label { display:inline-flex; border:1px solid var(--header-line); border-radius:10px; padding:3px 10px; background:var(--header-bg); color:var(--header-ink); font-size:16px; }
+.dashboard-header .dashboard-module-progress { display:flex; align-items:center; gap:10px; width:100%; max-width:260px; color:var(--header-ink); font-size:13px; }
+.dashboard-module-progress>span { flex:1; height:8px; overflow:hidden; border-radius:99px; background:var(--header-line); }
+.dashboard-module-progress i { display:block; height:100%; border-radius:inherit; background:var(--header-accent); }
+.role-parent.role-parent .parent-sidebar:not(.is-collapsed) { width:240px; }
+@media(max-width:1023px) { .role-parent .parent-mobile-nav { top:72px; } }
+
+.dashboard-header .dashboard-header-copy>p:first-child>svg,
+.dashboard-header .dashboard-header-copy>.kid-hero-eyebrow>svg,
+.dashboard-header .dashboard-header-copy>b:first-child>svg { width:20px; height:20px; }
+.dashboard-header .dashboard-header-copy h1>.admin-profile-hero-avatar { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; font-size:18px; line-height:1; color:#fff; }
+
+/* A page-specific content cap must not shorten its banner on wide screens. */
+.role-admin .admin-reference-main>div:has(>.dashboard-header),
+.role-teacher .teacher-workspace>div:has(>.dashboard-header),
+.role-parent .parent-content>div:has(>.dashboard-header),
+.role-student .student-main-content>div:has(>.dashboard-header) { width:100%; max-width:none; margin-inline:0; }
+
+@media(max-width:900px) { .dashboard-header { background-position:75% bottom; } }

@@ -1,0 +1,203 @@
+/* Shared Parent Portal tokens and navigation. */
+
+
+/* Shared Parent Portal composition. Page-specific layouts own their cards. */
+html:has(.role-parent) { font-size: 100%; }
+.role-parent {
+  --parent-font: "Trebuchet MS", "Segoe UI", ui-rounded, sans-serif;
+  --color-bg: #f2fafb;
+  --color-surface: #fff;
+  --color-text: #102b53;
+  --color-text-muted: #657d98;
+  --color-border: #deedf1;
+  --color-primary: #087f75;
+  --color-primary-hover: #076e65;
+  --color-primary-soft: #e5f7f1;
+  --color-success: #12ad78;
+  --color-success-soft: #e6f9ef;
+  --color-focus: #0b9b91;
+  font-family: var(--parent-font);
+  font-size: calc(14px * var(--font-scale, 1));
+  line-height: 1.45;
+  letter-spacing: normal;
+  background: radial-gradient(ellipse at 80% 0%, #eef9f5 0%, transparent 65%), #f2fafb;
+}
+body[data-font="dyslexic"] .role-parent { --parent-font: "OpenDyslexic", sans-serif; }
+body[data-font="comic"] .role-parent { --parent-font: "Comic Sans MS", "Comic Sans", cursive; }
+.role-parent :is(button, input, select, textarea, h1, h2, h3, h4, p, a, label, small, strong, b, span, time) {
+  font-family: var(--parent-font) !important;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+.role-parent h1, .role-parent h2, .role-parent h3 { line-height: 1.2; }
+.role-parent :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid #59b7da;
+  outline-offset: 3px;
+}
+.role-parent button:disabled { cursor: not-allowed; opacity: .6; }
+.role-parent .parent-shell { display: flex; min-height: 100dvh; min-width: 0; }
+.role-parent .parent-sidebar {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  display: flex;
+  width: 216px;
+  height: 100dvh;
+  min-height: 580px;
+  flex: 0 0 auto;
+  flex-direction: column;
+  overflow: visible;
+  border: 0;
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(156deg, #087f71 0%, #05665f 58%, #105961 100%) !important;
+  color: #fff;
+  box-shadow: 5px 4px 22px #145a6320;
+  transition: width 180ms ease;
+}
+.role-parent .parent-sidebar::before {
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  height: 290px;
+  border-radius: inherit;
+  background: url('../../assets/illustrations/owl-world/foliage.png') left bottom / auto 290px no-repeat;
+  content: '';
+  opacity: .85;
+  pointer-events: none;
+}
+.role-parent .parent-sidebar::after { content: none; }
+.role-parent .parent-sidebar > * { position: relative; z-index: 1; }
+.role-parent .parent-sidebar.is-collapsed { width: 80px; }
+.role-parent .parent-sidebar-brand {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  border-bottom: 1px solid #ffffff17;
+  padding: 12px 15px;
+}
+.role-parent .parent-sidebar-brand button {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+}
+.role-parent .parent-sidebar-brand img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
+.role-parent .parent-sidebar-brand strong { display: block; font-size: 18px; line-height: 1.2; }
+.role-parent .parent-sidebar-brand small { display: block; margin-top: 3px; font-size: 10px; letter-spacing: .05em; }
+.role-parent .parent-sidebar-nav {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding: 12px 11px;
+}
+.role-parent .parent-nav-item {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  padding: 7px 10px;
+  background: transparent !important;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  box-shadow: none !important;
+  transition: background 160ms ease, color 160ms ease;
+}
+.role-parent .parent-nav-item .parent-nav-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff1a !important;
+  color: #f4fffa !important;
+}
+.role-parent .parent-nav-icon svg { width: 21px; height: 21px; stroke-width: 2.2; }
+.role-parent .parent-sidebar .parent-nav-item[aria-current="page"] {
+  border-color: #fff6d4 !important;
+  background: linear-gradient(110deg, #fff9e4, #fbfff7) !important;
+  color: #076b63 !important;
+  box-shadow: 0 4px 12px #01423b18 !important;
+}
+.role-parent .parent-nav-item[aria-current="page"] .parent-nav-icon { background: #ffe39a !important; color: #ec9900 !important; }
+.role-parent .parent-sidebar-profile { padding: 10px; }
+.role-parent .parent-sidebar-profile > div > button {
+  min-height: 58px;
+  border: 1px solid #ffffff55;
+  border-radius: 14px;
+  background: #ffffff10;
+  padding: 8px 9px;
+  backdrop-filter: blur(6px);
+}
+.role-parent .parent-sidebar-profile > div > button > span:first-child { border: 2px solid #fff; border-radius: 50%; background: #c0edeb; color: #075f60; }
+.role-parent .parent-sidebar-profile > div > button > span:nth-child(2) > span:first-child { font-size: 12px; }
+.role-parent .parent-sidebar-profile > div > button > span:nth-child(2) > span:last-child { font-size: 10px; color: #e8f7f4; }
+.role-parent .parent-shell-body { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.role-parent .parent-content {
+  width: 100%;
+  max-width: 1500px;
+  min-width: 0;
+  flex: 1;
+  margin: 0 auto;
+  padding: 16px 22px 26px;
+  background: transparent;
+}
+.role-parent .parent-mobile-header { display: none; }
+.role-parent .parent-profile-menu { border-color: #cce5e6; background: #fff; color: #102b53; }
+.role-parent .parent-profile-menu-header { background: #edf9f6; }
+.role-parent .parent-profile-menu a { background: transparent !important; color: #183a53 !important; }
+.role-parent .parent-profile-menu a:hover { background: #e9f7f2 !important; }
+.role-parent .parent-profile-menu a > span:first-child { background: transparent !important; color: inherit !important; }
+.role-parent .parent-mobile-nav { background: #08776c; padding: 10px; }
+.role-parent .parent-mobile-nav nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.role-parent .parent-empty-state { border: 1px solid #deedf1; border-radius: 20px; padding: 32px; background: #fff; text-align: center; }
+.role-parent .parent-empty-state img { width: min(220px, 55%); margin: 0 auto 16px; }
+.role-parent .parent-empty-state h1 { font-size: 24px; }
+.role-parent .parent-empty-state a { display: inline-flex; margin-top: 16px; border-radius: 12px; padding: 12px 20px; background: #087f75; color: #fff; text-decoration: none; }
+@media (hover: hover) {
+  .role-parent .parent-nav-item:not([aria-current="page"]):hover { background: #ffffff14 !important; }
+  .role-parent .parent-sidebar-brand button:hover { opacity: .85; }
+}
+@media (max-width: 1023px) {
+  .role-parent .parent-sidebar { display: none; }
+  .role-parent .parent-mobile-header {
+    position: sticky; z-index: 40; top: 0; display: flex; min-height: 64px;
+    align-items: center; justify-content: space-between; border-bottom: 1px solid #dcebef;
+    padding: 8px 16px; background: #fffffff5; color: #096d63; backdrop-filter: blur(10px);
+  }
+  .role-parent .parent-content { padding: 16px; }
+  .role-parent .parent-mobile-nav { position: sticky; z-index: 35; top: 64px; }
+}
+@media (max-width: 560px) {
+  .role-parent .parent-content { padding: 12px; }
+  .role-parent .parent-empty-state { padding: 24px 16px; }
+}
+:root[data-theme="dark"] .role-parent { --color-bg: #101b2a; --color-surface: #172536; --color-text: #eef7ff; --color-text-muted: #b8c8da; --color-border: #36506b; background: #101b2a; color: #eef7ff; }
+:root[data-theme="dark"] .role-parent .parent-sidebar { background: linear-gradient(156deg, #12463f, #132e47) !important; }
+:root[data-theme="dark"] .role-parent .parent-nav-item[aria-current="page"] { background: #244d58 !important; color: #e7fff6 !important; }
+:root[data-theme="dark"] .role-parent .parent-mobile-header { background: #172536; color: #eef7ff; }
+:root[data-theme="dark"] .role-parent :is(.parent-profile-menu,.parent-profile-menu-header) { background:#172536; border-color:#36506b; color:#eef7ff; }
+:root[data-theme="dark"] .role-parent .parent-profile-menu a { color:#eef7ff !important; }
+:root[data-theme="dark"] .role-parent .parent-profile-menu a:hover { background:#244353 !important; }
+:root[data-theme="dark"] .role-parent :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { background-color:#20364c; border-color:#36506b; color:#eef7ff; }
+:root[data-theme="dark"] .role-parent .parent-nav-item[aria-current="page"] .parent-nav-icon { background:#315a61 !important; color:#a7e6cf !important; }
+:root[data-theme="high-contrast"] .role-parent { --color-bg: #fff; --color-surface: #fff; --color-text: #000; --color-text-muted: #111; --color-border: #000; color: #000; background: #fff; }
+:root[data-theme="high-contrast"] .role-parent .parent-content :is(article, section, header, input, select, textarea) { border-color: #000 !important; }
+:root[data-theme="high-contrast"] .role-parent .parent-content :is(p, h1, h2, h3, span, strong, b, small, label, time) { color: #000 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .role-parent *, .role-parent *::before, .role-parent *::after { animation: none !important; transition: none !important; }
+}

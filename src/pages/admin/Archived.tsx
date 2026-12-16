@@ -1,0 +1,27 @@
+import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
+import { tagalogError } from '../../lib/validationMessages';
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Archive, GraduationCap, RotateCcw, UsersRound, UserRound } from 'lucide-react';
+import { api } from '../../lib/api';
+import { AdminHero, AdminStats, EmptyState, Pagination, initials } from './AdminPrimitives';
+
+type ArchivedRow = { id: string; email: string; name: string | null; role: string; archived_at: string | null; archived_reason: string | null };
+export default function AdminArchived() {
+  const client = useQueryClient();
+  const [page, setPage] = useState(1), [role, setRole] = useState(''), [date, setDate] = useState('all'), [sort, setSort] = useState('newest');
+  const query = useQuery({ queryKey: ['admin-users-archived'], queryFn: () => api<{ users: ArchivedRow[] }>('/admin/users/archived', { auth: true }) });
+  const restore = useMutation({ meta: {saveFeedback:"Na-restore ang account."}, mutationFn: (id: string) => api(`/admin/users/${id}/restore`, { method: 'POST', auth: true }), onSuccess: () => { void client.invalidateQueries({ queryKey: ['admin-users-archived'] }); void client.invalidateQueries({ queryKey: ['admin-users'] }); } });
+  const all = query.data?.users || [];
+  const rows = all.filter(user => (!role || user.role === role) && (date === 'all' || Boolean(user.archived_at && new Date(user.archived_at).getTime() >= Date.now() - Number(date) * 86400000))).sort((a, b) => sort === 'name' ? (a.name || a.email).localeCompare(b.name || b.email) : (sort === 'oldest' ? 1 : -1) * (a.archived_at || '').localeCompare(b.archived_at || ''));
+  const pages = Math.max(1, Math.ceil(rows.length / 10));
+  useEffect(() => setPage(1), [role, date, sort]);
+  useEffect(() => setPage(current => Math.min(current, pages)), [pages]);
+  const reset = () => { setRole(''); setDate('all'); setSort('newest'); setPage(1); };
+  return <div className="admin-archive-reference"><AdminHero title="Archive" icon={<Archive />} eyebrow="Account records" description="Archived accounts that can still be restored." />
+    <AdminStats items={[{ value: all.length, label: 'Total Archived', detail: 'All archived accounts', icon: <UsersRound /> }, { value: all.filter(user => user.role === 'student').length, label: 'Archived Students', detail: 'Student accounts', icon: <UserRound /> }, { value: all.filter(user => user.role === 'parent').length, label: 'Archived Parents', detail: 'Parent accounts', icon: <UsersRound />, color: 'mint' }, { value: all.filter(user => user.role === 'teacher').length, label: 'Archived Teachers', detail: 'Teacher accounts', icon: <GraduationCap />, color: 'violet' }]} />
+    <section className="admin-panel admin-filterbar" aria-label="Archive filters"><label>Role<SearchableDropdown value={role} onChange={event => setRole(event.target.value)}><option value="">All Roles</option>{['student', 'parent', 'teacher', 'admin'].map(value => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}</SearchableDropdown></label><label>Archived Date<SearchableDropdown value={date} onChange={event => setDate(event.target.value)}><option value="all">All Time</option><option value="7">Last 7 Days</option><option value="30">Last 30 Days</option><option value="90">Last 90 Days</option></SearchableDropdown></label><label>Sort By<SearchableDropdown value={sort} onChange={event => setSort(event.target.value)}><option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="name">Name A–Z</option></SearchableDropdown></label><button type="button" onClick={reset}><RotateCcw /> Reset</button></section>
+    {(query.error || restore.error) && <p role="alert" className="admin-error">{tagalogError(restore.error) || "Hindi makuha ang mga nakaarkibong account."}</p>}
+    <section className="admin-panel admin-archive-table"><div className="admin-table-scroll"><table className="admin-reference-table"><thead><tr><th>#</th><th>User</th><th>Role</th><th>Reason</th><th>Archived Date</th><th>Action</th></tr></thead><tbody>{rows.slice((page - 1) * 10, page * 10).map((user, index) => <tr key={user.id}><td><span className="module-number">{(page - 1) * 10 + index + 1}</span></td><td><div className="admin-archive-person"><span className="admin-person-avatar">{initials(user.name || user.email)}</span><div><b>{user.name || 'No name'}</b><small>{user.email}</small></div></div></td><td><span className={`user-role-pill user-role-${user.role}`}>{user.role}</span></td><td>{user.archived_reason || 'Not provided'}</td><td>{user.archived_at ? new Date(user.archived_at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }) : '—'}</td><td><button type="button" className="admin-restore-button" disabled={restore.isPending} onClick={() => restore.mutate(user.id)}><RotateCcw /> Restore</button></td></tr>)}</tbody></table></div>{!rows.length && <EmptyState>{query.isLoading ? 'Loading archive…' : 'No archived accounts match these filters.'}</EmptyState>}<Pagination page={page} pages={pages} onChange={setPage} label={`Showing ${rows.length ? (page - 1) * 10 + 1 : 0}–${Math.min(page * 10, rows.length)} of ${rows.length} archived accounts`} /></section>
+  </div>;
+}
