@@ -13,7 +13,9 @@ function validateActivity(body) {
   const count=(text.match(/[\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*/gu)||[]).length;
   if(body.type==='word' && count!==1)throw fail(400,'Isang salita lamang ang ilagay sa bawat babasahin para sa uri na Salita.');
   if(typeof item.meaning!=='string' || item.meaning.length>300)throw fail(400,'Hanggang 300 karakter ang kahulugan.');
-  return {text,meaning:item.meaning.trim()};
+  const correctCompliment=item.correctCompliment??'',incorrectCompliment=item.incorrectCompliment??'';
+  if(typeof correctCompliment!=='string'||correctCompliment.length>240||typeof incorrectCompliment!=='string'||incorrectCompliment.length>240)throw fail(400,'Hanggang 240 karakter ang bawat mensahe ng feedback.');
+  return {text,meaning:item.meaning.trim(),correctCompliment:correctCompliment.trim(),incorrectCompliment:incorrectCompliment.trim()};
  });
  return {id:body.id,sectionId:body.sectionId,title:body.title.trim(),level:body.level,type:body.type,delivery:body.delivery,dueAt:body.dueAt || null,items};
 }
