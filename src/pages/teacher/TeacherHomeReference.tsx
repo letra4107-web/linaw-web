@@ -1,6 +1,5 @@
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
-import { SearchableSelect } from '../../components/forms/SearchableSelect';
 import { useState } from 'react';
 import type { ComponentType, CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -10,7 +9,6 @@ import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/auth/AuthContext';
 import { useNotifications } from '../../lib/useNotifications';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
-import { api } from '../../lib/api';
 
 import teacherIllustration from '../../assets/illustrations/role-themes/teacher-guide.png';
 import { TeacherHomeArt } from './TeacherHomeArt';
@@ -40,10 +38,6 @@ export default function TeacherHomeReference({ roster, progress, recent, pending
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [period, setPeriod] = useState('7');
-  const [complimentStudent, setComplimentStudent] = useState('');
-  const [complimentText, setComplimentText] = useState('');
-  const [complimentBusy, setComplimentBusy] = useState(false);
-  const [complimentNotice, setComplimentNotice] = useState('');
   const [today] = useState(() => new Date());
   const { data: profile } = useQuery({
     queryKey: ['teacher-profile-settings', user?.id], enabled: Boolean(user),
@@ -73,18 +67,6 @@ export default function TeacherHomeReference({ roster, progress, recent, pending
   const activeRows = (progress ?? []).filter((row) => row.total_attempts > 0).map((row) => ({ ...row, name: nameFor(row.child_id), accuracy: Math.round(row.accuracy_sum / row.total_attempts) }));
   const classAverage = activeRows.length ? Math.round(activeRows.reduce((sum, row) => sum + row.accuracy, 0) / activeRows.length) : 0;
   const needsAttention = activeRows.filter((row) => row.accuracy < 70).sort((a, b) => a.accuracy - b.accuracy);
-  const selectedAccuracy = activeRows.find((row) => row.child_id === complimentStudent)?.accuracy ?? 0;
-  const complimentDifficulty = selectedAccuracy < 70 ? 'needs_support' : selectedAccuracy < 85 ? 'developing' : 'confident';
-  async function sendCompliment(event: React.FormEvent) {
-    event.preventDefault();
-    if (!complimentStudent || !complimentText.trim() || complimentBusy) return;
-    setComplimentBusy(true); setComplimentNotice('');
-    try {
-      await api('/teacher/compliments', { method: 'POST', auth: true, body: { studentId: complimentStudent, difficulty: complimentDifficulty, message: complimentText.trim() } });
-      setComplimentText(''); setComplimentNotice('Naipadala na ang papuri sa mag-aaral.');
-    } catch (error) { setComplimentNotice(error instanceof Error ? error.message : 'Hindi naipadala ang papuri.'); }
-    finally { setComplimentBusy(false); }
-  }
   const grouped = new Map<string, { sum: number; count: number }>();
   for (const session of chartSessions ?? []) {
     const value = grouped.get(session.student_id) ?? { sum: 0, count: 0 };
@@ -137,17 +119,6 @@ export default function TeacherHomeReference({ roster, progress, recent, pending
         </article>
         <article className="th-panel th-tasks"><PanelHeading Icon={ClipboardList} title="Mga Gawain" tone="purple" to="/teacher/students" /><Link className="th-task-row" to="/teacher/students"><span className="th-icon gold"><ClipboardList aria-hidden /></span><div><b>{metric(pendingAssignments, loading.assignments, errors.assignments)} bukas na gawain</b><p>Sa lahat ng learning materials</p></div><ChevronRight aria-hidden /></Link><Link className="th-task-row" to="/teacher/progress-reports"><span className="th-icon green"><TrendingUp aria-hidden /></span><div><b>{metric(classAverage, loading.roster || loading.progress, progressUnavailable, '%')} class accuracy</b><p>Batay sa isinumiteng reading practice</p></div><ChevronRight aria-hidden /></Link><Link className="th-primary" to="/teacher/students">Tingnan ang mga Mag-aaral <ArrowRight aria-hidden /></Link></article>
         <nav aria-label="Mabilis na Aksyon" className="th-panel th-actions"><PanelHeading Icon={Zap} title="Mabilis na Aksyon" tone="gold" /><div><Link className="pink" to="/teacher/students"><span className="th-icon pink"><UsersRound aria-hidden /></span>Pamahalaan ang Mag-aaral</Link><Link className="blue" to="/teacher/lessons"><span className="th-icon blue"><BookOpen aria-hidden /></span>Gumawa ng Bagong Aralin</Link><Link className="green" to="/teacher/lessons"><span className="th-icon green"><Upload aria-hidden /></span>Mag-upload ng Materyal</Link><Link className="gold" to="/teacher/messages"><span className="th-icon gold"><MessageSquare aria-hidden /></span>Magpadala ng Mensahe</Link></div></nav>
-      </section>
-      <section className="th-panel" aria-labelledby="teacher-compliment-title">
-        <PanelHeading Icon={Heart} title="Papuri para sa Mag-aaral" tone="pink" />
-        <p>Magpadala ng positibong mensahe batay sa kasalukuyang reading difficulty. Awtomatikong napipili ang antas mula sa accuracy.</p>
-        <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={sendCompliment}>
-          <label className="min-w-[13rem] flex-1">Mag-aaral<SearchableSelect label="Mag-aaral" value={complimentStudent} onChange={setComplimentStudent} placeholder="Pumili ng mag-aaral" options={(roster ?? []).map((row) => ({ value: row.student_id, label: row.children?.name ?? 'Mag-aaral' }))} /></label>
-          <label className="min-w-[16rem] flex-[2]">Mensahe<textarea value={complimentText} maxLength={500} rows={2} onChange={(event) => setComplimentText(event.target.value)} placeholder="Hal. Kahit mahirap ang pagbasa, nagpatuloy ka. Mahusay!" /></label>
-          <span className="rounded-full bg-pink-50 px-3 py-2 text-sm font-bold">{complimentDifficulty === 'needs_support' ? 'Kailangan ng dagdag na gabay' : complimentDifficulty === 'developing' ? 'Umuunlad' : 'Kumpiyansa'}</span>
-          <button className="th-primary" type="submit" disabled={complimentBusy || !complimentStudent || !complimentText.trim()}>{complimentBusy ? 'Ipinapadala…' : 'Magdagdag ng Papuri'}</button>
-        </form>
-        {complimentNotice && <p className="mt-2" role="status">{complimentNotice}</p>}
       </section>
     </div>
   </div>;
