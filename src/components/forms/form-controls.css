@@ -34,8 +34,7 @@
   background-image:radial-gradient(circle at 98% 8%,color-mix(in srgb,var(--ll-control-accent) 10%,transparent) 0 13px,transparent 14px),linear-gradient(115deg,var(--ll-control-paper,#fffdf8),color-mix(in srgb,var(--ll-control-tint,#f4efff) 50%,var(--ll-control-paper,#fffdf8)));
 }
 .ll-input-control,.ll-select-control{
-  background-image:linear-gradient(90deg,var(--ll-control-paper,#fffdf8) 0%,var(--ll-control-paper,#fffdf8) 65%,color-mix(in srgb,var(--ll-control-paper,#fffdf8) 28%,transparent) 100%),url('../../assets/illustrations/owl-world/clock-calendar.png');
-  background-position:center,right 38px center;background-size:auto,68px 46px;background-repeat:no-repeat
+  background-image:radial-gradient(circle at 98% 8%,color-mix(in srgb,var(--ll-control-accent) 9%,transparent) 0 13px,transparent 14px),linear-gradient(115deg,var(--ll-control-paper,#fffdf8),color-mix(in srgb,var(--ll-control-tint,#f4efff) 50%,var(--ll-control-paper,#fffdf8)))
 }
 .ll-input-control{position:relative;overflow:hidden}
 .ll-input{position:relative;z-index:1;padding-right:54px}
@@ -46,8 +45,7 @@
 .ll-select-options{
   overflow-x:hidden;border-color:var(--ll-control-border);border-radius:16px;
   background-color:var(--ll-control-paper,#fffdf8);
-  background-image:linear-gradient(color-mix(in srgb,var(--ll-control-paper,#fffdf8) 94%,transparent),color-mix(in srgb,var(--ll-control-paper,#fffdf8) 94%,transparent)),url('../../assets/illustrations/owl-world/clock-calendar.png');
-  background-position:center, right bottom;background-size:auto,104px 70px;background-repeat:no-repeat;
+  background-image:linear-gradient(135deg,var(--ll-control-paper,#fffdf8),color-mix(in srgb,var(--ll-control-tint,#f4efff) 28%,var(--ll-control-paper,#fffdf8)));
   box-shadow:0 14px 34px color-mix(in srgb,var(--ll-control-accent) 18%,#291a40 8%)
 }
 .ll-select-options>li{position:relative;z-index:1;min-height:42px;transition:background-color .14s ease,color .14s ease}

@@ -1,5 +1,6 @@
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { SearchableDropdown } from '../../components/forms/SearchableDropdown';
+import { SearchableSelect } from '../../components/forms/SearchableSelect';
 import { useState } from 'react';
 import type { ComponentType, CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -141,7 +142,7 @@ export default function TeacherHomeReference({ roster, progress, recent, pending
         <PanelHeading Icon={Heart} title="Papuri para sa Mag-aaral" tone="pink" />
         <p>Magpadala ng positibong mensahe batay sa kasalukuyang reading difficulty. Awtomatikong napipili ang antas mula sa accuracy.</p>
         <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={sendCompliment}>
-          <label className="min-w-[13rem] flex-1">Mag-aaral<select value={complimentStudent} onChange={(event) => setComplimentStudent(event.target.value)}><option value="">Pumili ng mag-aaral</option>{(roster ?? []).map((row) => <option key={row.student_id} value={row.student_id}>{row.children?.name ?? 'Mag-aaral'}</option>)}</select></label>
+          <label className="min-w-[13rem] flex-1">Mag-aaral<SearchableSelect label="Mag-aaral" value={complimentStudent} onChange={setComplimentStudent} placeholder="Pumili ng mag-aaral" options={(roster ?? []).map((row) => ({ value: row.student_id, label: row.children?.name ?? 'Mag-aaral' }))} /></label>
           <label className="min-w-[16rem] flex-[2]">Mensahe<textarea value={complimentText} maxLength={500} rows={2} onChange={(event) => setComplimentText(event.target.value)} placeholder="Hal. Kahit mahirap ang pagbasa, nagpatuloy ka. Mahusay!" /></label>
           <span className="rounded-full bg-pink-50 px-3 py-2 text-sm font-bold">{complimentDifficulty === 'needs_support' ? 'Kailangan ng dagdag na gabay' : complimentDifficulty === 'developing' ? 'Umuunlad' : 'Kumpiyansa'}</span>
           <button className="th-primary" type="submit" disabled={complimentBusy || !complimentStudent || !complimentText.trim()}>{complimentBusy ? 'Ipinapadala…' : 'Magdagdag ng Papuri'}</button>

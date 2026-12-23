@@ -224,3 +224,8 @@
  .role-teacher .th-sidebar-scene > .th-art { width:180px; height:130px; }
 }
 @media(max-height:760px) { .th-sidebar-scene blockquote { display:none; }.role-teacher .th-sidebar-scene > .th-art { width:170px; height:120px; } }
+/* OpenDyslexic spacing for the teacher overview and its dense summary panels. */
+body[data-font="dyslexic"] .teacher-home-design{letter-spacing:.025em;word-spacing:.1em;line-height:1.6}
+body[data-font="dyslexic"] .teacher-home-design .th-panel :is(h2,p,small,b,strong,label,button,a,time){line-height:1.65}
+body[data-font="dyslexic"] .teacher-home-design .th-metric h2,body[data-font="dyslexic"] .teacher-home-design .th-panel-heading h2{letter-spacing:.035em;word-spacing:.12em}
+body[data-font="dyslexic"] .teacher-home-design .th-panel-heading{gap:1rem}
